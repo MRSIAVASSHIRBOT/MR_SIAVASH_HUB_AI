@@ -1,3 +1,64 @@
+## Coordinated source, CI and integration checkpoint — 2026-11-28
+
+This is the current GitHub source/CI checkpoint and supersedes older repository-head, open-PR and phase-status statements below where they differ. It is not a fresh Cloudflare, Render, Telegram test-bot, Hub Staging, Windows clean-install or physical-device acceptance report.
+
+### Exact-main repository and Actions evidence
+
+All four recursive Git trees were complete (truncated=false). Counts include file blobs only; source/config counts classify common code and configuration extensions and are not a line-by-line audit.
+
+| Product | Exact main SHA | Files | Source/config paths | Exact-head Actions |
+|---|---|---:|---:|---:|
+| HUB | bad6f53c4521b39d51d1b87a03a0def1db26a63f | 555 | 399 | 15/15 successful |
+| EL_AI | 29840e0163e41418cbc872abfee55c28c0d5e714 | 106 | 74 | 5/5 successful |
+| EL_AGENT | d98aaff9593b7ffac996e0841c1232bae1dee4df | 85 | 61 | 5/5 successful |
+| MR_SIAVASH_AI | a7779be28e01a711fb82c66c496b02772087dd37 | 193 | 96 | 9/9 successful |
+
+Exact commit evidence:
+- [HUB main](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/commit/bad6f53c4521b39d51d1b87a03a0def1db26a63f)
+- [EL_AI main](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/commit/29840e0163e41418cbc872abfee55c28c0d5e714)
+- [EL_AGENT main](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/commit/d98aaff9593b7ffac996e0841c1232bae1dee4df)
+- [MR_SIAVASH_AI main](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/commit/a7779be28e01a711fb82c66c496b02772087dd37)
+
+The complete recursive trees and source/config path inventories were read. Critical architecture, runtime, policy, provider, Telegram, content-publishing, Windows/Android and Cloudflare Gateway files were inspected selectively. This checkpoint does not claim that every source file has been reviewed line-by-line or that all transitive dependencies have been resolved. No secret values were read.
+
+### Ecosystem boundaries and current implementation
+
+- **HUB** owns shared intelligence, planning, workflows, policy, permissions, approvals, private memory, audit, model routing and content-publishing orchestration.
+- **EL_AI** owns the Telegram transport, update intake, identity mapping, commands, conversation and outbound delivery. It consumes scoped HUB APIs.
+- **EL_AGENT** owns standalone local/device execution for Windows and Android. Hosted CI does not replace acceptance on the owner's devices.
+- **MR_SIAVASH_AI** owns the public website, learning workspace and public Cloudflare Gateway. It is not a route into private HUB state.
+
+Recent merged implementation:
+- HUB H10 priority/deadline scheduling (#663), shared root/specialist execution budget (#658), owner-scoped Kimi request limits (#665), WorkOrder revision binding/evaluation (#660), task lifecycle work (#661), and read-only Telegram tool catalogue (#662) are on main.
+- EL_AI Telegram HTTP 429 recovery with safe outbox retry (#152) and pinned HUB hybrid contract sync (#154) are on main.
+- Website main includes A12 privacy-safe analytics and A13 static-asset budget work; hosted CI and Pages checks are green at the exact SHA.
+- EL_AGENT main has hosted Windows/Linux Python and Android build checks; no physical-device acceptance was performed in this checkpoint.
+
+### Remaining phase and release gates
+
+- **HUB H10:** priority/deadline persistence and scheduling are merged. First-class owner-column migration/backfill, post-create rescheduling/reprioritization, overdue/SLA notifications, configurable fairness and cooperative cancellation of running work remain.
+- **HUB H18/H23:** evidence evaluation remains read-only and requires trusted verifier registration. The shared root/specialist execution budget and a durable owner-scoped Kimi request window (10 requests per 60 seconds) are merged. Universal provider-path coverage, external provider quotas, durable compute/storage and cross-product cost accounting, and load/fairness acceptance remain.
+- **EL_AI E8/E10:** Telegram 429 retry recovery is merged. The live/test bot is not configured or accepted; full tool/skill invocation and the semantic WorkOrder evidence consumer contract remain separate work.
+- **EL_AGENT:** Windows clean-install and local Hub Staging round-trip acceptance remain; Android physical-device and Persian voice acceptance remain.
+- **MR_SIAVASH_AI A3/A6/A14:** current source and CI are green, but Preview SSE acceptance, Preview D1 migrations 0008/0009, source-to-runtime provenance, backup/restore rehearsal and reviewed release gates remain. No fresh Cloudflare control-plane readback is claimed.
+
+### Current HUB pull-request inventory
+
+- #618 remains Draft and proposes paid Render resources. No provisioning or cost activation is authorized.
+- #637 PromptForge UI and #650 G10/G11 catalogue remain open for review against current main.
+- #666 refreshes this G6 baseline and this coordinated project-status page.
+- #667 carries the Telegram publishing retry-after correction and regression tests.
+- #636's 2026-11-26 status snapshot is superseded by this checkpoint and will be closed as stale after this replacement is available.
+- EL_AI, EL_AGENT and MR_SIAVASH_AI had no open PRs observed at this checkpoint.
+
+### Governance and operational safety
+
+The owner previously reported HUB, EL_AI and MR_SIAVASH_AI main branches as unprotected with empty rulesets. A fresh protection/ruleset API read returned 403 in this review; EL_AGENT protection remains unverified. A repository administrator must verify required checks and protection rules before release.
+
+No Cloudflare Worker deployment, D1 migration, Render provisioning, secret or Access-policy change, Telegram bot activation, production post, device command or production-data operation was performed in this checkpoint. CI success is not proof of live service, billing correctness or physical-device acceptance.
+
+---
+
 ## Coordinated source, CI and dependency checkpoint — 2026-11-25
 
 This addendum supersedes older repository-head and open-PR statements below where they conflict. It records GitHub source, repository metadata, file contents and exact-commit Actions check-runs observed during this checkpoint. It is not a live Cloudflare, Render, Telegram, Hub-staging or physical-device acceptance report.
