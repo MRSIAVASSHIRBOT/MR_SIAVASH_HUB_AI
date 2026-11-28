@@ -108,8 +108,6 @@ def test_dispatcher_does_not_retry_ambiguous_provider_outcomes() -> None:
     assert listed.json()["schedules"][0]["attempt_count"] == 1
 
 
-
-
 def test_dispatcher_honors_provider_retry_after_without_replaying_ambiguous_posts():
     client = authenticated_client()
     schedule = _scheduled_due_post(client)
