@@ -67,7 +67,7 @@ The existing [G0–G12 governance baseline](../GOVERNANCE_PRODUCT_STRATEGY_G0_G1
 | H20 | Agent registry and lifecycle | Frozen specialist registry, profile fingerprints, authenticated discovery and traceable profile versions on HUB main | EVIDENCE / ACCEPTANCE PENDING |
 | H21 | Multi-agent orchestration | Bounded specialist handoff and shared-context/result aggregation in the orchestrator | PARTIAL |
 | H22 | Agent coordination and conflict resolution | Two-specialist handoff and disagreement preservation are tested; broader coordination and quality metrics remain | PARTIAL |
-| H23 | Resource and budget management | Shared root/specialist input/output/model-call/tool/delegation/deadline budget merged in PR #658; provider quota and compute/storage/cross-product cost accounting plus load/fairness validation remain | PARTIAL |
+| H23 | Resource and budget management | Shared root/specialist input/output/model-call/tool/delegation/deadline budget merged in PR #658; durable per-owner Kimi rolling-window request limiter merged in PR #665 (10 requests per 60 seconds, shared SQLite, selected direct/Agent paths) | PARTIAL — universal inference-path/provider coverage, durable compute/storage and cross-product cost accounting, representative load/fairness validation remain |
 | H24 | Scheduler and event-driven automation | Durable jobs/workers and content scheduling exist; generalized recurring/event-triggered workflows need a unified contract | PARTIAL |
 | H25 | Observability and operations | Compact H15; health/readiness, logs, metrics and task/audit records exist; end-to-end trace coverage remains | PARTIAL |
 | H26 | Admin and control center | Compact H17; operator APIs/UI exist in slices; unified authorized control-center acceptance remains | PARTIAL |
