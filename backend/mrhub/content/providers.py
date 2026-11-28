@@ -11,11 +11,28 @@ import httpx
 
 from mrhub.config import Settings, get_settings
 from mrhub.content.dispatcher import (
+    MAX_PUBLISH_RETRY_AFTER_SECONDS,
     PermanentPublishError,
     PublishReceipt,
     TransientPublishError,
     UnknownPublishOutcome,
 )
+
+
+def _telegram_retry_after(payload: object) -> int | None:
+    """Read only a bounded integer retry delay from a Telegram error envelope."""
+    if not isinstance(payload, dict):
+        return None
+    parameters = payload.get("parameters")
+    if not isinstance(parameters, dict):
+        return None
+    value = parameters.get("retry_after")
+    if (
+        type(value) is int
+        and 1 <= value <= MAX_PUBLISH_RETRY_AFTER_SECONDS
+    ):
+        return value
+    return None
 
 
 class TelegramBotApiAdapter:
@@ -108,7 +125,14 @@ class TelegramBotApiAdapter:
                 raise UnknownPublishOutcome("Telegram media request outcome is unknown") from exc
 
         if response.status_code == 429:
-            raise TransientPublishError("Telegram rate limited the request")
+            try:
+                error_payload: Any = response.json()
+            except ValueError:
+                error_payload = None
+            raise TransientPublishError(
+                "Telegram rate limited the request",
+                retry_after_seconds=_telegram_retry_after(error_payload),
+            ) from None
         if 400 <= response.status_code < 500:
             raise PermanentPublishError("Telegram rejected the request")
         if response.status_code >= 500:
@@ -122,8 +146,11 @@ class TelegramBotApiAdapter:
             raise UnknownPublishOutcome("Telegram returned an unexpected response")
         if payload.get("ok") is not True:
             error_code = payload.get("error_code")
-            if error_code == 429:
-                raise TransientPublishError("Telegram rate limited the request")
+            if type(error_code) is int and error_code == 429:
+                raise TransientPublishError(
+                    "Telegram rate limited the request",
+                    retry_after_seconds=_telegram_retry_after(payload),
+                ) from None
             raise PermanentPublishError("Telegram rejected the request")
         result = payload.get("result")
         if not isinstance(result, dict) or result.get("message_id") is None:

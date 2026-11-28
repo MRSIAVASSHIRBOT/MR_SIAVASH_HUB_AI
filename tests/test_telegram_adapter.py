@@ -52,6 +52,68 @@ def test_telegram_adapter_classifies_rate_limit_as_safe_transient_rejection() ->
     client.close()
 
 
+def test_telegram_adapter_preserves_retry_after_from_http_429() -> None:
+    client = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(
+                429,
+                json={
+                    "ok": False,
+                    "error_code": 429,
+                    "parameters": {"retry_after": 47},
+                },
+            )
+        )
+    )
+    adapter = TelegramBotApiAdapter("test-token", "test-chat", client=client)
+    with pytest.raises(TransientPublishError) as error:
+        adapter.publish(_draft(), idempotency_key="test-key")
+    assert error.value.retry_after_seconds == 47
+    assert "test-token" not in str(error.value)
+    client.close()
+
+
+@pytest.mark.parametrize("retry_after", [True, 0, -1, "47", 604801])
+def test_telegram_adapter_ignores_invalid_retry_after(retry_after) -> None:
+    client = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(
+                429,
+                json={
+                    "ok": False,
+                    "error_code": 429,
+                    "parameters": {"retry_after": retry_after},
+                },
+            )
+        )
+    )
+    adapter = TelegramBotApiAdapter("test-token", "test-chat", client=client)
+    with pytest.raises(TransientPublishError) as error:
+        adapter.publish(_draft(), idempotency_key="test-key")
+    assert error.value.retry_after_seconds is None
+    client.close()
+
+
+def test_telegram_adapter_reads_retry_after_from_json_429_error_envelope() -> None:
+    client = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda request: httpx.Response(
+                200,
+                json={
+                    "ok": False,
+                    "error_code": 429,
+                    "parameters": {"retry_after": 23},
+                },
+            )
+        )
+    )
+    adapter = TelegramBotApiAdapter("test-token", "test-chat", client=client)
+    with pytest.raises(TransientPublishError) as error:
+        adapter.publish(_draft(), idempotency_key="test-key")
+    assert error.value.retry_after_seconds == 23
+    client.close()
+
+
 def test_telegram_adapter_classifies_permanent_rejection_without_retry() -> None:
     client = httpx.Client(
         transport=httpx.MockTransport(
