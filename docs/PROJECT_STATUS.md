@@ -48,7 +48,7 @@ Recent merged implementation:
 - #637 PromptForge UI and #650 G10/G11 catalogue remain open for review against current main.
 - #666 refreshes this G6 baseline and this coordinated project-status page.
 - #667 carries the Telegram publishing retry-after correction and regression tests.
-- #636's 2026-11-26 status snapshot is superseded by this checkpoint and will be closed as stale after this replacement is available.
+- #636's 2026-11-26 status snapshot is superseded by this checkpoint and was closed as stale after replacement PR #666 was opened.
 - EL_AI, EL_AGENT and MR_SIAVASH_AI had no open PRs observed at this checkpoint.
 
 ### Governance and operational safety
