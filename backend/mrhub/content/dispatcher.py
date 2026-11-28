@@ -34,8 +34,22 @@ class PublishAdapter(Protocol):
         ...
 
 
+MAX_PUBLISH_RETRY_AFTER_SECONDS = 7 * 24 * 60 * 60
+
+
 class TransientPublishError(RuntimeError):
     """Provider definitively rejected the request and confirms no post was created."""
+
+    def __init__(
+        self, message: str, *, retry_after_seconds: int | None = None
+    ) -> None:
+        self.retry_after_seconds = (
+            retry_after_seconds
+            if type(retry_after_seconds) is int
+            and 1 <= retry_after_seconds <= MAX_PUBLISH_RETRY_AFTER_SECONDS
+            else None
+        )
+        super().__init__(message)
 
 
 class PermanentPublishError(RuntimeError):
@@ -286,9 +300,10 @@ class ContentScheduleDispatcher:
                 "status": "failed",
                 "reason_code": "provider_rejected",
             }
-        except TransientPublishError:
+        except TransientPublishError as exc:
             if attempt_count < self.MAX_ATTEMPTS:
-                delay = min(60, 5 * (2 ** (attempt_count - 1)))
+                backoff = min(60, 5 * (2 ** (attempt_count - 1)))
+                delay = max(backoff, exc.retry_after_seconds or 0)
                 retry_at = self._now() + timedelta(seconds=delay)
                 self._finish(
                     schedule_id, "scheduled", "provider_transient",

@@ -8,6 +8,7 @@ from mrhub.config import get_settings
 from mrhub.content.dispatcher import (
     ContentScheduleDispatcher,
     PublishReceipt,
+    TransientPublishError,
     UnknownPublishOutcome,
 )
 from mrhub.domain.tasks import TaskRecord, TaskStatus
@@ -105,6 +106,43 @@ def test_dispatcher_does_not_retry_ambiguous_provider_outcomes() -> None:
     listed = client.get("/content/schedules?status=unknown_outcome")
     assert listed.json()["count"] == 1
     assert listed.json()["schedules"][0]["attempt_count"] == 1
+
+
+def test_dispatcher_honors_provider_retry_after_without_replaying_ambiguous_posts():
+    client = authenticated_client()
+    schedule = _scheduled_due_post(client)
+    now = datetime.now(UTC)
+
+    class RateLimitedAdapter:
+        def publish(self, draft, *, idempotency_key):
+            raise TransientPublishError(
+                "provider rate limited the request",
+                retry_after_seconds=37,
+            )
+
+    dispatcher = ContentScheduleDispatcher(
+        get_settings().database_path,
+        adapters={"telegram": RateLimitedAdapter()},
+        clock=lambda: now,
+    )
+
+    result = dispatcher.run_once()
+
+    assert result == {
+        "schedule_id": schedule["schedule_id"],
+        "status": "scheduled",
+        "reason_code": "provider_transient",
+    }
+    repository = TaskRepository(get_settings().database_path)
+    with repository._connection() as connection:
+        row = connection.execute(
+            "SELECT status, attempt_count, next_attempt_at "
+            "FROM content_publish_schedules WHERE schedule_id = ?",
+            (schedule["schedule_id"],),
+        ).fetchone()
+    assert row["status"] == "scheduled"
+    assert row["attempt_count"] == 1
+    assert datetime.fromisoformat(row["next_attempt_at"]) == now + timedelta(seconds=37)
 
 
 def test_dispatcher_fails_closed_without_provider_adapter() -> None:
