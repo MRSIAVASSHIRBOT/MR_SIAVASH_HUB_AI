@@ -8,7 +8,7 @@
 
 ## 1. Evidence method and limits
 
-Evidence combines exact default-branch commit reads, complete recursive Git tree reads (`truncated=false`), selected README/manifest/workflow reads, and exact-commit Actions check-runs, all fetched directly from GitHub on 2026-11-27. Blob SHAs identify individual file contents; they are not repository commit SHAs.
+Evidence combines exact default-branch commit reads, complete recursive Git tree reads (`truncated=false`), selected README/manifest/workflow reads, and exact-commit Actions check-runs, all fetched directly from GitHub on 2026-11-28. Blob SHAs identify individual file contents; they are not repository commit SHAs.
 
 The recursive path scan covers the complete source trees and common dependency-lock/build-wrapper filenames. It does **not** claim a source-code line-by-line audit, exhaustive dependency resolution, secret inspection, live infrastructure readback, or production acceptance. No credentials or secret values were read. Branch protection status remains unverified through the current integration and must be freshly read by a repository administrator before release.
 
@@ -75,7 +75,7 @@ The portfolio uses two phase-numbering views: FOUR_PRODUCT_TECHNICAL_PHASES list
 - **H23 Resource & Budget Management:** the shared in-memory root/specialist execution budget is merged (#658). HUB PR #665 adds a durable per-owner Kimi request window (10 requests per 60 seconds) backed by SQLite transactions and wired into selected direct/Agent inference paths. The quota is not yet a universal provider limiter: all inference paths, external provider quotas, durable compute/storage and cross-product cost accounting, plus representative load/fairness validation, remain open.
 - **E8 Tool & Skill Interface:** a versioned, read-only telegram_tool_catalog.v1 endpoint and owner-only EL_AI /tools command are merged. The explicit tools:read scope exposes metadata only; it does not invoke tools or grant execution permissions. Full tool/skill invocation remains separately permission- and approval-gated.
 
-The HUB exact-main workflow set in the checkpoint above had 7/10 successful checks and 3 in progress at the time of the read. Feature-PR success before merge is not a substitute for completing this post-merge check set. None of these CI results proves production deployment, live Telegram operation, provider billing accuracy or physical-device acceptance.
+The HUB exact-main workflow set in the checkpoint above had 15/15 completed successful check-runs at the time of the read. Feature-PR success before merge is not a substitute for completing this post-merge check set. None of these CI results proves production deployment, live Telegram operation, provider billing accuracy or physical-device acceptance.
 
 ## 3. Repository details
 
