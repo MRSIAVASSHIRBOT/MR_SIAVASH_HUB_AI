@@ -6,7 +6,7 @@ The dispatcher is pull-driven. Construct `ContentScheduleDispatcher(database_pat
 
 An adapter is registered by platform name (`telegram` or `instagram`) and implements `publish(draft, idempotency_key=...)`, returning `PublishReceipt(provider_post_id=...)` only after provider-confirmed success.
 
-- Raise `TransientPublishError` only when the provider definitively rejected the request and confirms no post was created. The dispatcher retries at most three attempts. Its exponential backoff floor is 5, 10 and 20 seconds; when the error carries a validated `retry_after_seconds`, the dispatcher waits at least that long (bounded to seven days).
+- Raise `TransientPublishError` only when the provider definitively rejected the request and confirms no post was created. The dispatcher retries at most three attempts. Its exponential backoff floor is 5 seconds after the first attempt and 10 seconds after the second (three total attempts); when the error carries a validated `retry_after_seconds`, the dispatcher waits at least that long (bounded to seven days).
 - Raise `UnknownPublishOutcome` if the request may have reached the provider but confirmation was lost. The schedule is moved to `unknown_outcome` and is not automatically retried.
 - Unexpected adapter errors are treated as ambiguous, not safe-to-retry.
 - Without a registered adapter, the schedule is marked `failed` with `provider_not_configured`. No external publishing is attempted.
