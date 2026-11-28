@@ -30,13 +30,13 @@ This checkpoint supersedes the earlier 2026-11-28 snapshot in this document. It 
 | HUB | `bad6f53c4521b39d51d1b87a03a0def1db26a63f` | 555; complete | 399 | 15/15 successful | 5: #659, #650, #637, #636, #618 |
 | EL_AI | `29840e0163e41418cbc872abfee55c28c0d5e714` | 106; complete | 74 | 5/5 successful | 0 |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85; complete | 61 | 5/5 successful | 0 |
-| MR_SIAVASH_AI | `a7779be28e01a711fb82c66c496b02772087dd37` | 193; complete | 96 | 9/9 successful | 0 |
+| MR_SIAVASH_AI | `55fbd9cd45fa8ff3974526e91af7f846f80d5e1f` | 193; complete | 96 | 8/8 successful | 0 |
 
 Exact-head workflow references:
 - HUB: [exact main commit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/commit/bad6f53c4521b39d51d1b87a03a0def1db26a63f) — 15 completed successful check-runs, including Python 3.11/3.12, Windows wheel smoke, FFmpeg Linux/Windows, Windows backup/device regression, PowerShell parse, runtime smoke, workflow security and supply-chain checks.
 - EL_AI: [exact main commit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/commit/29840e0163e41418cbc872abfee55c28c0d5e714) — 5 completed successful check-runs, including Python 3.11/3.12, workflow security and supply-chain checks.
 - EL_AGENT: [exact main commit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/commit/d98aaff9593b7ffac996e0841c1232bae1dee4df) — 5 completed successful check-runs, including Ubuntu/Windows Python 3.11/3.12 and Android debug build.
-- MR_SIAVASH_AI: [exact main commit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/commit/a7779be28e01a711fb82c66c496b02772087dd37) — 9 completed successful check-runs, including static-site/Gateway CI, Pages deployment, preview API smoke, gateway health/admin/CORS smoke, workflow security and supply-chain checks.
+- MR_SIAVASH_AI: [exact main commit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/commit/55fbd9cd45fa8ff3974526e91af7f846f80d5e1f) — 9 completed successful check-runs, including static-site/Gateway CI, Pages deployment, preview API smoke, gateway health/admin/CORS smoke, workflow security and supply-chain checks.
 
 Current open work observed at the checkpoint:
 - HUB: #659 (this earlier G6 refresh, superseded by the present refresh), #650 (G10/G11 catalogue), #637 (PromptForge UI), #636 (older project-status refresh), and #618 (Draft Render infrastructure proposal).

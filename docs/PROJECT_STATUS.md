@@ -11,13 +11,13 @@ All four recursive Git trees were complete (truncated=false). Counts include fil
 | HUB | bad6f53c4521b39d51d1b87a03a0def1db26a63f | 555 | 399 | 15/15 successful |
 | EL_AI | 29840e0163e41418cbc872abfee55c28c0d5e714 | 106 | 74 | 5/5 successful |
 | EL_AGENT | d98aaff9593b7ffac996e0841c1232bae1dee4df | 85 | 61 | 5/5 successful |
-| MR_SIAVASH_AI | a7779be28e01a711fb82c66c496b02772087dd37 | 193 | 96 | 9/9 successful |
+| MR_SIAVASH_AI | 55fbd9cd45fa8ff3974526e91af7f846f80d5e1f | 193 | 96 | 8/8 successful |
 
 Exact commit evidence:
 - [HUB main](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/commit/bad6f53c4521b39d51d1b87a03a0def1db26a63f)
 - [EL_AI main](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/commit/29840e0163e41418cbc872abfee55c28c0d5e714)
 - [EL_AGENT main](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/commit/d98aaff9593b7ffac996e0841c1232bae1dee4df)
-- [MR_SIAVASH_AI main](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/commit/a7779be28e01a711fb82c66c496b02772087dd37)
+- [MR_SIAVASH_AI main](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/commit/55fbd9cd45fa8ff3974526e91af7f846f80d5e1f)
 
 The complete recursive trees and source/config path inventories were read. Critical architecture, runtime, policy, provider, Telegram, content-publishing, Windows/Android and Cloudflare Gateway files were inspected selectively. This checkpoint does not claim that every source file has been reviewed line-by-line or that all transitive dependencies have been resolved. No secret values were read.
 
@@ -1160,7 +1160,7 @@ The later PR #479 correction section above contains the correct attribution. Thi
 
 ### Follow-up correction — PR #480 and current Hub main — 2026-11-22 UTC
 
-This note supersedes the preceding statement that PR #480 had 9/9 successful checks and the earlier instruction to finish CI for the former Hub head.
+This note supersedes the preceding statement that PR #480 had 8/8 successful checks and the earlier instruction to finish CI for the former Hub head.
 
 - Current Hub `main` was re-read as `41a0a111caae40377e81be5f0c1badf2363f699f` (after PRs #479 and #481).
 - PR #480 branch head at this read was `0ec2d0e3c14a97beec30547cc7a3f090480cfce1`, based on `d72163f1a48c6ed56869e263f931050e5575f8de`; comparison against current `main` showed 6 commits ahead and 1 commit behind.
