@@ -1,6 +1,6 @@
-# Durable content scheduling (v1)
+# Durable content scheduling (v2)
 
-This increment adds an authenticated, owner-scoped schedule record for approved Instagram and Telegram drafts.
+This capability now includes authenticated owner-scoped schedule records for approved Instagram and Telegram drafts plus the pull-driven v2 dispatcher described in [content-scheduling-dispatcher.md](content-scheduling-dispatcher.md).
 
 ## API
 
@@ -12,7 +12,7 @@ Only approved drafts can be scheduled, the scheduled time must be in the future,
 
 ## Important runtime boundary
 
-**This version persists and manages schedules; it does not yet publish posts automatically.** The Worker is pull-driven and no external publishing adapter is registered by this change. Do not interpret `status=scheduled` as a successfully published post. The next increment should add a due-schedule dispatcher with lease/claim semantics, verify that the current draft is still approved and matches the captured version/hash, and call an explicitly configured provider adapter. Unknown external outcomes must not be retried blindly because that could duplicate a post.
+**A scheduled record is not a published post.** The separate pull-driven dispatcher is integrated into `WorkerEngine`; each explicit `run_once()` processes at most one due content schedule and application startup does not start a background publishing loop. Provider adapters are registered only when their complete credentials are configured. Without an adapter, the schedule fails closed with `provider_not_configured`. Before any external call, the dispatcher rechecks approval, version and content hash. Unknown external outcomes are quarantined and must not be retried blindly because that could duplicate a post.
 
 ## Delivery states reserved in the schema
 
@@ -23,4 +23,4 @@ Only approved drafts can be scheduled, the scheduled time must be in the future,
 - `unknown_outcome`: the provider may have accepted the post, but confirmation was lost; requires reconciliation before retry.
 - `cancelled`: cancelled before a delivery claim.
 
-The schema is forward-only through migration 14. Do not edit released migration definitions; future changes require a new migration.
+Migration 14 introduced the durable scheduling schema. Released migration definitions are immutable; future schema changes require a new additive migration.
