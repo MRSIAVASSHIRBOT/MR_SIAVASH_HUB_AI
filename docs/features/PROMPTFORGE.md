@@ -14,7 +14,7 @@ PromptForge Studio is a browser-local prompt engineering workbench integrated in
 
 - This is a static, browser-side tool served by the existing FastAPI `/ui` StaticFiles mount. It adds no API route, database table, migration, Python dependency, provider credential, or background job.
 - CSS and JavaScript are separate same-origin assets (`promptforge.css`, `promptforge.js`) so the existing restrictive `/ui` Content Security Policy remains intact; no inline script/style exception is introduced.
-- Prompt history is stored in the current browser's localStorage. It is not synchronized to Hub memory or uploaded to a provider.
+- Prompt history is stored in the current browser's localStorage. It is not synchronized to Hub memory or uploaded to a provider. Browser localStorage and exported JSON backups are not encrypted; never store API keys, passwords, access tokens or confidential personal data in PromptForge.
 - Prompt construction is deterministic template assembly, not LLM-powered optimization. Model names are output-target profiles only; this module does not call those providers or generate image/video media.
 - Imported JSON is untrusted user data. The browser-only library must not be treated as an authoritative source of policy, permissions, or executable instructions.
 - The module does not perform publishing, execute tools, or change Hub policy.
