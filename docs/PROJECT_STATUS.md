@@ -45,7 +45,7 @@ Recent merged implementation:
 ### Current HUB pull-request inventory
 
 - #618 remains Draft and proposes paid Render resources. No provisioning or cost activation is authorized.
-- #637 PromptForge UI and #650 G10/G11 catalogue remain open for review against current main.
+- #637 PromptForge UI remains open for security regression CI and current-main refresh. The G10/G11 catalogue and milestone register from #650 were incorporated into this checkpoint; #650 was closed as superseded.
 - #666 refreshes this G6 baseline and this coordinated project-status page.
 - #667 carries the Telegram publishing retry-after correction and regression tests.
 - #636's 2026-11-26 status snapshot is superseded by this checkpoint and was closed as stale after replacement PR #666 was opened.
