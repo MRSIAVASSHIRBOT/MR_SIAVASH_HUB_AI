@@ -25,9 +25,9 @@ The recursive path scan covers the complete source trees and common dependency-l
 
 This checkpoint supersedes the earlier 2026-11-28 snapshot in this document. It was refreshed after HUB PRs #663 and #665 and EL_AI PRs #152, #153 and #154 merged. Every recursive Git tree returned `truncated=false`. File counts below count blobs only and exclude directory entries. Source counts include Python, JavaScript/TypeScript, HTML/CSS, SQL, PowerShell, shell, Kotlin/Java, JSON, TOML and YAML files. Actions results are tied to the exact `main` SHA in each row.
 
-| Repository | Exact main SHA | Recursive files | Source/config files | Exact-head Actions | Open PRs observed before this replacement refresh |
+| Repository | Exact main SHA | Recursive files | Source/config files | Exact-head Actions | Open PRs at this checkpoint |
 |---|---|---:|---:|---:|---:|
-| HUB | `ed18b54cd6da93b8d3a39b202957bf0d57bbfc76` | 555; complete | 399 | 12/14 completed successful; 2 in progress, no failures | 5: #659, #650, #637, #636, #618 |
+| HUB | `ed18b54cd6da93b8d3a39b202957bf0d57bbfc76` | 555; complete | 399 | 12/14 completed successful; 2 in progress, no failures | 3: #618, #637, #668 |
 | EL_AI | `29840e0163e41418cbc872abfee55c28c0d5e714` | 106; complete | 74 | 5/5 successful | 0 |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85; complete | 61 | 5/5 successful | 0 |
 | MR_SIAVASH_AI | `55fbd9cd45fa8ff3974526e91af7f846f80d5e1f` | 193; complete | 96 | 8/8 successful | 0 |
