@@ -57,3 +57,16 @@ The values are safety ceilings, not estimates of cost or guaranteed provider bil
 - Representative load and fairness tests before H23 can be declared DONE.
 
 This change does not claim token billing accuracy, hard interruption of arbitrary synchronous provider code, or a complete cross-product cost-accounting system. External provider adapters still need to honor their own timeout contracts.
+
+## Owner-scoped Kimi request limiter — HUB PR #665
+
+The Kimi provider request window is persisted in the HUB SQLite database so separate API processes sharing the same database enforce one owner-scoped limit rather than independent in-memory counters.
+
+- Default ceiling: 10 Kimi requests per owner in a rolling 60-second window.
+- Reservation uses a SQLite `BEGIN IMMEDIATE` transaction, removes expired events, counts the owner's remaining-window events, and inserts the new reservation atomically.
+- A rejected reservation returns a bounded `Retry-After` value; the application does not sleep inside the request handler.
+- The owner identifier comes from the authenticated principal for direct API requests and from the durable workflow's stored owner identity for worker execution. It is not accepted from the task payload.
+- The limiter is wired into the direct Kimi generation endpoints and selected Agent execution paths, including the durable model-run worker. Local-only GPI/AWI planning remains local-only and does not silently fall back to Kimi.
+- The migration creates a durable request-event table; tests cover request-window behavior, owner scoping, concurrent reservations, API responses and worker owner binding.
+
+This is a request-count quota, not a token/billing meter and not proof of the provider's own account quota. It does not yet establish universal coverage of every future inference path or every provider. H23 remains PARTIAL until every remote inference path is classified and gated, external provider limits are reconciled, compute/storage and durable-job costs are accounted for, and load/fairness behavior is measured.

@@ -1,6 +1,6 @@
 # Repository Baseline — G6
 
-- **Baseline date:** 2026-11-27
+- **Baseline date:** 2026-11-28
 - **Scope:** HUB, EL_AI, EL_AGENT, MR_SIAVASH_AI
 - **Portfolio authority:** [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
 - **Governance:** [G0–G12](../GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md)
@@ -8,41 +8,74 @@
 
 ## 1. Evidence method and limits
 
-This inventory was prepared by reading the four repositories' default-branch README/manifests and selected CI/deployment files directly from GitHub on 2026-11-27. Blob SHAs are recorded where a file was fetched. A blob SHA identifies that file content; it is not a repository commit SHA.
+Evidence combines exact default-branch commit reads, complete recursive Git tree reads (`truncated=false`), selected README/manifest/workflow reads, and exact-commit Actions check-runs, all fetched directly from GitHub on 2026-11-27. Blob SHAs identify individual file contents; they are not repository commit SHAs.
 
-The inventory does **not** claim a complete recursive tree listing, exhaustive dependency/lockfile discovery, source-code line-by-line audit, secret inspection, live infrastructure readback, or production acceptance. No credentials or secret values were read. Branch protection status is included only as recorded in the G0–G12 baseline and must be freshly re-read by a repository administrator before release.
+The recursive path scan covers the complete source trees and common dependency-lock/build-wrapper filenames. It does **not** claim a source-code line-by-line audit, exhaustive dependency resolution, secret inspection, live infrastructure readback, or production acceptance. No credentials or secret values were read. Branch protection status remains unverified through the current integration and must be freshly read by a repository administrator before release.
 
 ## 2. Portfolio-level snapshot
 
 | Repository | Product boundary | Runtime / primary stack | Build and CI evidence | Current acceptance boundary |
 |---|---|---|---|---|
 | [MR_SIAVASH_HUB_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI) | Central intelligence, planning, workflows, private memory, policy, approvals and audit | Python 3.11+; FastAPI; Pydantic; HTTPX; SQLite; local-first model adapters | Setuptools project; Python 3.11/3.12 CI; pytest/coverage, Ruff, Node gateway checks, Linux/Windows wheel smoke in the CI definition | Local runtime and CI are distinct from paid Render deployment and live operations |
-| [MR_SIAVASH_EL_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI) | Personal conversational agent and complete Telegram implementation boundary | Python 3.11+; HTTPX; Keyring; python-dotenv; cryptography | Setuptools project; Python 3.11/3.12 CI; Ruff and pytest | README states local polling runtime is unconfigured and current test-bot end-to-end acceptance is not claimed |
+| [MR_SIAVASH_EL_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI) | Personal conversational agent and complete Telegram implementation boundary | Python 3.11+; HTTPX; Keyring; python-dotenv; cryptography | Setuptools project; Python 3.11/3.12 CI; Ruff and pytest | Durable SQLite outbox for local polling replies is merged; local polling remains unconfigured and live/test-bot acceptance is not claimed |
 | [MR_SIAVASH_EL_AGENT](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT) | Standalone local/device runtime for Windows and Android | Python 3.11+ for Windows/local runtime; Android Gradle/Kotlin module | Python 3.11/3.12 on Ubuntu and Windows; PowerShell syntax validation; Android debug build/unit test workflow | Hosted CI is not physical Windows/Android acceptance; README says Hub Staging and physical-device acceptance remain pending |
 | [MR_SIAVASH_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI) | Public digital identity, static website, learning workspace and public Gateway | Static Persian-first web app; Cloudflare Worker Gateway package using Node.js | Gateway CI uses Node.js 22, syntax checks and Node test runner under `cloudflare/gateway`; static site quality/Pages has separate deployment evidence | Public/Preview/Production source and D1 state require fresh control-plane readback; historical notes are not current release authorization |
 
-### Latest exact-main source and CI checkpoint — 2026-11-27
+### Fresh exact-main source, tree and Actions checkpoint — 2026-11-28
 
-This table supersedes the initial portfolio heads/check-run snapshots above for the current default-branch state observed on 2026-11-27. It remains a GitHub source/Actions snapshot, not live deployment, Telegram or physical-device acceptance.
+This checkpoint supersedes the earlier 2026-11-28 snapshot in this document. It was refreshed after HUB PRs #663 and #665 and EL_AI PRs #152 and #154 merged. Every recursive Git tree returned `truncated=false`. File counts below count blobs only and exclude directory entries. Source counts include Python, JavaScript/TypeScript, HTML/CSS, SQL, PowerShell, shell, Kotlin/Java, JSON, TOML and YAML files. Actions results are tied to the exact `main` SHA in each row.
 
-| Repository | Current `main` SHA | Exact-head check-runs | Pending / failed | Open PRs observed | `main` protection |
-|---|---|---:|---|---|---|
-| HUB | `47a8e4fee206ef72e928fa3ce381a52ee4324921` | 14 success; one duplicate scan run cancelled after a successful scan completed | 0 pending; 0 failures | #641 H10 API, #639 governance, #637 PromptForge, #636 portfolio status, #618 Draft Render isolation | `protected=false` |
-| EL_AI | `368cbdf808f9bde672edee4f8fef6ad3fe8e8577` | 4 success | 0 pending; 0 failures | None | `protected=false` |
-| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 5 success | 0 pending; 0 failures | None | `protected=false` |
-| MR_SIAVASH_AI | `2a37c00d06b34a29c78c8b6b3aa9da3f0dd6d00a` | 8 success | 0 pending; 0 failures | #318 Dependabot workflow-action update | `protected=false` |
+| Repository | Exact main SHA | Recursive files | Source/config files | Exact-head Actions | Open PRs observed before this replacement refresh |
+|---|---|---:|---:|---:|---:|
+| HUB | `bad6f53c4521b39d51d1b87a03a0def1db26a63f` | 555; complete | 399 | 15/15 successful | 5: #659, #650, #637, #636, #618 |
+| EL_AI | `29840e0163e41418cbc872abfee55c28c0d5e714` | 106; complete | 74 | 5/5 successful | 0 |
+| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85; complete | 61 | 5/5 successful | 0 |
+| MR_SIAVASH_AI | `a7779be28e01a711fb82c66c496b02772087dd37` | 193; complete | 96 | 9/9 successful | 0 |
 
-Source links:
-- [HUB main checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/actions)
-- [EL_AI main checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/actions)
-- [EL_AGENT main checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/actions)
-- [Website main checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions)
+Exact-head workflow references:
+- HUB: [exact main commit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/commit/bad6f53c4521b39d51d1b87a03a0def1db26a63f) — 15 completed successful check-runs, including Python 3.11/3.12, Windows wheel smoke, FFmpeg Linux/Windows, Windows backup/device regression, PowerShell parse, runtime smoke, workflow security and supply-chain checks.
+- EL_AI: [exact main commit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/commit/29840e0163e41418cbc872abfee55c28c0d5e714) — 5 completed successful check-runs, including Python 3.11/3.12, workflow security and supply-chain checks.
+- EL_AGENT: [exact main commit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/commit/d98aaff9593b7ffac996e0841c1232bae1dee4df) — 5 completed successful check-runs, including Ubuntu/Windows Python 3.11/3.12 and Android debug build.
+- MR_SIAVASH_AI: [exact main commit](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/commit/a7779be28e01a711fb82c66c496b02772087dd37) — 9 completed successful check-runs, including static-site/Gateway CI, Pages deployment, preview API smoke, gateway health/admin/CORS smoke, workflow security and supply-chain checks.
 
-### H10 API merge — post-merge exact-main checkpoint — 2026-11-27
+Current open work observed at the checkpoint:
+- HUB: #659 (this earlier G6 refresh, superseded by the present refresh), #650 (G10/G11 catalogue), #637 (PromptForge UI), #636 (older project-status refresh), and #618 (Draft Render infrastructure proposal).
+- EL_AI: no open PRs observed.
+- EL_AGENT: no open PRs observed.
+- MR_SIAVASH_AI: no open PRs observed.
 
-HUB `main` now points to `4f684b8a8494ffe263db6769b312f884cd6df311`, which integrates PR #641 (owner-scoped, read-only WorkOrder evidence evaluation API). At the latest read, GitHub reported 10 check-runs on this exact SHA: 5 succeeded, 3 were in progress and 2 were queued; no failed checks had been observed. Do not treat this snapshot as fully green until all ten conclude successfully.
+Mainline changes since the earlier snapshot:
+- HUB: H10 priority/deadline scheduling (#663) and durable owner-scoped Kimi request limits (#665) are merged. H23 shared root/specialist execution budget (#658), WorkOrder revision binding/evaluation (#660), owner-scoped task lifecycle (#661) and read-only Telegram tool catalogue (#662) are also present on main.
+- EL_AI: Telegram HTTP 429 recovery and safe delivery retry (#152) and the pinned Hub hybrid contract sync (#154) are merged. The Telegram bot remains unconfigured for live/test-bot acceptance; green CI is not live Telegram evidence.
+- EL_AGENT: no source changes were made during this checkpoint. Hosted Python and Android CI are not physical-device acceptance.
+- MR_SIAVASH_AI: latest main includes the Scorecard action update. CI and hosted Preview/Gateway smoke are green at the exact SHA, but these do not authorize production migrations or changes.
 
-The PR-head validation suite passed before merge. The post-merge runtime smoke, Windows FFmpeg, backup/device and full test results remain separately tracked on the exact main SHA.
+Branch governance: the repository integration returned 403 for fresh branch-protection/ruleset reads during this review. The owner reported in the prior PR #659 discussion that HUB, EL_AI and MR_SIAVASH_AI had `protected=false` and empty rulesets at that checkpoint; treat that as owner-reported evidence, not a fresh API read in this run. EL_AGENT protection was not independently verified. A repository administrator must read back required checks and rulesets before release.
+
+### Recursive tree and build-input findings
+
+| Repository | Key configuration/manifests found in the complete tree | Lock/constraint artifacts found |
+|---|---|---|
+| HUB | `.env.example`, `pyproject.toml`, `render.yaml`, `cloudflare/gateway/wrangler.toml` | No standard Python/Node/Go/Cargo/Gradle lock or dependency-constraint artifacts found in the recursive tree |
+| EL_AI | `.env.example`, `pyproject.toml`, `cloudflare/telegram-edge/package.json` | No standard Python/Node/Go/Cargo lock or dependency-constraint artifacts found in the recursive tree |
+| EL_AGENT | `pyproject.toml`, root and Android `build.gradle.kts`, `settings.gradle.kts`, `gradle.properties` | No Python/Gradle lockfiles or Gradle wrapper files found; the Android workflow installs Gradle 8.9 directly |
+| MR_SIAVASH_AI | `cloudflare/gateway/package.json` | No Node lockfile found in the recursive tree |
+
+The check covered common Python lock/constraints files (`uv.lock`, `poetry.lock`, `Pipfile.lock`, `requirements*.txt`, `constraints*.txt`), Node lockfiles, Go/Cargo lockfiles, Gradle wrapper JAR/properties and Gradle version catalogs. It did not attempt to invent or adopt a new dependency manager. Direct dependencies remain declared in the existing manifests; full transitive resolution is not pinned in the checked tree.
+
+The file counts and artifact-name scan are repository-tree evidence only. They do not replace a source-level audit of every module or prove a clean-room reproducible build. In particular, the lack of a Gradle Wrapper in EL_AGENT means local Android build tooling is less self-contained than a wrapper-pinned project.
+
+### H10, H18, H23 and E8 implementation status — 2026-11-28
+
+The merged changes are implementation slices, not claims that their full expanded phases are DONE:
+The portfolio uses two phase-numbering views: FOUR_PRODUCT_TECHNICAL_PHASES lists compact H0–H20 phases, while EXTENDED_PHASE_CROSSWALK lists expanded H0–H32 phases. In particular, expanded H10 (Task Lifecycle) maps to compact H1/H7, expanded H18 (Evaluation & Verification) maps to compact H10, and expanded H28 (Scalability & Performance) maps to compact H18. Read phase IDs together with their taxonomy, not as interchangeable labels.
+
+- **Expanded H10 Task Lifecycle** (maps to compact H1/H7 in FOUR_PRODUCT_TECHNICAL_PHASES): owner-scoped task detail/result/list/history/cancel routes are merged; priority and timezone-aware deadline fields are persisted through additive migration 60; worker dispatch uses priority aging, deadline ordering and deterministic tie-breakers. Remaining work includes a first-class task owner column/backfill, post-create rescheduling/reprioritization, overdue/SLA notifications, configurable fairness and cooperative cancellation of running workers. Deadline expiry does not change lifecycle state or auto-cancel a task.
+- **Expanded H18 Evaluation & Verification** (maps to compact H10 in FOUR_PRODUCT_TECHNICAL_PHASES): encrypted WorkOrder plan records now bind explicit WorkOrder/plan revisions and a canonical WorkOrder digest; the owner-scoped evidence evaluation path stays read-only and fails closed on stale or mismatched digests. Production evidence adapters, a plan supersede/edit lifecycle and an EL_AI E8 consumer contract remain pending.
+- **H23 Resource & Budget Management:** the shared in-memory root/specialist execution budget is merged (#658). HUB PR #665 adds a durable per-owner Kimi request window (10 requests per 60 seconds) backed by SQLite transactions and wired into selected direct/Agent inference paths. The quota is not yet a universal provider limiter: all inference paths, external provider quotas, durable compute/storage and cross-product cost accounting, plus representative load/fairness validation, remain open.
+- **E8 Tool & Skill Interface:** a versioned, read-only telegram_tool_catalog.v1 endpoint and owner-only EL_AI /tools command are merged. The explicit tools:read scope exposes metadata only; it does not invoke tools or grant execution permissions. Full tool/skill invocation remains separately permission- and approval-gated.
+
+The HUB exact-main workflow set in the checkpoint above had 7/10 successful checks and 3 in progress at the time of the read. Feature-PR success before merge is not a substitute for completing this post-merge check set. None of these CI results proves production deployment, live Telegram operation, provider billing accuracy or physical-device acceptance.
 
 ## 3. Repository details
 
@@ -112,9 +145,9 @@ The PR-head validation suite passed before merge. The post-merge runtime smoke, 
 
 ## 5. Dependency and lockfile audit boundary
 
-The inspected manifests prove direct dependency declarations, not complete transitive dependency resolution. The root-level paths `uv.lock`, `poetry.lock` and `requirements.txt` were checked for HUB and EL_AI; the inspected `uv.lock` path was checked for EL_AGENT; the Website Gateway's `package-lock.json` path was checked. These checks did not locate those files at those exact paths.
+The recursive trees for all four exact `main` commits were scanned for common Python lock/constraint files (`uv.lock`, `poetry.lock`, `Pipfile.lock`, `requirements*.txt`, `constraints*.txt`), Node lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`), Go/Cargo lockfiles, and Gradle wrapper files. No matching dependency lock/constraint artifacts were found. This is a filename/path scan, not a dependency vulnerability audit or proof that all build inputs are hermetic.
 
-This is not yet an exhaustive recursive lockfile inventory. Before adopting a lock tool, inspect each full repository tree and choose a strategy appropriate to its existing packaging workflow. Do not introduce a new dependency manager or make speculative dependency changes as part of G6 documentation.
+The manifests prove direct dependency declarations, not complete transitive dependency resolution. Do not introduce a new dependency manager or make speculative dependency changes as part of G6 documentation. A future packaging task should choose a lock strategy per repository and verify clean-install reproducibility.
 
 ## 6. G6 exit criteria
 
