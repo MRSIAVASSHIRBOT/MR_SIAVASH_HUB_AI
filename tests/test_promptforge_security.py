@@ -35,6 +35,11 @@ def test_promptforge_never_inserts_user_content_as_html() -> None:
     assert "normalizeHistory" in script
     assert "MAX_IMPORT_BYTES" in script
     assert "file.size>MAX_IMPORT_BYTES" in script
+    assert "eval(" not in script
+    assert "new Function(" not in script
+    assert "fetch(" not in script
+    assert "XMLHttpRequest" not in script
+    assert "WebSocket" not in script
 
 
 def test_promptforge_assets_are_included_in_the_installed_package() -> None:
