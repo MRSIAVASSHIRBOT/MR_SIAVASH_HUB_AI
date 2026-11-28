@@ -46,7 +46,7 @@ Current open work observed at the checkpoint:
 
 Mainline changes since the earlier snapshot:
 - HUB: H10 priority/deadline scheduling (#663) and durable owner-scoped Kimi request limits (#665) are merged. H23 shared root/specialist execution budget (#658), WorkOrder revision binding/evaluation (#660), owner-scoped task lifecycle (#661) and read-only Telegram tool catalogue (#662) are also present on main.
-- EL_AI: Telegram HTTP 429 recovery and safe delivery retry (#152) and the pinned Hub hybrid contract sync (#154) are merged. The Telegram bot remains unconfigured for live/test-bot acceptance; green CI is not live Telegram evidence.
+- EL_AI: guarded Telegram Business update opt-in (#153, disabled by default and local-polling only), HTTP 429 recovery and safe delivery retry (#152), and the pinned Hub hybrid contract sync (#154) are merged. The Telegram bot remains unconfigured for live/test-bot acceptance; green CI is not live Telegram evidence.
 - EL_AGENT: no source changes were made during this checkpoint. Hosted Python and Android CI are not physical-device acceptance.
 - MR_SIAVASH_AI: latest main includes the Scorecard action update. CI and hosted Preview/Gateway smoke are green at the exact SHA, but these do not authorize production migrations or changes.
 
