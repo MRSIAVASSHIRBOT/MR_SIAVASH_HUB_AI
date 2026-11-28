@@ -29,7 +29,7 @@ The complete recursive trees and source/config path inventories were read. Criti
 - **MR_SIAVASH_AI** owns the public website, learning workspace and public Cloudflare Gateway. It is not a route into private HUB state.
 
 Recent merged implementation:
-- HUB H10 priority/deadline scheduling (#663), shared root/specialist execution budget (#658), owner-scoped Kimi request limits (#665), WorkOrder revision binding/evaluation (#660), task lifecycle work (#661), and read-only Telegram tool catalogue (#662) are on main.
+- HUB H10 priority/deadline scheduling (#663), shared root/specialist execution budget (#658), owner-scoped Kimi request limits (#665), WorkOrder revision binding/evaluation (#660), task lifecycle work (#661), read-only Telegram tool catalogue (#662), and the versioned immutable prompt-template registry plus trusted workflow evidence/correction proposals (#652) are on main.
 - EL_AI Telegram HTTP 429 recovery with safe outbox retry (#152) and pinned HUB hybrid contract sync (#154) are on main.
 - Website main includes A12 privacy-safe analytics and A13 static-asset budget work; hosted CI and Pages checks are green at the exact SHA.
 - EL_AGENT main has hosted Windows/Linux Python and Android build checks; no physical-device acceptance was performed in this checkpoint.
