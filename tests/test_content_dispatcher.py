@@ -144,6 +144,7 @@ def test_dispatcher_honors_provider_retry_after_without_replaying_ambiguous_post
     assert row["attempt_count"] == 1
     assert datetime.fromisoformat(row["next_attempt_at"]) == now + timedelta(seconds=37)
 
+
 def test_dispatcher_fails_closed_without_provider_adapter() -> None:
     client = authenticated_client()
     schedule = _scheduled_due_post(client)
