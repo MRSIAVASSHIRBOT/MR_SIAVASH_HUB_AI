@@ -23,7 +23,7 @@ The recursive path scan covers the complete source trees and common dependency-l
 
 ### Fresh exact-main source, tree and Actions checkpoint — 2026-11-28
 
-This checkpoint supersedes the earlier 2026-11-28 snapshot in this document. It was refreshed after HUB PRs #663 and #665 and EL_AI PRs #152 and #154 merged. Every recursive Git tree returned `truncated=false`. File counts below count blobs only and exclude directory entries. Source counts include Python, JavaScript/TypeScript, HTML/CSS, SQL, PowerShell, shell, Kotlin/Java, JSON, TOML and YAML files. Actions results are tied to the exact `main` SHA in each row.
+This checkpoint supersedes the earlier 2026-11-28 snapshot in this document. It was refreshed after HUB PRs #663 and #665 and EL_AI PRs #152, #153 and #154 merged. Every recursive Git tree returned `truncated=false`. File counts below count blobs only and exclude directory entries. Source counts include Python, JavaScript/TypeScript, HTML/CSS, SQL, PowerShell, shell, Kotlin/Java, JSON, TOML and YAML files. Actions results are tied to the exact `main` SHA in each row.
 
 | Repository | Exact main SHA | Recursive files | Source/config files | Exact-head Actions | Open PRs observed before this replacement refresh |
 |---|---|---:|---:|---:|---:|
