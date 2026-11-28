@@ -20,7 +20,7 @@ def test_promptforge_page_and_assets_use_the_existing_strict_csp() -> None:
     assert "unsafe-inline" not in policy
     assert 'src="/ui/promptforge.js"' in page.text
     assert 'href="/ui/promptforge.css"' in page.text
-    assert not re.search(r"\\son[a-z]+\\s*=", page.text, re.IGNORECASE)
+    assert not re.search(r"\son[a-z]+\s*=", page.text, re.IGNORECASE)
 
 
 def test_promptforge_never_inserts_user_content_as_html() -> None:
