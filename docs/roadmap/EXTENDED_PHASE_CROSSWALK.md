@@ -62,7 +62,7 @@ The existing [G0–G12 governance baseline](../GOVERNANCE_PRODUCT_STRATEGY_G0_G1
 | H15 | Knowledge and RAG intelligence | Compact H9; ingestion, chunk integrity, retrieval and owner-declared reranking (PR #655 merged) | PARTIAL |
 | H16 | Memory intelligence | Compact H9; owner-scoped memory CRUD/search and lifecycle; bounded owner-scoped expiry cleanup merged in PR #656 | PARTIAL |
 | H17 | Memory governance and consolidation | Memory review/deduplication/contradiction proposals; selective cross-project ACL remains incomplete | PARTIAL |
-| H18 | Evaluation and verification | Compact H10; encrypted WorkOrder/plan revision and canonical digest binding plus owner-scoped read-only evaluation merged in PR #660; production verifier adapters and E8 consumer contract remain | PARTIAL |
+| H18 | Evaluation and verification | Compact H10; encrypted WorkOrder/plan revision and canonical digest binding plus owner-scoped read-only evaluation merged in PR #660; production verifier adapters and the EL_AI TaskPlan-to-HUB persisted WorkOrder evidence bridge remain | PARTIAL |
 | H19 | Self-correction and replanning | Compact H10; bounded review-only plan revisions exist; end-to-end correction and approved learning remain | PARTIAL |
 | H20 | Agent registry and lifecycle | Frozen specialist registry, profile fingerprints, authenticated discovery and traceable profile versions on HUB main | EVIDENCE / ACCEPTANCE PENDING |
 | H21 | Multi-agent orchestration | Bounded specialist handoff and shared-context/result aggregation in the orchestrator | PARTIAL |
@@ -249,7 +249,7 @@ Do not start every phase in parallel. Use dependency-first slices and keep one a
 
 1. **Close the current HUB core review queue:** H8 PR #657, H23 PR #658, H18 PR #660, H10 owner-lifecycle PR #661, E8 PR #662 and H10 scheduling PR #663 are merged. H15 PR #655 and bounded H16 expiry cleanup PR #656 are also merged. Do not recreate their work.
 2. **H23 resource accounting:** the shared per-run budget is merged; extend owner-scoped provider/API quota enforcement to all applicable inference paths, then compute/storage/cross-product resource accounting and representative load/fairness tests.
-3. **H18/H19 evidence loop:** WorkOrder digest/revision persistence and the read-only evaluator API are merged; add trusted production verifiers, plan supersede/revision lifecycle, the EL_AI E8 consumer contract and the complete negative evidence matrix.
+3. **H18/H19 evidence loop:** WorkOrder digest/revision persistence and the read-only evaluator API are merged; add trusted production verifiers and plan supersede/revision lifecycle, then bridge EL_AI's consumed telegram_agent_plan.v1 TaskPlan steps to HUB's persisted WorkOrder evidence verifier. EL_AI's typed contract consumer and criterion-execution coverage are already merged; semantic goal satisfaction and the complete negative evidence matrix remain open.
 4. **G2/G3/G6/G7/G9/G10/G11:** complete requirement traceability, source/test mappings, repository standards, risk register, portfolio priorities and Work Orders.
 5. **EL_AI E9/E10:** finish Telegram delivery outbox, unknown-outcome handling, duplicate/update and rate-limit matrix; keep test-bot and production acceptance gated.
 6. **EL_AGENT L4–L19:** complete Windows/Android physical-device, pairing, policy, offline and release acceptance; do not make it a mandatory HUB client.
