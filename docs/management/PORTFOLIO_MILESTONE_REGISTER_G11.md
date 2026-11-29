@@ -74,14 +74,14 @@ This snapshot supersedes the historical source identities above for current-main
 
 | Product | Exact `main` SHA | Blob files | Workflow files | Exact-head check-runs |
 |---|---|---:|---:|---|
-| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 6 success; 1 in progress; 7 queued; 3 cancelled |
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 10 success; 4 queued; 3 cancelled |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 4 | 8 success; 2 queued |
 | EL_AGENT | `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` | 92 | 4 | 6/6 success |
-| MR_SIAVASH_AI | `a0a859b92658c59dc11696cd2373f8636a5e5873` | 209 | 8 | 8 success; 1 queued |
+| MR_SIAVASH_AI | `cf85162c04a69ef70e70a1ca02a8a311e3441dfc` | 215 | 8 | 7 success; 1 queued |
 
 Merged PR-head validation is recorded separately: HUB #679 13/13 and #683 14/14; EL_AI #164 3/3; EL_AGENT #35 4/4 and #36 6/6; Website #323 3 successful checks and 2 deploy-related skips. These PR-head results do not replace current-main check states.
 
-HUB `main` includes the governance audit and portfolio controls from #679 and the Trust & Provenance implementation from #683. Website `main` includes A11 agent/task dashboard readiness PR #333. Its latest commit is an unsigned revert that removed an accidentally committed, unreviewed autonomy-evidence module; that module is absent from current `main` and is not treated as an accepted implementation. At this observation, HUB and EL_AI had queued checks; EL_AGENT current main checks were 6/6 successful after PR #39; Website had one queued check.
+HUB `main` includes the governance audit and portfolio controls from #679 and the Trust & Provenance implementation from #683. Website `main` includes A11 agent/task dashboard readiness PR #333, A12 admin control center audit PR #334, A14 AI developer tools audit PR #336 and A2 semantic design-token foundation PR #337. Its latest commit is an unsigned revert that removed an accidentally committed, unreviewed autonomy-evidence module; that module is absent from current `main` and is not treated as an accepted implementation. At this observation, HUB and EL_AI had queued checks; EL_AGENT current main checks were 6/6 successful after PR #39; Website had one queued check.
 
 The last successful branch metadata snapshot recorded all four default branches as `protected=false`. A fresh admin-only branch-protection read was unavailable to this integration (403); repository owner/admin read-back remains required. No live Telegram, physical-device, cloud control-plane, production, legal or cost acceptance is inferred from CI.
 
