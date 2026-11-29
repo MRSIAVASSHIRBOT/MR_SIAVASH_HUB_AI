@@ -54,3 +54,10 @@ def test_global_program_uses_the_authoritative_g11_work_order_registry():
     assert "GT-001" in roadmap_content
     assert "not formal G11 Work Orders" in roadmap_content
     assert "WO-GLOBAL-" not in roadmap_content
+
+
+
+def test_first_slice_discloses_jurisdiction_subprofile_limitations():
+    content = ROADMAP.read_text(encoding="utf-8")
+    assert "does not yet maintain distinct retention, purpose, data-classification" in content
+    assert "| GT-003 | Versioned region and jurisdiction subprofiles" in content
