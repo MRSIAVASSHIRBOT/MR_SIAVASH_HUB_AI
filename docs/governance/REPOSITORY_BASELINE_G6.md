@@ -208,7 +208,7 @@ The following snapshot replaces the earlier pre-merge SHA/count snapshot for cur
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 8 | 190 | 160 | 0 | Python migration registry through version 61 | pyproject.toml | none found | 393 | .github/CODEOWNERS |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 4 | 43 | 26 | 2 | Cloudflare Telegram Edge SQL | pyproject.toml; cloudflare/telegram-edge/package.json | none found | 76 | .github/CODEOWNERS |
 | EL_AGENT | 2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86 | 92 | 4 | 23 | 12 | 0 | no SQL migration tree found | pyproject.toml; root/Android Gradle manifests and properties | none found | 63 | .github/CODEOWNERS |
-| MR_SIAVASH_AI | cf85162c04a69ef70e70a1ca02a8a311e3441dfc | 215 | 8 | 38 | 42 | 9 | Cloudflare Gateway SQL migrations 0001–0009 | cloudflare/gateway/package.json | none found | 141 | .github/CODEOWNERS |
+| MR_SIAVASH_AI | 1b91c6737565d9b83f1905e0fbfb0bbebc0631db | 216 | 8 | 38 | 43 | 9 | Cloudflare Gateway SQL migrations 0001–0009 | cloudflare/gateway/package.json | none found | 141 | .github/CODEOWNERS |
 
 ### 9.1 Post-merge Actions evidence at exact current main SHAs
 
@@ -217,10 +217,10 @@ The following snapshot replaces the earlier pre-merge SHA/count snapshot for cur
 | HUB | 5 completed success; 3 cancelled; 4 queued; 1 in progress | Not yet a completed green mainline CI result; test, Windows backup/device regression, FFmpeg, security and supply-chain jobs were pending |
 | EL_AI | 8 completed success; 2 Python matrix jobs queued (the separate Python 3.11/3.12 run at the preceding main commit completed 2/2 successfully) | Current main test matrix is not yet fully green until the queued Python 3.12 job completes |
 | EL_AGENT | 6/6 completed success | Current main SHA 2a7d0fc includes merged PR #39 scheduler-log redaction regression tests; Python/Android and security checks green |
-| MR_SIAVASH_AI | 1 success; 2 in progress; 3 queued | Current main SHA cf85162 includes merged PR #337 semantic design tokens and Design System docs; the updated CI has not finished; this is not live Cloudflare Worker/D1 evidence |
+| MR_SIAVASH_AI | 9/9 completed success | Current main SHA 1b91c67 includes PR #338 read-only Cloudflare A0 audit; CI passed, but Preview redaction remains disabled, Worker source SHA is absent from deployment metadata and D1 migration ledgers were not queried |
 
 The G7 governance workflow set and CODEOWNERS files are now present on all four main branches. The branch metadata read still returned protected=false for all four; CODEOWNERS presence does not enforce reviews or required status checks.
 
 ### 9.2 Current G6 closure status
 
-G6 remains PARTIAL. The recursive source/test/workflow/manifest/migration inventory is refreshed, but no recognized package lockfile was found in any product tree, reproducible clean-install evidence is not yet universal, HUB and EL_AI have outstanding/queued checks, while Website has 1 success, 2 in-progress and 3 queued checks following PR #337, and production/preview source parity, backup/restore drills, physical-device acceptance and live-service evidence remain separate gates. No runtime or production health is inferred from GitHub Actions.
+G6 remains PARTIAL. The recursive source/test/workflow/manifest/migration inventory is refreshed, but no recognized package lockfile was found in any product tree, reproducible clean-install evidence is not yet universal, HUB and EL_AI have outstanding/queued checks, while Website has 9/9 checks completed successfully following PR #338; the Cloudflare A0 readback still records Preview redaction/source-provenance/D1 evidence gaps, and production/preview source parity, backup/restore drills, physical-device acceptance and live-service evidence remain separate gates. No runtime or production health is inferred from GitHub Actions.
