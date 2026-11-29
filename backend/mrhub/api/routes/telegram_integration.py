@@ -1988,6 +1988,12 @@ def _load_verified_telegram_plan(
         raise HTTPException(status_code=409, detail="Telegram agent plan is no longer active")
     try:
         key = load_payload_key()
+    except PayloadEnvelopeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Telegram plan encryption is unavailable until a valid key is configured",
+        ) from exc
+    try:
         stored = decrypt_plan_payload(
             record.envelope,
             plan_id=record.plan_id,
@@ -2250,8 +2256,12 @@ def list_telegram_agent_plan_bindings(
     identity: Annotated[
         TelegramClientIdentity, Depends(require_telegram_scope("tasks:result"))
     ],
+    response: Response,
 ) -> dict[str, object]:
     """Reconcile the exact paired client's step bindings after an ambiguous response."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
     if not plan_id or not el_ai_plan_id:
         raise HTTPException(status_code=422, detail="Plan identifiers are required")
     bindings = TelegramTaskPlanBindingRepository(get_settings().database_path).list_for_plan(
