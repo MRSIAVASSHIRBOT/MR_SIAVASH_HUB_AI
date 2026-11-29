@@ -1874,6 +1874,7 @@ MIGRATIONS = (
                 evidence_ref TEXT NOT NULL CHECK(length(evidence_ref) BETWEEN 1 AND 500),
                 verification_status TEXT NOT NULL DEFAULT 'reported'
                     CHECK(verification_status IN ('reported','verified','rejected')),
+                verification_evidence_ref TEXT,
                 created_at TEXT NOT NULL,
                 UNIQUE(benchmark_id, owner_user_id),
                 FOREIGN KEY(idea_id, owner_user_id) REFERENCES innovation_ideas(idea_id, owner_user_id) ON DELETE CASCADE,
