@@ -138,3 +138,19 @@ def test_drafts_never_become_approved_during_creation(store):
 
     assert record["status"] == "draft"
     assert store.get(record["profile_id"], owner_user_id="owner-1")["status"] == "draft"
+
+
+
+def test_policy_identifiers_and_cross_border_flags_are_validated():
+    with pytest.raises(ValueError, match="Invalid identifier"):
+        JurisdictionPolicyDraft(
+            jurisdiction_id="AZ",
+            allowed_purposes=("not a purpose id",),
+        )
+
+    with pytest.raises(ValueError, match="Transfer jurisdictions"):
+        JurisdictionPolicyDraft(
+            jurisdiction_id="AZ",
+            cross_border_transfer_allowed=False,
+            allowed_transfer_jurisdictions=("EU",),
+        )
