@@ -2324,6 +2324,15 @@ def get_telegram_agent_plan_execution_evidence(
         )
         worker = WorkerEngine(repository)
         bindings_by_step = {item.step_id: item for item in bindings}
+        expected_step_ids = {step.step_id for step in plan.steps}
+        if (
+            len(bindings_by_step) != len(bindings)
+            or not set(bindings_by_step).issubset(expected_step_ids)
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="Telegram task-plan binding ledger is inconsistent with the persisted plan",
+            )
         criteria_by_statement = {
             statement: f"ac_{index:03d}"
             for index, statement in enumerate(work_order.acceptance_criteria, start=1)
