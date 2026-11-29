@@ -35,6 +35,7 @@ from mrhub.api.routes.content_schedules import router as content_schedules_route
 from mrhub.api.routes.devices import router as devices_router
 from mrhub.api.routes.health import router as health_router
 from mrhub.api.routes.innovation import router as innovation_router
+from mrhub.api.routes.innovation_portfolio import router as innovation_portfolio_router
 from mrhub.api.routes.jobs import router as jobs_router
 from mrhub.api.routes.knowledge import router as knowledge_router
 from mrhub.api.routes.knowledge_evaluation import router as knowledge_evaluation_router
@@ -194,6 +195,7 @@ def create_app() -> FastAPI:
     include_api_router(platform_router)
     include_api_router(research_router)
     include_api_router(innovation_router)
+    include_api_router(innovation_portfolio_router)
     include_api_router(projects_router)
     include_api_router(models_router)
     include_api_router(ml_lab_router)
