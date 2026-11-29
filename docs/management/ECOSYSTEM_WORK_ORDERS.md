@@ -26,6 +26,7 @@
 | WO-GOV-009 | G8 | Reconcile duplicate historical ADR identifiers with a backward-compatible alias/index plan | HUB / architecture owner + product maintainers | P2 | IN_PROGRESS | R-14 | Initial four-repository inbound-source scan is indexed; complete PR/issue/external citation inventory, decide canonical namespace, preserve historical files, and prepare a separately reviewed alias/link migration with regression coverage |
 | WO-GOV-012 | G10 | Maintain the owner-reviewed product and capability portfolio | HUB coordinates / ecosystem owner + product maintainers | P1 | IN_PROGRESS | R-03, R-12; D-01, D-09 | [G10 catalogue](../product/PRODUCT_PORTFOLIO_CATALOG_G10.md) is integrated; each capability needs an accountable owner, approved priority, requirement/phase mapping, bounded Work Order and exact acceptance evidence |
 | WO-GOV-013 | G5 | Verify maintainer, deputy, independent-assurance and release-operator assignments | HUB coordinates / ecosystem owner + product maintainers | P1 | IN_PROGRESS | R-01, R-12, R-15; D-02 | RACI records @MRSIAVASSHIRBOT as primary repository owner/maintainer for all four products; verify deputies, independent reviewer, environment-specific release operator access, CODEOWNERS and effective branch rules before acceptance |
+| WO-GOV-014 | G11 / W0–W15 | Establish the Global AI Platform phase baseline and first regional policy evaluation contract | HUB / ecosystem architecture owner | P1 | REVIEW | WO-GOV-003, WO-GOV-005, WO-GOV-007; R-03, R-12, R-13; ADR-0051 | [phase registry](../roadmap/GLOBAL_AI_PLATFORM_W0_W15.md); W0–W15 registry, W10 identifier history, W3/W11 boundary, strict regional policy evaluator and tests; exact-head CI passed; independent architecture review and G11 acceptance remain open |
 
 ## 2. Work Order operating rules
 
@@ -55,6 +56,7 @@
 
 | Date | Work Order | Change | Evidence |
 |---|---|---|---|
+| 2026-11-29 | WO-GOV-014 | Opened coordinated W0–W15 baseline and evaluation-only regional policy foundation; remains REVIEW and is not accepted | [phase registry](../roadmap/GLOBAL_AI_PLATFORM_W0_W15.md); exact-head CI passed on PR #685 head; rebase and independent architecture review pending |
 | 2026-11-27 | WO-GOV-001 | Existing four-product/G0–G12 baseline identified in PR #639; retained in review rather than duplicated | [PR #639](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/639) |
 | 2026-11-27 | WO-GOV-001 | Accepted: ADR-0051 and G0–G12 baseline merged to HUB main; EL_AI, EL_AGENT and Website ownership/roadmap alignment merged to each main | [HUB PR #639](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/639) · [EL_AI PR #147](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/147) · [EL_AGENT PR #32](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/32) · [Website PR #319](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/319) |
 | 2026-11-27 | WO-GOV-006/007 | Added canonical G9 register and G11 delivery controls/templates as reviewable artifacts | Current branch PR #639; exact Actions evidence pending |
