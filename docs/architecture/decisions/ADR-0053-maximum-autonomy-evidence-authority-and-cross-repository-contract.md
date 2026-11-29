@@ -19,7 +19,7 @@ Existing architecture explicitly rejects ambient trust, shared master credential
 5. **Fail closed:** Unknown, stale, unverifiable, mismatched, expired or ownerless evidence cannot increase a level. A higher level requires all lower gates to pass.
 6. **L2/L3:** Hub may mark single-step or bounded-workflow execution verified only from durable, owner-bound workflow records with terminal success and verified policy/approval path.
 7. **L4:** Multi-step recovery requires durable checkpoint lineage, bounded retry semantics, lease fencing, idempotency/replay classification and successful reconciliation. A simple succeeded status is insufficient.
-8. **L5:** Cross-project coordination requires evidence from at least two distinct authorized product identities, linked by one correlation/work-order lineage, with owner/project grants verified at each boundary.
+8. **L5:** Cross-project coordination requires evidence from at least two distinct authorized product identities from at least two distinct source project scopes, linked to one destination project and one correlation/work-order lineage, with owner/project grants verified at each boundary.
 9. **L6:** Adaptive operations require persisted replanning decisions, resource/budget reservations and proof that each revised plan stayed within the same policy envelope.
 10. **L7:** Research requires versioned source references, reproducible experiment configuration, artifact digests, evaluation criteria/results and human-review gates for consequential claims.
 11. **L8:** Ecosystem evolution requires a linked chain from detected issue through work order, isolated implementation, tests, security review, authorized release, post-release health evidence, and rollback evidence or a verified healthy observation window.
@@ -30,7 +30,7 @@ Existing architecture explicitly rejects ambient trust, shared master credential
 The future inter-service evidence envelope must include:
 - `contract_version` and `evidence_type`
 - `producer_product` and authenticated service identity
-- `owner_scope` and `project_scope`
+- `owner_scope`, source `project_scope`, and destination `related_project_scope`
 - `correlation_id`, `work_order_id`, and optional `workflow_id`
 - `occurred_at` and `expires_at` where applicable
 - immutable source reference and SHA-256 digest
