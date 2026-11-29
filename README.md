@@ -20,6 +20,8 @@ The initial release is designed for one primary user while keeping clean boundar
 
 **Technical roadmap:** [76-phase four-product inventory](docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md).
 
+**Foundation Model & AI Research Lab:** [ML0–ML17 research strategy](docs/research/FOUNDATION_MODEL_RESEARCH_STRATEGY_2026_2030.md) · [2026-11-29 implementation audit](docs/operations/ML0_ML17_IMPLEMENTATION_AUDIT_2026-11-29.md) · authenticated metadata API at `/ml-lab` (no training/download execution).
+
 
 
 **Operational capabilities:** [AWI, GPI, CGI, PAIOS, gap detection, planning, self-evaluation, quality and security requirements](docs/OPERATIONAL_CAPABILITIES.md).
