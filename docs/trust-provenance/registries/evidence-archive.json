@@ -131,6 +131,53 @@
         "Exact PR-head checks: 4 success and 2 deploy-related skips.",
         "No Pages/Worker artifact attestation or production deployment acceptance is claimed."
       ]
+    },
+    {
+      "evidence_id": "IP-2026-0010",
+      "phase": "IP0-IP12",
+      "project": "MR_SIAVASH_EL_AGENT",
+      "kind": "integration",
+      "reference": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/40",
+      "commit_sha": "d3262894ce51e52d34c04b18090a2e3c3e1c9dd2",
+      "status": "MERGED_CHECKS_PASSED",
+      "observed_at": "2026-11-29T14:21:09.413Z",
+      "reviewer": "AUTOMATED_CI",
+      "limitations": [
+        "Exact PR-head checks: 6/6 passed; current main checks: 7/7 passed.",
+        "Windows Python Hub client is heartbeat-only; Android app.launch consumer is foreground-only and still requires HUB Staging and physical-device acceptance."
+      ]
+    },
+    {
+      "evidence_id": "IP-2026-0011",
+      "phase": "IP0-IP12",
+      "project": "MR_SIAVASH_AI",
+      "kind": "integration",
+      "reference": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/338",
+      "commit_sha": "1b91c6737565d9b83f1905e0fbfb0bbebc0631db",
+      "status": "MERGED_CHECKS_PASSED_WITH_DEPLOY_SKIPS",
+      "observed_at": "2026-11-29T14:21:09.413Z",
+      "reviewer": "AUTOMATED_CI",
+      "limitations": [
+        "Exact PR-head checks: 3 success and 2 deploy-related skips; current main checks: 9/9 passed.",
+        "The linked Cloudflare readback is control-plane only; it does not establish active Worker source SHA, D1 migration state or production acceptance."
+      ]
+    },
+    {
+      "evidence_id": "IP-2026-0012",
+      "phase": "IP0-IP12",
+      "project": "MR_SIAVASH_AI",
+      "kind": "operational_readback",
+      "reference": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md",
+      "commit_sha": "1b91c6737565d9b83f1905e0fbfb0bbebc0631db",
+      "status": "READ_ONLY_CONTROL_PLANE_SNAPSHOT_WITH_OPEN_GAPS",
+      "observed_at": "2026-11-29T14:21:09.413Z",
+      "reviewer": "READ_ONLY_CONTROL_PLANE_READBACK",
+      "limitations": [
+        "Production and Preview Workers and separate D1 bindings were observed; no mutation was performed.",
+        "Preview query-string redaction is disabled.",
+        "Active Worker deployment records did not include a Git commit SHA.",
+        "D1 migration ledgers were not queried; no deployment, migration, backup/restore or production approval is claimed."
+      ]
     }
   ],
   "archive_limitations": [
