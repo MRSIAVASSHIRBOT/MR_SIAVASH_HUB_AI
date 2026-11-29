@@ -178,6 +178,21 @@
         "Active Worker deployment records did not include a Git commit SHA.",
         "D1 migration ledgers were not queried; no deployment, migration, backup/restore or production approval is claimed."
       ]
+    },
+    {
+      "evidence_id": "IP-2026-0013",
+      "phase": "IP0-IP12",
+      "project": "MR_SIAVASH_AI",
+      "kind": "integration",
+      "reference": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/339",
+      "commit_sha": "65dfc5b693280c752e5a2aebe0b6a82421917fcc",
+      "status": "MERGED_CHECKS_PASSED_WITH_DEPLOY_SKIPS",
+      "observed_at": "2026-11-29T14:26:31.469Z",
+      "reviewer": "AUTOMATED_CI",
+      "limitations": [
+        "Exact PR-head checks: 4 success and 2 deploy-related skips; current main checks: 8/8 passed.",
+        "This is design-token implementation evidence, not responsive/accessibility acceptance or Cloudflare deployment provenance."
+      ]
     }
   ],
   "archive_limitations": [
