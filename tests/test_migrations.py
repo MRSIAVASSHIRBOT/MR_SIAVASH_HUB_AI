@@ -1675,7 +1675,7 @@ def test_v62_creates_owner_scoped_jurisdiction_policy_store(tmp_path):
     assert applied[-1] == 62
     assert connection.execute(
         "SELECT MAX(version) FROM schema_migrations"
-    ).fetchone()[0] == 62
+    ).fetchone()[0] == 63
 
     tables = {
         row["name"]
@@ -1775,7 +1775,7 @@ def test_v62_creates_owner_scoped_jurisdiction_policy_store(tmp_path):
 
 
 
-def test_v62_upgrades_v61_database_without_changing_existing_ml_records(
+def test_v63_upgrades_v61_database_without_changing_existing_ml_records(
     tmp_path, monkeypatch
 ):
     from mrhub.infrastructure import migrations as migrations_module
@@ -1808,7 +1808,7 @@ def test_v62_upgrades_v61_database_without_changing_existing_ml_records(
     connection.commit()
 
     monkeypatch.setattr(migrations_module, "MIGRATIONS", complete_migrations)
-    assert SchemaMigrator(connection).migrate() == [62]
+    assert SchemaMigrator(connection).migrate() == [62, 63]
     preserved = connection.execute(
         """SELECT owner_user_id, name, version, content_sha256
            FROM ml_datasets WHERE dataset_id = 'dataset-1'"""
