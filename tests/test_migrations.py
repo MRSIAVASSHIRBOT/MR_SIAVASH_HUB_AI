@@ -1540,7 +1540,7 @@ def test_v60_adds_task_priority_and_deadline_without_changing_legacy_rows(
     database_path = tmp_path / "task-priority-deadline.sqlite3"
     connection = connect(database_path)
     monkeypatch.setattr(
-        migrations_module, "MIGRATIONS", migrations_module.MIGRATIONS[:-1]
+        migrations_module, "MIGRATIONS", tuple(migration for migration in migrations_module.MIGRATIONS if migration.version < 60)
     )
     assert SchemaMigrator(connection).migrate()[-1] == 59
 
