@@ -149,7 +149,7 @@ def test_g6_post_merge_snapshot_records_current_exact_main_heads() -> None:
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
         "d3262894ce51e52d34c04b18090a2e3c3e1c9dd2",
-        "1b91c6737565d9b83f1905e0fbfb0bbebc0631db",
+        "65dfc5b693280c752e5a2aebe0b6a82421917fcc",
     ):
         assert sha in baseline
     assert "10 success; 4 queued; 3 cancelled" in baseline
@@ -193,7 +193,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
     assert "X0–X23 registry PR #696 is proposed only" in g11
     assert "EL_AGENT PR #37" in g11 and "6/6 checks on its stale head" in g11
-    assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in g11
+    assert "65dfc5b693280c752e5a2aebe0b6a82421917fcc" in g11
     assert "Website `main` includes A11 agent/task dashboard readiness PR #333" in g11
     assert "PR #3" in adr_index and "PR #15" in adr_index and "PR #4" in adr_index
     assert "PR #627" in adr_index and "PR #634" in adr_index
