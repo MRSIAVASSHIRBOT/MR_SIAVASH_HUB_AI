@@ -13,14 +13,14 @@
 | MR_SIAVASH_HUB_AI | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | Complete |
 | MR_SIAVASH_EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | Complete |
 | MR_SIAVASH_EL_AGENT | `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` | Complete |
-| MRSIAVASSHIRBOT/MR_SIAVASH_AI | `cf85162c04a69ef70e70a1ca02a8a311e3441dfc` | Complete |
+| MRSIAVASSHIRBOT/MR_SIAVASH_AI | `1b91c6737565d9b83f1905e0fbfb0bbebc0631db` | Complete |
 
 | Product | Post-merge Actions at last read | Additional mainline change since prior snapshot |
 |---|---|---|
 | HUB | 10 success, 3 duplicate cancellations, 4 queued | PR #682 governed ML metadata registry merged; metadata only, not a training runtime. Direct autonomy-evidence prototype was reverted from main. |
 | EL_AI | 8 success, 2 Python checks queued | PR #164 consumer boundary merged; live Telegram activation remains unaccepted. |
 | EL_AGENT | 6/6 success | PR #39 added scheduler-log redaction regression coverage. |
-| MR_SIAVASSHIRBOT/MR_SIAVASH_AI | 1 success, 2 in progress, 3 queued | PR #337 added semantic design tokens and Design System documentation; CI is still running. |
+| MR_SIAVASSHIRBOT/MR_SIAVASH_AI | 9/9 success | PR #337 added semantic design tokens; PR #338 merged read-only Cloudflare A0 runtime evidence; Pages, Gateway health and Preview API checks passed, but the evidence has explicit provenance/D1/privacy gaps. |
 
 ## 2. Product ownership and data boundaries
 
@@ -110,3 +110,26 @@ G4 remains **IN_PROGRESS**. Closure requires all of the following evidence, not 
 - **Limited consumer implemented** means only the explicitly listed operations and scopes are supported. It must not be represented as full remote control or unrestricted task execution.
 - **Proposed / not implemented** is not an available feature, endpoint or deployment.
 - A device-reported success remains an unverified report until an independent evidence/verifier policy evaluates it.
+
+
+## 8. Website A0 live runtime readback — 2026-11-29
+
+The separate [Cloudflare live readback](../audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md), merged to Website main by PR #338, records control-plane GET operations only. It does not change the G4 ownership boundary or authorize runtime mutations.
+
+| Control-plane evidence | Production Gateway | Preview Gateway |
+|---|---|---|
+| Worker | \`mr-siavash-ai-gateway\` | \`mr-siavash-ai-gateway-preview\` |
+| Active deployment version | \`62e8a337-d804-4748-8bb2-d5e0180ee2f8\` | \`5c02fb2b-6d7a-4aed-a3ff-2b0cfeb05f9c\` |
+| Traffic allocation | 100% | 100% |
+| D1 binding | \`mr-siavash-ai-prod\` | \`mr-siavash-ai-preview\` |
+| Query-string redaction | Enabled | **Disabled** |
+| Traces | Enabled/persistent; 10% head sampling | Disabled |
+| Repository source SHA in active deployment metadata | Not supplied | Not supplied |
+
+**Confirmed A0 gaps:**
+- Preview reports \`redact_query_string=false\`; Production reports true. Query strings must not carry prompts, credentials, support content or private data. Changing Preview observability requires the reviewed configuration/release procedure and explicit account-owner authorization, followed by fresh readback.
+- Neither active Worker deployment record identifies a repository commit SHA. Current GitHub main is not claimed to be the source currently running in either Worker.
+- Production and Preview D1 bindings are separate, but neither remote migration ledger was queried. No schema state, application data or support record was inspected.
+- The readback was read-only; no Worker upload, traffic change, observability setting change, D1 migration, DNS change, secret/Access mutation or deployment was performed.
+
+The readback improves operational evidence, but A0 remains **EVIDENCE / ACCEPTANCE PENDING**. Keep these gates under WO-GOV-015; do not infer live state from CI or merge status.
