@@ -169,7 +169,7 @@ Until those items are reconciled, G6 remains PARTIAL.
 - Website: `README.md`, `cloudflare/gateway/package.json`, `cloudflare/gateway/src/index.js`, `.github/workflows/ci.yml`, `docs/ROADMAP.md`.
 
 
-## 4. Deeper recursive source-tree inventory — 2026-11-29
+## 8. Deeper recursive source-tree inventory — 2026-11-29
 
 Counts below are exact Git blob/path counts from the four complete recursive trees. “Test/fixture paths” is a path inventory count, not a test-case count. “Docs paths” counts files under docs/. No source file content, secret value, cloud runtime, production database or physical device was bulk-inspected.
 
@@ -182,14 +182,14 @@ Counts below are exact Git blob/path counts from the four complete recursive tre
 
 The recursive inventory matched these lockfile patterns and found none in the four trees: uv.lock, poetry.lock, Pipfile.lock, package-lock.json, pnpm-lock.yaml, yarn.lock, gradle.lockfile, Cargo.lock, and requirements*.txt. This is an observed absence at the listed SHAs, not an assertion that every dependency mechanism was exhaustively identified.
 
-### 4.1 Reproducible-install and source/CI evidence
+### 8.1 Reproducible-install and source/CI evidence
 
 - HUB defines Python 3.11/3.12 CI, backend checks, Ruff, pip-audit, Bandit, Windows wheel smoke, video-render integration and startup/runtime checks. Exact-main GitHub Actions evidence at HUB 317f7d8 records 17 successful checks and one duplicate scan run cancelled. The CI install step proves installation worked in the runner for that run; it does not pin the full transitive dependency graph.
 - EL_AI defines Python 3.11/3.12 tests, workflow security, Scorecard and the separate Telegram-edge Worker workflow. Exact-main Actions at e28c69f were 4/4 successful. The edge Worker CI is not live Telegram bot acceptance and is not evidence that the historic external Bridge is an active deployment dependency.
 - EL_AGENT main at d98aaff had Python 3.11/3.12 on Ubuntu/Windows and Android debug build/unit-test workflows; 5/5 exact-head checks passed. The G7 candidate PR #36 adds immutable Action SHAs, pip-audit, Ruff, workflow-security and Scorecard gates, but those candidate controls are not part of main until the PR passes and merges.
 - Website defines Node-based Gateway CI, static-site quality/accessibility checks, Pages deployment workflow, Preview/Production Gateway workflows, runtime smoke, workflow security and Scorecard. Exact-main Actions at 1bdd35a were 8/8 successful; this does not prove a fresh Cloudflare Production/Preview Worker or D1 control-plane readback.
 
-### 4.2 Remaining G6 closure gates
+### 8.2 Remaining G6 closure gates
 
 1. Choose and adopt a product-appropriate lock/constraints strategy for Python, Node and Gradle where dependency determinism is required; add clean-install verification against committed dependency inputs.
 2. Reconcile backend modules, schema migrations, configuration, feature flags, generated artifacts, test-fixture inventories and runtime entry points at the new post-merge SHAs.
