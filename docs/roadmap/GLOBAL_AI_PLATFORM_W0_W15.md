@@ -208,7 +208,7 @@ COMPLETED/ACCEPTED is distinct from RELEASED. A release needs market/environment
 - W10 is an existing identifier titled Global Security Assurance in V6.0. The V6.1 execution overlay says the missing-W10 finding was not reproduced; this baseline preserves its ID/title and expands acceptance scope without creating W16 or a duplicate security program.
 - The open master-blueprint draft PR #675 currently contains a contradictory sentence describing W10 as newly added. Reconcile that sentence with the source-verified V6.1 execution-overlay audit in PR #676 before merging the master-blueprint draft.
 - G0–G12 governance, X8 data governance, IP provenance and the independent Security Assurance function are reusable foundations, not proof of global readiness.
-- The first RegionalPolicyEngine slice is local deterministic code only. It is not connected to persistence, APIs, product consumers or any live data-transfer path.
+- The RegionalPolicyEngine remains local deterministic evaluation code and is not connected to the persisted regional-policy draft store or product consumers. The draft store and authenticated draft API are implemented separately; neither authorizes nor executes a live data transfer.
 - No jurisdiction, country, hosting region, provider, model, market, legal basis, certification or production environment is approved by this document.
 - No global deployment, paid infrastructure, public launch, live provider activation or legal/compliance declaration is authorized by this baseline.
 
