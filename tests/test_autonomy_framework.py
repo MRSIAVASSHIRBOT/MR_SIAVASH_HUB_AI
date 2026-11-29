@@ -290,3 +290,22 @@ def test_l4_requires_prior_interruption_and_later_success_attempt():
     )
     assert assessment.current_level == 3
     assert assessment.evidence.multi_step_recovery_verified is False
+
+
+def test_workflow_without_policy_grant_lifecycle_cannot_reach_l2():
+    from mrhub.security.autonomy import (
+        autonomy_assessment_for_verified_workflow_snapshot,
+    )
+
+    snapshot = _workflow_snapshot()
+    snapshot["tool_lifecycle_events"] = [
+        event for event in snapshot["tool_lifecycle_events"]
+        if event["event_type"] != "agent.workflow.tool.authorization_granted"
+    ]
+    assessment = autonomy_assessment_for_verified_workflow_snapshot(
+        snapshot,
+        expected_workflow_id=snapshot["workflow_id"],
+        owner_user_id="owner-1",
+    )
+    assert assessment.current_level == 1
+    assert assessment.evidence.single_step_execution_verified is False
