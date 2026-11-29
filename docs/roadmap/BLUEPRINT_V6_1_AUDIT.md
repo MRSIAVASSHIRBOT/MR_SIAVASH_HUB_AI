@@ -126,6 +126,19 @@ GitHub reports `main.protected=false` and no visible repository rulesets for all
 
 Source/CI evidence does not establish live Cloudflare/D1 state, live Telegram E2E, physical device acceptance, or production deployment.
 
+### Continuation checkpoint — 2026-11-29
+
+The following exact default-branch heads were re-read during continuation; this supplements rather than rewrites the initial snapshot above.
+
+| Repository | Current `main` SHA | Latest exact-head workflow observation |
+|---|---|---|
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | The latest mainline commit includes the governed ML registry and reverts an unreviewed autonomy evidence module. The two current draft branches are synchronized to this head; their latest exact-head checks are queued/in progress. |
+| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | Workflow Security Audit and OpenSSF Scorecard passed; CI had one completed success and a newer queued run. |
+| EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | CI, Workflow Security Audit and OpenSSF Scorecard passed. Physical-device acceptance remains separate. |
+| MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | Gateway CI, Cloudflare preview/runtime smoke, Workflow Security Audit, OpenSSF Scorecard and GitHub Pages quality/deployment workflow passed. This still does not prove a new Cloudflare Production deployment. |
+
+The EL_AI queued CI run means its latest head is not yet fully green at this checkpoint. No other repository was modified in this continuation.
+
 After the initial snapshot, HUB PR [#674](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/674) was merged into `main` as commit `317f7d8feb33f7628e003573b703bc1bc0bed78a`; it adds owner-scoped personal Telegram Todo workflows. The current `main` head observed during this continuation is `479d5e26f4287638ddee349e2fff95c4bf0ad033` (includes the governed ML registry and a subsequent revert of an unreviewed autonomy evidence module). Both draft branches were synchronized to this exact head using normal two-parent merge commits with `force=false`: audit branch `41f88a792ec5e12ee539615e5bc9b19bdcff9d89`, H18 branch `bdd23f1cbede2b7fce2985a469904a1a201ef81f`. No force-push was used and each branch's changed-file set remains limited to its intended files. On the immediately preceding H18 head `cc57c53002de60892f5d6ed49d25a92713cfa79c`, all six workflow groups and all reported check runs passed; the newly synchronized head `bdd23f1` has a fresh CI run queued at this observation. The audit branch's exact-head checks are also queued.
 
 ## 7. Existing work and scope conflicts
