@@ -84,6 +84,7 @@ def test_g0_g12_audit_and_work_order_registry_are_linked() -> None:
     audit = (docs / "governance" / "G0_G12_AUDIT_2026-11-29.md").read_text(encoding="utf-8")
     work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
     sequences = (docs / "architecture" / "USE_CASE_SEQUENCE_DIAGRAMS.md").read_text(encoding="utf-8")
+    sequences = (docs / "architecture" / "USE_CASE_SEQUENCE_DIAGRAMS.md").read_text(encoding="utf-8")
     assert "no G phase is declared DONE" in audit
     assert "WO-GOV-012" in work_orders
     assert "PORTFOLIO_MILESTONE_REGISTER_G11.md" in work_orders
@@ -107,7 +108,7 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
     for sha in (
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
-        "8c196cff7b1c4b696b81a3c5d578272f477b6401",
+        "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
         "a0a859b92658c59dc11696cd2373f8636a5e5873",
     ):
         assert sha in section
@@ -147,11 +148,13 @@ def test_g6_post_merge_snapshot_records_current_exact_main_heads() -> None:
     for sha in (
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
-        "8c196cff7b1c4b696b81a3c5d578272f477b6401",
+        "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
         "a0a859b92658c59dc11696cd2373f8636a5e5873",
     ):
         assert sha in baseline
-    assert "5 success; 1 in progress; 4 queued; 3 cancelled" in baseline
+    assert "6 success; 1 in progress; 7 queued; 3 cancelled" in baseline
+    assert "6/6 success" in baseline
+    assert "8 success; 1 queued" in baseline
     assert "8 success; 2 queued" in baseline
 
 def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
@@ -167,11 +170,11 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     adr_index = (docs / "architecture" / "ADR_INDEX.md").read_text(encoding="utf-8")
     work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
 
-    assert "5 success; 1 in progress; 4 queued; 3 cancelled" in audit
+    assert "6 success; 1 in progress; 7 queued; 3 cancelled" in audit
     assert "| HUB |" in audit and "| EL_AGENT |" in audit
     assert "62282a88ba8c772482d272621296815c01d6587e" in raci
     assert "fb230fe9746167dfe27540d92ca0ac7506221e15" in raci
-    assert "9 queued checks and 2 cancelled duplicate scans" in g6
+    assert "6 successful, 1 in-progress, 7 queued and 3 cancelled checks" in g6
     assert "HUB #683 passed 14/14" in g7
     assert "PR #36 merged" in g7
     assert "Keep #670 on HOLD" in risks
