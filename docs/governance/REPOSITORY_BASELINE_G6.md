@@ -14,7 +14,7 @@ All four recursive Git tree requests for the 2026-11-29 snapshot completed with 
 
 ## 2.1 Post-governance-merge exact-main checkpoint — 2026-11-29
 
-This is the current post-merge source/CI snapshot fetched after HUB PR #679, EL_AGENT PR #39 and Website PR #333 merged. Recursive tree counts are blob entries; all four requests returned `truncated=false`. Check-run states are a point-in-time observation and are not considered complete while queued.
+This is the current post-merge source/CI snapshot fetched after HUB PR #679, EL_AGENT PR #40 and Website PR #338 merged. Recursive tree counts are blob entries; all four requests returned `truncated=false`. Check-run states are a point-in-time observation and are not considered complete while queued.
 
 | Product | Exact `main` SHA | Blob files | Workflow files | Exact-head Actions |
 |---|---|---:|---:|---|
@@ -22,7 +22,7 @@ This is the current post-merge source/CI snapshot fetched after HUB PR #679, EL_
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 4 | 8 success; 2 queued |
 | EL_AGENT | `d3262894ce51e52d34c04b18090a2e3c3e1c9dd2` | 93 | 4 | 7/7 success |
 | MR_SIAVASH_AI | `1b91c6737565d9b83f1905e0fbfb0bbebc0631db` | 216 | 8 | 9/9 success |
-The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95c4bf0ad033`. Its PR-head validation completed with 13/13 successful checks before merge. At this refresh, HUB has 10 successful, 4 queued and 3 cancelled checks; EL_AI has 8 successful and 2 queued; EL_AGENT has 7/7 successful; Website has 9/9 successful. These mutable states are an exact-head point-in-time snapshot, not a completed green result for HUB, EL_AI or EL_AGENT. The earlier PR #679 result is separate from these post-merge main checks.
+The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95c4bf0ad033`. Its PR-head validation completed with 13/13 successful checks before merge. At this refresh, HUB has 10 successful, 4 queued and 3 cancelled checks; EL_AI has 8 successful and 2 queued; EL_AGENT has 7/7 successful; Website has 9/9 successful. These mutable states are an exact-head point-in-time snapshot, not a completed green result for HUB, EL_AI or EL_AGENT. The earlier PR #679 result is separate from these post-merge main checks. EL_AGENT main now includes PR #40; Website main now includes the read-only Cloudflare control-plane readback from PR #338.
 
 ## 2. Portfolio-level snapshot
 
