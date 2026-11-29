@@ -48,6 +48,7 @@ from mrhub.api.routes.projects import router as projects_router
 from mrhub.api.routes.public_media import router as public_media_router
 from mrhub.api.routes.research import router as research_router
 from mrhub.api.routes.resource_reply import router as resource_reply_router
+from mrhub.api.routes.regional_policies import router as regional_policies_router
 from mrhub.api.routes.security_lab import router as security_lab_router
 from mrhub.api.routes.tasks import router as tasks_router
 from mrhub.api.routes.telegram_integration import router as telegram_integration_router
@@ -200,6 +201,7 @@ def create_app() -> FastAPI:
     include_api_router(media_router)
     include_api_router(public_media_router)
     include_api_router(resource_reply_router)
+    include_api_router(regional_policies_router)
     include_api_router(security_lab_router)
     include_api_router(tools_router)
     include_api_router(video_intelligence_router)
