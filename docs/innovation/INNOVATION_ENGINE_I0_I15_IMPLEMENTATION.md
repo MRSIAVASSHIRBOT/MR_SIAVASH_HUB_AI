@@ -21,7 +21,7 @@ Prototype acceptance requires a verified benchmark linked to that prototype. Ado
 |---|---|---|---|
 | I0 Governance | PARTIAL | Authenticated routes, owner scope, immutable migration 62, explicit lifecycle and adoption gates | Named phase owner, risk/cost/legal/privacy review, policy approval and operating metrics |
 | I1 Opportunity discovery | PARTIAL | Reuses `/research/opportunities`, evidence and feedback lifecycle; innovation idea records can link to an owned opportunity | Automated opportunity discovery, deduplication, source quality scoring and triage workflow |
-| I2 Research/prior art | PLANNED / GATED | Provenance record type exists for recording a human-reviewed prior-art assessment | Source search, citations, publication dates, license/IP review and independently reviewed search protocol |
+| I2 Research/prior art | PARTIAL | Evidence-gated prior-art status requires a typed review record with an evidence reference before closure | Source search, citations, publication dates, license/IP review and independently reviewed search protocol |
 | I3 Idea generation | PARTIAL | Structured owner-authored ideas capture problem, concept, domain tags and explicitly unverified novelty claim | Controlled AI-assisted generation, diversity scoring, provenance and evaluation against constraints |
 | I4 Cross-domain synthesis | PARTIAL | Ideas can carry multiple normalized domain tags; existing specialist/disagreement records remain upstream dependencies | Actual synthesis workflow with source provenance, conflict retention and reviewer assessment |
 | I5 Hypothesis/experiment design | PARTIAL | Experiment records require hypothesis, protocol, acceptance criteria, configuration digest and bounded random seed | Versioned protocol templates, independent reproducibility and automated evaluator |
@@ -48,7 +48,7 @@ Prototype acceptance requires a verified benchmark linked to that prototype. Ado
 - `POST /innovation/prototypes/{prototype_id}/accept`
 - `POST /innovation/adoptions`
 - `POST /innovation/adoptions/{decision_id}/decide`
-- `POST /innovation/records`
+- `POST /innovation/records`\n- `PATCH /innovation/ideas/{idea_id}/prior-art`
 
 ## Verification plan
 
