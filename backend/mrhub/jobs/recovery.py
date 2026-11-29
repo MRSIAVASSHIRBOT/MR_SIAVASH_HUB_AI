@@ -1427,6 +1427,26 @@ class WorkflowRecoveryRepository:
                 """,
                 (str(workflow_id),),
             ).fetchall()
+            checkpoints = connection.execute(
+                """
+                SELECT checkpoint_id, checkpoint_version, step_number,
+                       state_digest, created_at, step_key
+                FROM workflow_checkpoints
+                WHERE workflow_id = ? ORDER BY checkpoint_version
+                """,
+                (str(workflow_id),),
+            ).fetchall()
+            attempts = connection.execute(
+                """
+                SELECT a.attempt_id, s.step_key, a.attempt_number, a.status,
+                       a.error_code, a.started_at, a.finished_at
+                FROM workflow_step_attempts AS a
+                JOIN workflow_steps AS s ON s.step_id = a.step_id
+                WHERE s.workflow_id = ?
+                ORDER BY s.step_number, a.attempt_number
+                """,
+                (str(workflow_id),),
+            ).fetchall()
         return {
             "workflow_id": run["workflow_id"],
             "task_id": run["task_id"],
@@ -1442,6 +1462,8 @@ class WorkflowRecoveryRepository:
                 }
                 for row in steps
             ],
+            "checkpoints": [dict(row) for row in checkpoints],
+            "step_attempts": [dict(row) for row in attempts],
             "stored_request": False,
             "stored_step_payloads": False,
             "stored_step_outputs": False,
