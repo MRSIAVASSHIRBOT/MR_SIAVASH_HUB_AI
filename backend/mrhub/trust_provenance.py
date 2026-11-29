@@ -191,12 +191,38 @@ def verify_artifact(artifact: Path, envelope_path: Path, public_key_path: Path) 
     signature_info = envelope.get("signature")
     if envelope.get("schema") != ENVELOPE_SCHEMA:
         raise ProvenanceError("Unsupported provenance envelope schema")
+    required_fields = {
+        "ecosystem", "project", "document_id", "version", "owner_identity",
+        "source_reference", "artifact_name", "artifact_sha256", "hash_algorithm",
+        "signature_algorithm", "signing_key_id", "created_at",
+    }
+    missing = sorted(required_fields.difference(payload))
+    if missing:
+        raise ProvenanceError(f"Provenance payload is missing required fields: {', '.join(missing)}")
+    for field in required_fields.difference({
+        "artifact_sha256", "signing_key_id", "hash_algorithm", "signature_algorithm", "created_at",
+    }):
+        if not isinstance(payload.get(field), str) or not payload[field].strip():
+            raise ProvenanceError(f"Provenance field '{field}' must be a non-empty string")
     if payload.get("hash_algorithm") != "sha256" or payload.get("signature_algorithm") != "ed25519":
         raise ProvenanceError("Unsupported hash or signature algorithm")
+    for field in ("artifact_sha256", "signing_key_id"):
+        value = payload.get(field)
+        if not isinstance(value, str) or len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
+            raise ProvenanceError(f"Provenance field '{field}' must be a 64-character lowercase SHA-256 digest")
+    try:
+        created_at = datetime.fromisoformat(str(payload["created_at"]).replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ProvenanceError("Provenance created_at must be an ISO-8601 timestamp") from exc
+    if created_at.tzinfo is None:
+        raise ProvenanceError("Provenance created_at must include a timezone")
+    artifact = artifact.expanduser()
+    if payload["artifact_name"] != artifact.name:
+        raise ProvenanceError("Artifact filename does not match the provenance payload")
     key = _read_public_key(public_key_path.expanduser())
     if payload.get("signing_key_id") != _public_key_id(key):
         raise ProvenanceError("Public key fingerprint does not match the envelope signer")
-    actual_digest = _sha256_file(artifact.expanduser())
+    actual_digest = _sha256_file(artifact)
     if payload.get("artifact_sha256") != actual_digest:
         raise ProvenanceError("Artifact SHA-256 mismatch: content may have changed")
     if not isinstance(signature_info, dict) or signature_info.get("encoding") != "base64":
@@ -204,7 +230,7 @@ def verify_artifact(artifact: Path, envelope_path: Path, public_key_path: Path) 
     try:
         signature = base64.b64decode(signature_info.get("value", ""), validate=True)
         key.verify(signature, _canonical_json(payload))
-    except (ValueError, InvalidSignature) as exc:
+    except (ValueError, TypeError, InvalidSignature) as exc:
         raise ProvenanceError("Cryptographic signature verification failed") from exc
     return {
         "verified": True,
@@ -244,10 +270,14 @@ def build_license_inventory(policy_path: Path) -> dict[str, Any]:
             raise ProvenanceError(f"Duplicate license review for {key[0]}=={key[1]}")
         review_map[key] = review
     distributions: list[dict[str, Any]] = []
+    applied_reviews: set[tuple[str, str]] = set()
     for dist in metadata.distributions():
         name = dist.metadata.get("Name") or "unknown"
         version = dist.version
-        matched = review_map.get((_normalize_name(name), version))
+        review_key = (_normalize_name(name), version)
+        matched = review_map.get(review_key)
+        if matched:
+            applied_reviews.add(review_key)
         status = str(matched.get("status", "NOT_REVIEWED")) if matched else "NOT_REVIEWED"
         classifiers = sorted(
             item for item in (dist.metadata.get_all("Classifier") or []) if item.startswith("License ::")
@@ -278,6 +308,10 @@ def build_license_inventory(policy_path: Path) -> dict[str, Any]:
         "inventory_scope": "installed Python distributions visible to this interpreter; not a complete source-tree, system-package, model, dataset, font, image, or asset inventory",
         "legal_assessment": False,
         "counts_by_review_status": counts,
+        "unmatched_review_records": [
+            {"name": review["name"], "version": review["version"], "status": review.get("status", "NOT_REVIEWED")}
+            for key, review in sorted(review_map.items()) if key not in applied_reviews
+        ],
         "distributions": distributions,
         "limitations": [
             "Package metadata may be missing, inaccurate, or incomplete.",
@@ -295,9 +329,11 @@ def write_license_inventory(policy_path: Path, output_path: Path, fail_on_unrevi
         count for status, count in report["counts_by_review_status"].items()
         if status not in {"APPROVED", "NOT_APPLICABLE"}
     )
-    if fail_on_unreviewed and unreviewed:
+    unmatched = len(report["unmatched_review_records"])
+    if fail_on_unreviewed and (unreviewed or unmatched):
         raise ProvenanceError(
-            f"License gate blocked: {unreviewed} installed distribution(s) are not explicitly reviewed"
+            f"License gate blocked: {unreviewed} installed distribution(s) are not explicitly reviewed; "
+            f"{unmatched} review record(s) did not match an installed exact name/version"
         )
     return report
 
