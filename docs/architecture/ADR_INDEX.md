@@ -92,7 +92,7 @@ The 2026-11-29 inbound-reference scan found:
 
 The GitHub issue search returned no additional indexed issue matches for 0041, 0042 or 0046. The issue search for 0047 surfaced Issue #512 through its 2026-11-27 comment referencing PR #639. These results cover accessible indexed GitHub references, not private or third-party external citations.
 
-The scan was a source-text search on the four current default branches, not a search of deleted Git history, private external citations, or third-party copies. Paths are therefore the safe unique identifiers; the search result is not authority to rewrite historical IDs.
+The scan was a source-text search on the four current default branches, not a complete search of deleted Git history, all PR/issue comments, private external citations, or third-party copies. Paths are therefore the safe unique identifiers; the search result is not authority to rewrite historical IDs.
 
 This is a traceability defect, not evidence that any decision should be deleted. WO-GOV-009 now tracks the compatibility work. Its next steps are:
 1. Complete the inbound-link inventory for GitHub PR/issue references and known external citations before changing any filename.
