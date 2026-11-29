@@ -1,6 +1,6 @@
 """Telegram GPI/AWI plan persistence and owner-scoped TaskPlan binding API tests."""
 
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID, uuid4
