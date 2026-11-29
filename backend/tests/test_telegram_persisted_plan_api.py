@@ -5,8 +5,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
-from fastapi import HTTPException, Response
 import pytest
+from fastapi import HTTPException, Response
 
 from mrhub.agents.plan_repository import AgentWorkOrderPlanRepository
 from mrhub.api.routes import telegram_integration as telegram_routes
