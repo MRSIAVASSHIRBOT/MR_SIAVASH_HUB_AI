@@ -109,7 +109,7 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
         "d3262894ce51e52d34c04b18090a2e3c3e1c9dd2",
-        "1b91c6737565d9b83f1905e0fbfb0bbebc0631db",
+        "65dfc5b693280c752e5a2aebe0b6a82421917fcc",
     ):
         assert sha in section
 
@@ -174,7 +174,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
 
     assert "10 success; 4 queued; 3 cancelled" in audit
     assert "7/7 success" in audit
-    assert "9/9 success" in audit
+    assert "8/8 success" in audit
     assert "| HUB |" in audit and "| EL_AGENT |" in audit
     assert "EL_AGENT PR #37" in audit and "1 commit behind/diverged" in audit
     assert "62282a88ba8c772482d272621296815c01d6587e" in raci
