@@ -113,7 +113,7 @@ def test_approved_license_record_requires_reviewer_and_evidence(tmp_path, monkey
     policy.write_text(json.dumps({"reviews": [{
         "name": "demo", "version": "1.0", "status": "APPROVED",
     }]}), encoding="utf-8")
-    monkeypatch.setattr(tp.metadata, "distributions", lambda: [])
+    monkeypatch.setattr(tp.metadata, "distributions", list)
     with pytest.raises(tp.ProvenanceError, match="requires reviewer"):
         tp.build_license_inventory(policy)
 
