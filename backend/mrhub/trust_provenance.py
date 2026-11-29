@@ -168,7 +168,7 @@ def sign_artifact(
         "hash_algorithm": "sha256",
         "signature_algorithm": "ed25519",
         "signing_key_id": _public_key_id(public_key),
-        "created_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        "created_at": datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
     }
     signature = private_key.sign(_canonical_json(payload))
     envelope = {
@@ -304,7 +304,7 @@ def build_license_inventory(policy_path: Path) -> dict[str, Any]:
         counts[item["review_status"]] = counts.get(item["review_status"], 0) + 1
     return {
         "schema_version": "1.0",
-        "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+        "generated_at": datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "policy_status": policy.get("policy_status", "OWNER_REVIEW_REQUIRED"),
         "inventory_scope": "installed Python distributions visible to this interpreter; not a complete source-tree, system-package, model, dataset, font, image, or asset inventory",
         "legal_assessment": False,
