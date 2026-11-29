@@ -152,6 +152,8 @@ A phase advances only when its deliverables are linked to source-of-truth artifa
 | G11 | [Delivery Management Standard](management/DELIVERY_MANAGEMENT_STANDARD.md), [Work Order Template](management/WORK_ORDER_TEMPLATE.md), [Work Order Registry](management/ECOSYSTEM_WORK_ORDERS.md) and [Milestone Register](management/PORTFOLIO_MILESTONE_REGISTER_G11.md) | Work Order lifecycle, priority, milestone model, release gates and exact-evidence progress control |
 | G12 | [Legal & Operational Readiness Checklist](governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) | IP/licensing, privacy/data processing, operations, backup/recovery, cost and live acceptance owner gates |
 
+The technical inventory contains 21 HUB phases (H0–H20), 15 EL_AI phases (E0–E14), 15 EL_AGENT phases (D0–D14), 15 Website phases (A0–A14) and 10 shared phases (X1–X10). These 76 technical phases are tracked separately from governance phases G0–G12. No technical phase is DONE solely because its row exists; its own acceptance criteria and exact-mainline evidence remain authoritative.
+
 ## 5.2 Current implementation and integration audit
 
 The phase-by-phase 2026-11-29 assessment, exact current repository heads, documented corrections and remaining owner/environment gates are maintained in the [G0–G12 Implementation & Integration Audit](governance/G0_G12_AUDIT_2026-11-29.md). That audit intentionally declares no G phase DONE.
