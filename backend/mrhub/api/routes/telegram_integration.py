@@ -2265,6 +2265,8 @@ def list_telegram_agent_plan_bindings(
     response.headers["X-Content-Type-Options"] = "nosniff"
     if not plan_id or not el_ai_plan_id:
         raise HTTPException(status_code=422, detail="Plan identifiers are required")
+    # A binding read must not make an expired or revoked WorkOrder appear executable.
+    _load_verified_telegram_plan(plan_id, identity)
     bindings = TelegramTaskPlanBindingRepository(get_settings().database_path).list_for_plan(
         owner_user_id=identity.owner_user_id,
         telegram_client_id=identity.client_id,
