@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "registry_id": "MR-SIAVASH-DEPENDENCY-LICENSE-REVIEW",
+  "policy_status": "OWNER_REVIEW_REQUIRED",
+  "last_reviewed": null,
+  "review_rules": {
+    "match_requires": ["normalized_package_name", "exact_version"],
+    "approval_requires": ["reviewer", "review_date", "decision", "evidence"],
+    "allowed_statuses": ["APPROVED", "REJECTED", "CONDITIONAL", "NOT_APPLICABLE", "NOT_REVIEWED"],
+    "default_status": "NOT_REVIEWED"
+  },
+  "reviews": [],
+  "excluded_from_python_inventory": [
+    "JavaScript/npm dependencies",
+    "Android/Gradle dependencies",
+    "fonts and other static assets",
+    "images, video, audio and other media",
+    "datasets and external content",
+    "AI models, model weights and provider terms",
+    "system packages and operating-system components"
+  ],
+  "note": "An empty review list means no dependency is approved by this registry. Package metadata and automated reports are discovery evidence, not a legal conclusion."
+}
