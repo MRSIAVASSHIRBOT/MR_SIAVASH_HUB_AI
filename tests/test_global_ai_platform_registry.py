@@ -62,3 +62,16 @@ def test_first_slice_discloses_jurisdiction_subprofile_limitations():
     assert "Migration 62 now persists owner-scoped, versioned regional policy drafts" in content
     assert "current API intentionally cannot approve, activate, suspend or revoke a policy" in content
     assert "| GT-003 | Versioned region and jurisdiction subprofiles" in content
+
+
+
+def test_global_platform_work_order_id_is_unique_and_does_not_reuse_g5_identifier():
+    root = ROADMAP.parents[2]
+    registry = (root / "docs" / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(
+        encoding="utf-8"
+    )
+    ids = re.findall(r"^\| (WO-GOV-\d{3}) \|", registry, re.MULTILINE)
+
+    assert len(ids) == len(set(ids))
+    assert "| WO-GOV-013 | G5 |" in registry
+    assert "| WO-GOV-014 | G11 / W0–W15 |" in registry
