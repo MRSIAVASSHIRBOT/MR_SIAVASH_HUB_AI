@@ -111,7 +111,7 @@ This is a high-level dependency spine, not a replacement graph. Do not invent ph
 
 ## 6. Read-only GitHub baseline
 
-Observed current `main` heads:
+Observed `main` heads at the initial read-only audit snapshot (2026-11-29):
 
 | Repository | SHA | Exact-head CI observation |
 |---|---|---|
@@ -124,10 +124,12 @@ GitHub reports `main.protected=false` and no visible repository rulesets for all
 
 Source/CI evidence does not establish live Cloudflare/D1 state, live Telegram E2E, physical device acceptance, or production deployment.
 
+After the initial snapshot, HUB PR [#674](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/674) was merged into `main` as commit `317f7d8feb33f7628e003573b703bc1bc0bed78a` on 2026-11-29. Its change adds owner-scoped personal Telegram Todo workflows. The audit and H18 implementation branches were subsequently synchronized with this exact `main` head using normal two-parent merge commits (no force-push); the changed-file sets do not overlap. CI on the synchronized draft heads is pending.
+
 ## 7. Existing work and scope conflicts
 
 1. HUB issue [#672](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/issues/672) already tracks the expanded H18 / EL_AI E10 WorkOrder evidence bridge. Reuse it; do not create a duplicate.
-2. HUB PR #674 is the rebased, currently mergeable Todo candidate; #673 is an older Todo PR. EL_AI PR #159 is its consumer-side integration. Avoid overlapping changes until exact-head review and dependency reconciliation.
+2. HUB PR #674 has since been merged into `main` as commit `317f7d8`; PR #673 remains an older superseded Todo candidate. EL_AI PR #159 was closed without merge and is not part of the current `main` baseline.
 3. HUB PR #670 proposes a supporting `EL_IR_BOT` scope. That conflicts with the current owner instruction and ADR-0051’s four-product exclusion. This change does not modify that PR or repository; keep the proposal on HOLD under the current directive.
 4. HUB issue #512 is an older core-recovery backlog; reconcile its dependency order with current PRs before starting overlapping branches.
 
