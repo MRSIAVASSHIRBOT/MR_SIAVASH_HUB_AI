@@ -56,7 +56,7 @@
 
 | Date | Work Order | Change | Evidence |
 |---|---|---|---|
-| 2026-11-29 | WO-GOV-014 | Opened coordinated W0–W15 baseline and evaluation-only regional policy foundation; remains REVIEW and is not accepted | [phase registry](../roadmap/GLOBAL_AI_PLATFORM_W0_W15.md); initial exact-head CI passed on superseded PR #685; rebased implementation and migration 62 require fresh exact-head CI and independent architecture review |
+| 2026-11-29 | WO-GOV-014 | Opened coordinated W0–W15 baseline and evaluation-only regional policy foundation; remains REVIEW and is not accepted | [phase registry](../roadmap/GLOBAL_AI_PLATFORM_W0_W15.md); initial superseded PR #685 was closed without merge; rebased PR #688 adds migration 62 and requires fresh exact-head CI plus independent architecture review |
 | 2026-11-27 | WO-GOV-001 | Existing four-product/G0–G12 baseline identified in PR #639; retained in review rather than duplicated | [PR #639](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/639) |
 | 2026-11-27 | WO-GOV-001 | Accepted: ADR-0051 and G0–G12 baseline merged to HUB main; EL_AI, EL_AGENT and Website ownership/roadmap alignment merged to each main | [HUB PR #639](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/639) · [EL_AI PR #147](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/147) · [EL_AGENT PR #32](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/32) · [Website PR #319](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/319) |
 | 2026-11-27 | WO-GOV-006/007 | Added canonical G9 register and G11 delivery controls/templates as reviewable artifacts | Current branch PR #639; exact Actions evidence pending |
