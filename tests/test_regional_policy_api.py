@@ -1,3 +1,4 @@
+import json
 import secrets
 import sqlite3
 
@@ -79,6 +80,12 @@ def test_regional_policy_api_create_list_get_and_audit():
             record["owner_user_id"],
         )
     ]
+    with sqlite3.connect(get_settings().database_path) as connection:
+        metadata_json = connection.execute(
+            "SELECT metadata_json FROM audit_events WHERE subject_id = ?",
+            (record["profile_id"],),
+        ).fetchone()[0]
+    assert json.loads(metadata_json) == {"jurisdiction_count": 1}
 
 
 def test_regional_policy_api_is_owner_scoped():
