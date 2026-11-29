@@ -66,7 +66,7 @@ The [PR #338 readback](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/mai
 |---|---|---|
 | Production Worker `mr-siavash-ai-gateway` | Active version at 100%; production D1 binding and AI binding present; observability enabled; query-string redaction enabled | Control plane reports an active production Worker, but no active deployment source commit SHA was exposed |
 | Preview Worker `mr-siavash-ai-gateway-preview` | Active version at 100%; separate Preview D1 binding and AI binding present; observability disabled; query-string redaction **disabled** | Owner action required before sensitive values can be sent through Preview; avoid placing prompts, tokens, support content or personal data in query strings |
-| Deployment provenance | Active Worker/deployment metadata did not expose a Git commit SHA; readback source baseline was `cf85162c`, while current Website main later advanced to `1b91c673` | Do not claim that current main is the code running in production or Preview until the active deployment source SHA is independently verified |
+| Deployment provenance | Active Worker/deployment metadata did not expose a Git commit SHA; readback source baseline was `cf85162c`, while current Website main later advanced through PR #339 to `65dfc5b6` | Do not claim that current main is the code running in production or Preview until the active deployment source SHA is independently verified |
 | D1 migration state | Migration ledger was not queried | Schema/migration parity is NOT REVIEWED; do not infer that migrations are current |
 | Change scope | Read-only inspection only | No deployment, configuration mutation, migration, backup or rollback test was performed |
 
