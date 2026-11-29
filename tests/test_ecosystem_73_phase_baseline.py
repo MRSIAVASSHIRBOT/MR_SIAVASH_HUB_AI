@@ -107,7 +107,7 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
         "8c196cff7b1c4b696b81a3c5d578272f477b6401",
-        "bcd5549c40b29f968ec73b657e8326cca28f2ae3",
+        "a0a859b92658c59dc11696cd2373f8636a5e5873",
     ):
         assert sha in section
 
@@ -171,4 +171,4 @@ def test_g2_g3_traceability_uses_root_relative_source_and_test_paths() -> None:
     assert "479d5e26f4287638ddee349e2fff95c4bf0ad033" in section
     assert "be5eb388cfca7da5ef0ada0b3177cd51e7fac406" in section
     assert "8c196cff7b1c4b696b81a3c5d578272f477b6401" in section
-    assert "bcd5549c40b29f968ec73b657e8326cca28f2ae3" in section
+    assert "a0a859b92658c59dc11696cd2373f8636a5e5873" in section
