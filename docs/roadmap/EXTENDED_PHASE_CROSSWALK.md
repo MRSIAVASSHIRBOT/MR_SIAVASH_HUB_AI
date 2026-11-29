@@ -203,7 +203,7 @@ The existing [G0–G12 governance baseline](../GOVERNANCE_PRODUCT_STRATEGY_G0_G1
 |---|---|---|---|
 | I0 | Innovation governance | G8/G9/G11; owner-scoped lifecycle, immutable migration history and authenticated API | PARTIAL |
 | I1 | Problem and opportunity discovery | Existing research opportunity/evidence register plus innovation idea intake | PARTIAL |
-| I2 | Research and prior art | H32 and ML0; citations, source dates and license review | PLANNED / GATED |
+| I2 | Research and prior art | Evidence-gated prior-art review records and status; source discovery, citations and license/IP review remain unimplemented | PARTIAL |
 | I3 | Creative idea generation | Owner-authored idea proposals with problem, concept and domain metadata; no autonomous generation service yet | PARTIAL |
 | I4 | Cross-domain synthesis | H22/H32; specialist outputs require provenance and disagreement retention | PARTIAL |
 | I5 | Hypothesis and experiment design | Experiment registry with hypothesis, protocol, acceptance criteria, config digest and seed | PARTIAL |
