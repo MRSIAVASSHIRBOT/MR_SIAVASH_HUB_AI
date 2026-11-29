@@ -8,7 +8,7 @@ An integrated, modular AI workspace designed for local-first and hybrid executio
 
 ## Product direction
 
-**Current coordinated source/CI checkpoint:** [2026-11-25 repository status and integration gates](docs/PROJECT_STATUS.md).
+**Current governance and repository source checkpoint:** [G0–G12 audit (2026-11-29)](docs/governance/G0_G12_AUDIT_2026-11-29.md) and [project status ledger](docs/PROJECT_STATUS.md). Exact CI/live acceptance remains separately recorded with its evidence.
 MR_SIAVASH_HUB_AI combines a shared intelligence core with specialist capabilities for agents, memory, workflows, developer assistance, content production, integrations, and defensive security.
 
 The initial release is designed for one primary user while keeping clean boundaries for future multi-user support.
