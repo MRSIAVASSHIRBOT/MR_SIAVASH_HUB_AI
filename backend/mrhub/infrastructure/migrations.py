@@ -1798,75 +1798,36 @@ MIGRATIONS = (
         ),
     ),
 
-
     Migration.build(
         62,
-        "owner_scoped_versioned_regional_jurisdiction_policy_drafts",
+        "owner_scoped_telegram_task_plan_step_bindings",
         (
-            """CREATE TABLE regional_policy_profiles (
-                profile_id TEXT PRIMARY KEY,
+            """CREATE TABLE telegram_task_plan_bindings (
+                binding_id TEXT PRIMARY KEY CHECK (length(binding_id) = 36),
                 owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
-                region_id TEXT NOT NULL CHECK (length(region_id) BETWEEN 2 AND 32),
-                policy_version TEXT NOT NULL CHECK (length(policy_version) BETWEEN 1 AND 80),
-                status TEXT NOT NULL DEFAULT 'draft' CHECK (
-                    status IN ('draft', 'pending_review', 'approved', 'suspended', 'revoked')
+                telegram_client_id TEXT NOT NULL REFERENCES telegram_clients(client_id) ON DELETE CASCADE,
+                hub_plan_id TEXT NOT NULL REFERENCES agent_work_order_plans(plan_id) ON DELETE CASCADE,
+                el_ai_plan_id TEXT NOT NULL CHECK (length(el_ai_plan_id) = 36),
+                step_id TEXT NOT NULL CHECK (length(step_id) BETWEEN 1 AND 120),
+                task_id TEXT NOT NULL UNIQUE REFERENCES tasks(task_id) ON DELETE CASCADE,
+                task_type TEXT NOT NULL CHECK (length(task_type) BETWEEN 1 AND 80),
+                required_capabilities_json TEXT NOT NULL CHECK (length(required_capabilities_json) <= 4096),
+                verifies_criteria_json TEXT NOT NULL CHECK (length(verifies_criteria_json) <= 4096),
+                step_digest TEXT NOT NULL CHECK (
+                    length(step_digest) = 64 AND step_digest NOT GLOB '*[^a-f0-9]*'
                 ),
-                policy_fingerprint TEXT NOT NULL CHECK (
-                    length(policy_fingerprint) = 64 AND policy_fingerprint NOT GLOB '*[^0-9a-f]*'
-                ),
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL,
-                UNIQUE(owner_user_id, region_id, policy_version),
-                UNIQUE(profile_id, owner_user_id),
-                UNIQUE(profile_id, policy_fingerprint)
-            )""",
-            "CREATE INDEX idx_regional_policy_profiles_owner_status ON regional_policy_profiles(owner_user_id, status, updated_at)",
-            """CREATE TABLE regional_jurisdiction_controls (
-                control_id TEXT PRIMARY KEY,
-                profile_id TEXT NOT NULL,
-                owner_user_id TEXT NOT NULL,
-                jurisdiction_id TEXT NOT NULL CHECK (length(jurisdiction_id) BETWEEN 2 AND 32),
-                allowed_purposes_json TEXT NOT NULL,
-                allowed_data_classifications_json TEXT NOT NULL,
-                allowed_providers_json TEXT NOT NULL,
-                allowed_models_json TEXT NOT NULL,
-                retention_policy_json TEXT NOT NULL,
-                residency_policy_json TEXT NOT NULL,
-                obligations_json TEXT NOT NULL,
-                control_fingerprint TEXT NOT NULL CHECK (
-                    length(control_fingerprint) = 64 AND control_fingerprint NOT GLOB '*[^0-9a-f]*'
+                task_description_digest TEXT NOT NULL CHECK (
+                    length(task_description_digest) = 64 AND task_description_digest NOT GLOB '*[^a-f0-9]*'
                 ),
                 created_at TEXT NOT NULL,
-                UNIQUE(profile_id, jurisdiction_id),
-                UNIQUE(control_id, owner_user_id),
-                FOREIGN KEY(profile_id, owner_user_id)
-                    REFERENCES regional_policy_profiles(profile_id, owner_user_id) ON DELETE CASCADE
+                expires_at TEXT NOT NULL,
+                CHECK (expires_at > created_at),
+                UNIQUE(owner_user_id, telegram_client_id, hub_plan_id, el_ai_plan_id, step_id)
             )""",
-            "CREATE INDEX idx_regional_jurisdiction_controls_owner_jurisdiction ON regional_jurisdiction_controls(owner_user_id, jurisdiction_id)",
-            """CREATE TABLE regional_policy_review_events (
-                review_id TEXT PRIMARY KEY,
-                profile_id TEXT NOT NULL,
-                owner_user_id TEXT NOT NULL,
-                reviewer_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE RESTRICT,
-                policy_fingerprint TEXT NOT NULL CHECK (
-                    length(policy_fingerprint) = 64 AND policy_fingerprint NOT GLOB '*[^0-9a-f]*'
-                ),
-                decision TEXT NOT NULL CHECK (
-                    decision IN ('approved', 'rejected', 'suspended', 'revoked')
-                ),
-                evidence_ref TEXT NOT NULL CHECK (length(evidence_ref) BETWEEN 3 AND 500),
-                created_at TEXT NOT NULL,
-                CHECK (reviewer_user_id <> owner_user_id),
-                UNIQUE(profile_id, policy_fingerprint),
-                FOREIGN KEY(profile_id, owner_user_id)
-                    REFERENCES regional_policy_profiles(profile_id, owner_user_id) ON DELETE CASCADE,
-                FOREIGN KEY(profile_id, policy_fingerprint)
-                    REFERENCES regional_policy_profiles(profile_id, policy_fingerprint) ON DELETE CASCADE
-            )""",
-            "CREATE INDEX idx_regional_policy_review_events_owner_time ON regional_policy_review_events(owner_user_id, created_at)"
+            "CREATE INDEX idx_telegram_task_plan_bindings_owner_expiry ON telegram_task_plan_bindings(owner_user_id, expires_at)",
+            "CREATE INDEX idx_telegram_task_plan_bindings_plan ON telegram_task_plan_bindings(owner_user_id, telegram_client_id, hub_plan_id, el_ai_plan_id, created_at)",
         ),
     ),
-
 )
 
 
@@ -1995,4 +1956,72 @@ class SchemaMigrator:
         if column not in columns:
             self.connection.execute(
                 f"ALTER TABLE {table} ADD COLUMN {column} {definition}"
-            )
+
+    Migration.build(
+        63,
+        "owner_scoped_versioned_regional_jurisdiction_policy_drafts",
+        (
+            """CREATE TABLE regional_policy_profiles (
+                profile_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                region_id TEXT NOT NULL CHECK (length(region_id) BETWEEN 2 AND 32),
+                policy_version TEXT NOT NULL CHECK (length(policy_version) BETWEEN 1 AND 80),
+                status TEXT NOT NULL DEFAULT 'draft' CHECK (
+                    status IN ('draft', 'pending_review', 'approved', 'suspended', 'revoked')
+                ),
+                policy_fingerprint TEXT NOT NULL CHECK (
+                    length(policy_fingerprint) = 64 AND policy_fingerprint NOT GLOB '*[^0-9a-f]*'
+                ),
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(owner_user_id, region_id, policy_version),
+                UNIQUE(profile_id, owner_user_id),
+                UNIQUE(profile_id, policy_fingerprint)
+            )""",
+            "CREATE INDEX idx_regional_policy_profiles_owner_status ON regional_policy_profiles(owner_user_id, status, updated_at)",
+            """CREATE TABLE regional_jurisdiction_controls (
+                control_id TEXT PRIMARY KEY,
+                profile_id TEXT NOT NULL,
+                owner_user_id TEXT NOT NULL,
+                jurisdiction_id TEXT NOT NULL CHECK (length(jurisdiction_id) BETWEEN 2 AND 32),
+                allowed_purposes_json TEXT NOT NULL,
+                allowed_data_classifications_json TEXT NOT NULL,
+                allowed_providers_json TEXT NOT NULL,
+                allowed_models_json TEXT NOT NULL,
+                retention_policy_json TEXT NOT NULL,
+                residency_policy_json TEXT NOT NULL,
+                obligations_json TEXT NOT NULL,
+                control_fingerprint TEXT NOT NULL CHECK (
+                    length(control_fingerprint) = 64 AND control_fingerprint NOT GLOB '*[^0-9a-f]*'
+                ),
+                created_at TEXT NOT NULL,
+                UNIQUE(profile_id, jurisdiction_id),
+                UNIQUE(control_id, owner_user_id),
+                FOREIGN KEY(profile_id, owner_user_id)
+                    REFERENCES regional_policy_profiles(profile_id, owner_user_id) ON DELETE CASCADE
+            )""",
+            "CREATE INDEX idx_regional_jurisdiction_controls_owner_jurisdiction ON regional_jurisdiction_controls(owner_user_id, jurisdiction_id)",
+            """CREATE TABLE regional_policy_review_events (
+                review_id TEXT PRIMARY KEY,
+                profile_id TEXT NOT NULL,
+                owner_user_id TEXT NOT NULL,
+                reviewer_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE RESTRICT,
+                policy_fingerprint TEXT NOT NULL CHECK (
+                    length(policy_fingerprint) = 64 AND policy_fingerprint NOT GLOB '*[^0-9a-f]*'
+                ),
+                decision TEXT NOT NULL CHECK (
+                    decision IN ('approved', 'rejected', 'suspended', 'revoked')
+                ),
+                evidence_ref TEXT NOT NULL CHECK (length(evidence_ref) BETWEEN 3 AND 500),
+                created_at TEXT NOT NULL,
+                CHECK (reviewer_user_id <> owner_user_id),
+                UNIQUE(profile_id, policy_fingerprint),
+                FOREIGN KEY(profile_id, owner_user_id)
+                    REFERENCES regional_policy_profiles(profile_id, owner_user_id) ON DELETE CASCADE,
+                FOREIGN KEY(profile_id, policy_fingerprint)
+                    REFERENCES regional_policy_profiles(profile_id, policy_fingerprint) ON DELETE CASCADE
+            )""",
+            "CREATE INDEX idx_regional_policy_review_events_owner_time ON regional_policy_review_events(owner_user_id, created_at)"
+        ),
+    ),
+)
