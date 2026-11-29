@@ -358,6 +358,13 @@
         "auth_mode": "paired_bearer",
         "required_scope": "tasks:result",
         "purpose": "Reconcile bounded owner- and paired-client-scoped TaskPlan bindings after an ambiguous response; does not authorize execution or evaluate goal satisfaction."
+      },
+      {
+        "method": "GET",
+        "path": "/integrations/telegram/agent/plans/{plan_id}/evidence",
+        "auth_mode": "paired_bearer",
+        "required_scope": "tasks:result",
+        "purpose": "Return digest-only server-derived execution evidence for the exact owner- and paired-client-scoped plan; does not authorize execution, change permissions, or evaluate goal satisfaction."
       }
     ],
     "request_constraints": {
