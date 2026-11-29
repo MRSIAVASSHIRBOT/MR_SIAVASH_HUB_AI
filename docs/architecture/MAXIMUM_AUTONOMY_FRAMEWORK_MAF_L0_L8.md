@@ -41,13 +41,14 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 - MAF-L4 now requires the entire successful MAF-L3 workflow, a complete contiguous checkpoint chain whose state digests are recomputed from the request digest and step outputs, and at least one durable `worker_interrupted` attempt followed by a later successful attempt. Ordinary retries and a successful terminal status do not qualify.
 - MAF-L5 now has a server-side evidence evaluator requiring two distinct authenticated product identities, matching owner/destination-project/correlation/work-order lineage across at least two distinct source projects, valid non-expired evidence envelopes, and a server-computed explicit project-grant result. The product adapters and live grant-registry connection remain to be integrated.
 - Workflow snapshots now include owner-scoped checkpoint and step-attempt metadata from the durable recovery repository. No executable payloads are exposed.
+- Owner-initiated reconciliation is recorded atomically in the audit log with its workflow, step, attempt, outcome, and output digest. This attestation is not treated as an independent verifier receipt and cannot by itself promote MAF-L4.
 - Owner-authenticated workflow snapshot reads now include the computed MAF assessment, so queued/idempotent/reconciliation/status responses use the same server-side evaluator rather than relying only on the worker's immediate return value.
 - New tests cover the default baseline, full L8 evidence, missing intermediate gates, planning readiness versus execution, policy-granted tool lifecycle evidence, checkpoint-chain integrity, interrupted-step recovery, and cross-project producer/project/lineage/grant validation.
 
 ## Remaining integration work
 
 1. Extend workflow evidence with explicit policy-decision and approval-receipt verifier lineage for L2/L3 where applicable.
-2. Extend L4 with explicit independent reconciliation receipts for non-replayable external side effects; current L4 promotion covers safe interrupted-step recovery only.
+2. Extend L4 with a production verifier registry and independently verifiable receipts for non-replayable external side effects. Owner-submitted reconciliation is durably audited but deliberately does not qualify as independent L4 evidence; current production promotion covers safe interrupted-step recovery only.
 3. Connect authenticated EL_AI/EL_AGENT/Website/EL_IR_BOT service adapters and the live project-grant registry to the L5 evaluator.
 4. Connect budgeted replanning and resource accounting for L6.
 5. Integrate the model/research registry and reproducible experiment records for L7.
