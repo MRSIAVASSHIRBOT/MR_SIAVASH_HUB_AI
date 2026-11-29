@@ -1856,7 +1856,7 @@ MIGRATIONS = (
                 updated_at TEXT NOT NULL,
                 UNIQUE(prototype_id, owner_user_id),
                 FOREIGN KEY(idea_id, owner_user_id) REFERENCES innovation_ideas(idea_id, owner_user_id) ON DELETE CASCADE,
-                FOREIGN KEY(experiment_id, owner_user_id) REFERENCES innovation_experiments(experiment_id, owner_user_id) ON DELETE SET NULL
+                FOREIGN KEY(experiment_id, owner_user_id) REFERENCES innovation_experiments(experiment_id, owner_user_id) ON DELETE RESTRICT
             )""",
             "CREATE INDEX idx_innovation_prototypes_owner_status ON innovation_prototypes(owner_user_id, lifecycle_status, updated_at)",
             """CREATE TABLE innovation_benchmarks (
@@ -1877,7 +1877,7 @@ MIGRATIONS = (
                 created_at TEXT NOT NULL,
                 UNIQUE(benchmark_id, owner_user_id),
                 FOREIGN KEY(idea_id, owner_user_id) REFERENCES innovation_ideas(idea_id, owner_user_id) ON DELETE CASCADE,
-                FOREIGN KEY(prototype_id, owner_user_id) REFERENCES innovation_prototypes(prototype_id, owner_user_id) ON DELETE SET NULL
+                FOREIGN KEY(prototype_id, owner_user_id) REFERENCES innovation_prototypes(prototype_id, owner_user_id) ON DELETE RESTRICT
             )""",
             "CREATE INDEX idx_innovation_benchmarks_owner_idea ON innovation_benchmarks(owner_user_id, idea_id, created_at)",
             """CREATE TABLE innovation_adoption_decisions (
