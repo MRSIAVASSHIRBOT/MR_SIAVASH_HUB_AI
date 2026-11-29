@@ -287,7 +287,7 @@ sequenceDiagram
     end
 \`\`\`
 
-**Safety invariant:** Core local tasks do not depend on HUB or network availability. No hidden cloud fallback, remote task execution, or data upload is permitted by this sequence.
+**Safety invariant:** In explicit `LOCAL` mode, core local tasks do not depend on HUB or network availability and the Windows provider router never calls the online provider. Explicit `ONLINE`/`HYBRID` modes are separate choices, not silent fallback. Android has a native Llama runtime and owner-imported offline model store, but direct inference and physical-device offline acceptance remain unverified.
 
 ## UC-09 — Learning and browser-local workspace
 
@@ -319,6 +319,8 @@ sequenceDiagram
 \`\`\`
 
 **Safety invariant:** Course progress and workspace data remain browser-local unless a separately approved feature explicitly changes that boundary. Invalid imports or repaired snapshots must not silently overwrite recoverable data.
+
+**Scope note:** This sequence covers the A5 Learning Academy and browser-local Personal Workspace. It does not claim a dedicated A6 private AI Workspace, cross-device conversation history, arbitrary learner-code execution, or a remote lab runtime; those are separately audited gaps.
 
 ## UC-11 — Capability registration and controlled tool invocation
 
@@ -387,7 +389,7 @@ sequenceDiagram
 
 **Safety invariant:** Source, CI, live runtime, physical-device, legal and production evidence are different classes. Missing or stale evidence is never interpreted as success. This logical target does not claim that every live-environment collector or portfolio UI is already deployed.
 
-## 3. Implementation endpoint reconciliation — verified 2026-11-29
+## 3. Implementation and test-path reconciliation — verified 2026-11-29
 
 The following operation names and paths were read from the current product source. These are concrete implementation anchors for the logical sequences, not a claim that each environment is deployed or each operation has passed end-to-end acceptance.
 
@@ -398,7 +400,9 @@ The following operation names and paths were read from the current product sourc
 | UC-03 Telegram pairing and owner-scoped requests | POST /integrations/telegram/exchange; POST /integrations/telegram/refresh; GET /integrations/telegram/status; scoped tools, tasks, todos and memory routes through EL_AI HubClient | EL_AI + HUB |
 | UC-04 delivery recovery | EL_AI Telegram delivery state machine and update cursor; ambiguous non-idempotent sends remain UNKNOWN absent trusted evidence | EL_AI |
 | UC-05/UC-07 device pairing and task relay | POST /devices/pairing-challenges; POST /devices/pair; POST /devices/refresh; POST /devices/heartbeat; POST /devices/{device_id}/tasks; POST /devices/tasks/claim; POST /devices/tasks/{task_id}/complete; DELETE /devices/{device_id} | HUB + EL_AGENT |
+| UC-06 standalone/offline EL_AGENT | Windows `ProviderRouter.chat(..., mode=LOCAL)` uses loopback-only `OllamaChatProvider`; `tests/test_providers.py` proves LOCAL mode never calls the online provider. Android source includes `NativeLlamaRuntime`, `OfflineModelStore` and `OfflineModelCatalog`; `OfflineModelCatalogTest` validates catalog bounds, but no direct native inference test or physical-device offline acceptance is evidenced. The Android `FreeProviderRouter` is a separate online-provider path, not offline inference | EL_AGENT |
 | UC-08 public Website assistant | GET /v1/health/live; GET /v1/health/ready; GET /v1/modules; POST /v1/assistant/chat; POST /v1/assistant/chat/stream; GET /v1/content | MR_SIAVASH_AI |
+| UC-09 Learning Academy and browser-local workspace | `academy.html`, `academy.js`, `academy-progress.mjs`, `academy-assessments.mjs`, `academy-practice.mjs`, `academy-backup.mjs`; Personal Workspace uses browser-local storage in `app.js`. Tests: `tests/academy.test.mjs`, `academy-progress.test.mjs`, `academy-assessments.test.mjs`, `academy-practice.test.mjs`, `academy-backup.test.mjs`, `app-storage.test.mjs`, `service-worker.test.mjs`. A5 audit confirms six courses/30 chapters and browser-local progress; A6 audit separately says a dedicated private AI Workspace is not implemented | MR_SIAVASH_AI |
 | UC-10 public support/content/admin | POST /v1/support/tickets requires consent and configured retention; /v1/admin/* routes are separately authorized | MR_SIAVASH_AI |
 | UC-11 capability review and tool control | POST /capabilities/candidates; POST /capabilities/discover; GET /capabilities/candidates; POST /capabilities/candidates/{candidate_id}/transition; GET /tools; GET/PUT/DELETE /tools/grants; POST /tools/{tool_name}/approvals; POST /tools/{tool_name}/invoke | HUB |
 | UC-12 workflow/evidence inspection | GET /agent/workflows; GET /agent/traces/{trace_id}; GET /agent/work-orders/plans/{plan_id}; POST /agent/work-orders/plans/{plan_id}/evidence/evaluate; GitHub status adapter | HUB |
