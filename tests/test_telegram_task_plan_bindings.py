@@ -211,6 +211,40 @@ def test_binding_is_owner_and_client_scoped_persistent_and_idempotent(tmp_path):
     assert STEP_DESCRIPTION not in str(dict(stored))
     assert stored["task_description_digest"] == binding.task_description_digest
 
+    clock.current += timedelta(seconds=901)
+    assert bindings.list_for_plan(
+        owner_user_id=owner,
+        telegram_client_id=client,
+        hub_plan_id=hub_plan,
+        el_ai_plan_id=local_plan,
+    ) == ()
+
+
+def test_revoked_client_cannot_read_existing_bindings(tmp_path):
+    database, clock, bindings, owner, client, hub_plan = _fixture(tmp_path)
+    local_plan = str(uuid4())
+    task_id = _create_task(database, client, clock)
+    _bind(
+        bindings,
+        owner=owner,
+        client=client,
+        hub_plan=hub_plan,
+        local_plan=local_plan,
+        task_id=task_id,
+    )
+    with database._connection() as connection:
+        connection.execute(
+            "UPDATE telegram_clients SET status = 'revoked' WHERE client_id = ?",
+            (client,),
+        )
+
+    assert bindings.list_for_plan(
+        owner_user_id=owner,
+        telegram_client_id=client,
+        hub_plan_id=hub_plan,
+        el_ai_plan_id=local_plan,
+    ) == ()
+
 
 def test_task_from_another_paired_client_cannot_be_bound(tmp_path):
     database, clock, bindings, owner, client, hub_plan = _fixture(tmp_path)
