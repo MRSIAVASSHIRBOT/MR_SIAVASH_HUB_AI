@@ -22,8 +22,8 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 |---|---|---|---|
 | MAF-L0 | Observation | Runtime can inspect and report state | Existing foundations; baseline |
 | MAF-L1 | Recommendation | Validated planning/recommendation path | Implemented in AgentCore plan assessment |
-| MAF-L2 | Assisted execution | Verified successful single-step execution evidence, with policy/permission/approval checks | Not yet wired into MAF evidence |
-| MAF-L3 | Bounded workflow | End-to-end verified execution of a pre-authorized bounded workflow | Not yet wired into MAF evidence |
+| MAF-L2 | Assisted execution | Owner-scoped durable workflow is terminal-successful and contains a successful tool step with input/output digests and attempt metadata | Implemented in workflow snapshot assessment; runtime tests added |
+| MAF-L3 | Bounded workflow | MAF-L2 evidence plus all workflow steps succeeded and dependency references resolve to successful steps | Implemented in workflow snapshot assessment; runtime tests added |
 | MAF-L4 | Multi-step task autonomy | Multi-step completion, failure handling, recovery and reconciliation evidence | Not yet wired into MAF evidence |
 | MAF-L5 | Cross-project autonomy | Verified coordination across independently governed project runtimes | Not yet wired into MAF evidence |
 | MAF-L6 | Adaptive operational autonomy | Verified replanning/resource allocation under explicit budgets and policy constraints | Not yet wired into MAF evidence |
@@ -36,19 +36,20 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 - Explicit level names and stable `MAF-L` identifier prefix.
 - Contiguous-gate evaluation: a later true flag cannot skip a missing lower-level gate.
 - Plan readiness and registered tools are deliberately not treated as proof of execution.
-- AgentCore currently reports MAF-L1 when its planning path completes; it does not claim L2+ merely because a plan is executable.
+- AgentCore reports MAF-L1 when planning completes; it does not claim L2+ merely because a plan is executable.
+- AgentWorkflowRunner now attaches an assessment computed from its owner-scoped durable workflow snapshot. Verified successful single-step tool evidence can promote to MAF-L2; a fully successful dependency-closed workflow can promote to MAF-L3.
+- MAF-L4 remains false even when a workflow succeeds: recovery requires separate checkpoint/reconciliation lineage.
 - New tests cover the default baseline, full L8 evidence, missing intermediate gates, and the distinction between planning readiness and verified execution.
 
 ## Remaining integration work
 
-1. Persist signed/traceable execution evidence from workflow lifecycle events and bind it to workflow/run IDs.
-2. Promote L2/L3 only from verified completed executions, not from plan-time estimates.
-3. Connect recovery, idempotency and reconciliation evidence for L4.
-4. Define cross-project trust boundaries and explicit project-to-project grants for L5.
-5. Connect budgeted replanning and resource accounting for L6.
-6. Integrate the model/research registry and reproducible experiment records for L7.
-7. Implement staged rollout, health monitoring, rollback and post-release verification for L8.
-8. Add an authenticated read-only ecosystem autonomy status endpoint and operational dashboard.
+1. Extend workflow evidence with explicit policy-decision and approval-receipt verifier lineage for L2/L3 where applicable.
+2. Connect checkpoint, idempotency, lease-fencing and reconciliation evidence for L4.
+3. Define cross-project trust boundaries and explicit project-to-project grants for L5.
+4. Connect budgeted replanning and resource accounting for L6.
+5. Integrate the model/research registry and reproducible experiment records for L7.
+6. Implement staged rollout, health monitoring, rollback and post-release verification for L8.
+7. Add an authenticated read-only ecosystem autonomy status endpoint and operational dashboard.
 
 ## Acceptance criteria
 
