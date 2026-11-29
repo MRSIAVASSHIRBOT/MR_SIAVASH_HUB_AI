@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 
 from mrhub.api.dependencies import require_user
 from mrhub.config import get_settings
@@ -29,7 +29,7 @@ def get_ml_lab_repository() -> MLLabRepository:
 
 
 class StrictRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = {"extra": "forbid"}
 
 
 class DatasetCreateRequest(StrictRequest):
@@ -152,7 +152,7 @@ def lab_status() -> dict[str, object]:
     }
 
 
-@router.post("/datasets", status_code=status.HTTP_201_CREATED)
+@router.post("/datasets", status_code=201)
 def create_dataset(
     payload: DatasetCreateRequest,
     user: Annotated[AuthenticatedUser, Depends(require_user)],
@@ -189,7 +189,7 @@ def review_dataset(
         _raise_repository_error(exc)
 
 
-@router.post("/experiments", status_code=status.HTTP_201_CREATED)
+@router.post("/experiments", status_code=201)
 def create_experiment(
     payload: ExperimentCreateRequest,
     user: Annotated[AuthenticatedUser, Depends(require_user)],
@@ -228,7 +228,7 @@ def complete_experiment(
         _raise_repository_error(exc)
 
 
-@router.post("/models/artifacts", status_code=status.HTTP_201_CREATED)
+@router.post("/models/artifacts", status_code=201)
 def create_model_artifact(
     payload: ModelArtifactCreateRequest,
     user: Annotated[AuthenticatedUser, Depends(require_user)],
@@ -295,7 +295,7 @@ def retire_model_artifact(
         _raise_repository_error(exc)
 
 
-@router.post("/benchmarks", status_code=status.HTTP_201_CREATED)
+@router.post("/benchmarks", status_code=201)
 def create_benchmark(
     payload: BenchmarkCreateRequest,
     user: Annotated[AuthenticatedUser, Depends(require_user)],
