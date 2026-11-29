@@ -172,6 +172,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
 
     assert "6 success; 1 in progress; 7 queued; 3 cancelled" in audit
     assert "| HUB |" in audit and "| EL_AGENT |" in audit
+    assert "EL_AGENT PR #37" in audit and "1 commit behind/diverged" in audit
     assert "62282a88ba8c772482d272621296815c01d6587e" in raci
     assert "fb230fe9746167dfe27540d92ca0ac7506221e15" in raci
     assert "6 successful, 1 in-progress, 7 queued and 3 cancelled checks" in g6
@@ -181,6 +182,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "Default accountable owner:" in g10
     assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
     assert "X0–X23 registry PR #696 is proposed only" in g11
+    assert "EL_AGENT PR #37" in g11 and "6/6 checks on its current head" in g11
     assert "a0a859b92658c59dc11696cd2373f8636a5e5873" in g11
     assert "Website `main` includes A11 agent/task dashboard readiness PR #333" in g11
     assert "PR #3" in adr_index and "PR #15" in adr_index and "PR #4" in adr_index
