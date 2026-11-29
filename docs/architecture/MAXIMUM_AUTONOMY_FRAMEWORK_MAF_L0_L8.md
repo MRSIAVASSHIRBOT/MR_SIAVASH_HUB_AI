@@ -41,6 +41,7 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 - MAF-L4 now requires the entire successful MAF-L3 workflow, a complete contiguous checkpoint chain whose state digests are recomputed from the request digest and step outputs, and at least one durable `worker_interrupted` attempt followed by a later successful attempt. Ordinary retries and a successful terminal status do not qualify.
 - MAF-L5 now has a server-side evidence evaluator requiring two distinct authenticated product identities, matching owner/project/correlation/work-order lineage, valid non-expired evidence envelopes, and a server-computed explicit project-grant result. The product adapters and live grant-registry connection remain to be integrated.
 - Workflow snapshots now include owner-scoped checkpoint and step-attempt metadata from the durable recovery repository. No executable payloads are exposed.
+- Owner-authenticated workflow snapshot reads now include the computed MAF assessment, so queued/idempotent/reconciliation/status responses use the same server-side evaluator rather than relying only on the worker's immediate return value.
 - New tests cover the default baseline, full L8 evidence, missing intermediate gates, and the distinction between planning readiness and verified execution.
 
 ## Remaining integration work
