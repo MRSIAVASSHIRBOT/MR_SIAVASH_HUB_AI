@@ -201,21 +201,21 @@ The existing [G0–G12 governance baseline](../GOVERNANCE_PRODUCT_STRATEGY_G0_G1
 
 | Phase | Capability | Host / dependency | Initial status |
 |---|---|---|---|
-| I0 | Innovation governance | G8/G9/G11; HUB architecture and delivery governance | PARTIAL |
-| I1 | Problem and opportunity discovery | H30, G2/G10; evidence-backed problem register | PLANNED / GATED |
-| I2 | Research and prior art | H32 and ML0; citations, source dates and license review | PLANNED / GATED |
-| I3 | Creative idea generation | H30; idea proposals remain untrusted until evaluated | PLANNED / GATED |
+| I0 | Innovation governance | G8/G9/G11; owner-scoped lifecycle, immutable migration history and authenticated API | PARTIAL |
+| I1 | Problem and opportunity discovery | Existing research opportunity/evidence register plus innovation idea intake | PARTIAL |
+| I2 | Research and prior art | Evidence-gated prior-art review records and status; source discovery, citations and license/IP review remain unimplemented | PARTIAL |
+| I3 | Creative idea generation | Owner-authored idea proposals with problem, concept and domain metadata; no autonomous generation service yet | PARTIAL |
 | I4 | Cross-domain synthesis | H22/H32; specialist outputs require provenance and disagreement retention | PARTIAL |
-| I5 | Hypothesis and experiment design | H30/ML1; reproducible protocol and acceptance criteria | PLANNED / GATED |
-| I6 | Prototype engineering | H30; isolated branch/sandbox and prototype lifecycle | PLANNED / GATED |
-| I7 | Simulation and benchmarking | H28/ML12; benchmark harness and baseline dataset | PLANNED / GATED |
-| I8 | Automated experiment management | H30/ML1; resource-bounded experiment registry | PLANNED / GATED |
+| I5 | Hypothesis and experiment design | Experiment registry with hypothesis, protocol, acceptance criteria, config digest and seed | PARTIAL |
+| I6 | Prototype engineering | Owner-scoped prototype metadata and isolated lifecycle; no artifact execution or sandbox provisioner | PARTIAL |
+| I7 | Simulation and benchmarking | Baseline/observed metrics, sample size, evaluator/config provenance and owner-attested verification; benchmark runner remains absent | PARTIAL |
+| I8 | Automated experiment management | Persisted experiment lifecycle and result evidence; scheduling, resource metering and worker orchestration remain gated | PARTIAL |
 | I9 | Adaptive architecture | H31; ADR and rollback required for adoption | PLANNED / GATED |
 | I10 | Advanced customization | H14/X6/ML8; versioned profiles and safe defaults | PARTIAL |
 | I11 | Plugin and extension innovation | H5/H27/X5; manifest, permission and sandbox boundaries | PARTIAL |
 | I12 | Algorithm and model research | ML5–ML17; reproducible evaluation before adoption | PLANNED / GATED |
-| I13 | Invention documentation | G8/G11; prior-art, provenance and disclosure review | PLANNED / GATED |
-| I14 | Controlled adoption | G8/H19; independent acceptance and reversible rollout | PLANNED / GATED |
+| I13 | Invention documentation | Hash-chained-by-content records for concepts, prior-art reviews, experiment logs, prototypes, disclosures and authorship; legal review remains external | PARTIAL |
+| I14 | Controlled adoption | Adoption proposal requires validated idea, accepted prototype, verified benchmark, ADR/evidence and rollback plan; independent approval and production rollout remain gated | PARTIAL |
 | I15 | Innovation portfolio | G10/G11; value, priority, owners and lifecycle evidence | PARTIAL |
 
 ## 9. Foundation Model & AI Research Lab ML0–ML17

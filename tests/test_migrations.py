@@ -1613,15 +1613,23 @@ def test_v60_adds_task_priority_and_deadline_without_changing_legacy_rows(
 
 
 
-def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_path):
+def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_path, monkeypatch):
+    from mrhub.infrastructure import migrations as migrations_module
+
+    complete_migrations = migrations_module.MIGRATIONS
+    monkeypatch.setattr(
+        migrations_module,
+        "MIGRATIONS",
+        tuple(item for item in complete_migrations if item.version <= 61),
+    )
     connection = connect(tmp_path / "ml-lab-registry.sqlite3")
     applied = SchemaMigrator(connection).migrate()
 
-    assert 61 in applied
+    assert applied[-1] == 61
     current_version = connection.execute(
         "SELECT MAX(version) FROM schema_migrations"
     ).fetchone()[0]
-    assert current_version == 62
+    assert current_version == 61
 
     tables = {
         row["name"]
