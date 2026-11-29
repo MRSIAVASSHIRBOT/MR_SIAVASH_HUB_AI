@@ -1778,3 +1778,127 @@ def test_telegram_agent_plan_preview_rejects_invalid_provider_output(tmp_path, m
     assert response.status_code == 502
     assert response.json()["detail"] == "A required upstream operation failed."
     get_settings.cache_clear()
+
+
+
+def test_telegram_private_notes_are_scoped_idempotent_and_searchable(tmp_path, monkeypatch):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    payload, challenge = _create_pairing(
+        client,
+        scopes=["memory:search", "memory:write"],
+    )
+    tokens = _exchange(client, payload, challenge).json()
+    headers = {
+        **_bot_headers(tokens),
+        "Idempotency-Key": "telegram-update-note-7001",
+    }
+    note_payload = {
+        "memory_type": "semantic",
+        "memory_stage": "retained",
+        "category": "work ai",
+        "content": "Remember to review the local agent architecture",
+        "provenance": "telegram-owner-authored",
+        "confidence": 0.9,
+    }
+
+    created = client.post(
+        "/integrations/telegram/memory",
+        json=note_payload,
+        headers=headers,
+    )
+    assert created.status_code == 201
+    first = created.json()
+    assert first["created"] is True
+    assert first["replayed"] is False
+    assert first["scope"] == "private"
+    assert first["verification_status"] == "user_authored"
+    assert first["category"] == "work ai"
+
+    replay = client.post(
+        "/integrations/telegram/memory",
+        json=note_payload,
+        headers=headers,
+    )
+    assert replay.status_code == 201
+    assert replay.json()["memory_id"] == first["memory_id"]
+    assert replay.json()["created"] is False
+    assert replay.json()["replayed"] is True
+
+    conflict = client.post(
+        "/integrations/telegram/memory",
+        json={**note_payload, "content": "different content"},
+        headers=headers,
+    )
+    assert conflict.status_code == 409
+
+    listed = client.get(
+        "/integrations/telegram/memory?limit=10",
+        headers=_bot_headers(tokens),
+    )
+    assert listed.status_code == 200
+    assert listed.json()["count"] == 1
+    assert listed.json()["entries"][0]["memory_id"] == first["memory_id"]
+
+    searched = client.post(
+        "/integrations/telegram/memory/search",
+        json={"query": "local agent architecture", "limit": 5},
+        headers=_bot_headers(tokens),
+    )
+    assert searched.status_code == 200
+    assert searched.json()["count"] == 1
+    assert searched.json()["results"][0]["memory_id"] == first["memory_id"]
+    get_settings.cache_clear()
+
+
+def test_telegram_private_note_creation_requires_memory_write_scope(tmp_path, monkeypatch):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    payload, challenge = _create_pairing(client, scopes=["memory:search"])
+    tokens = _exchange(client, payload, challenge).json()
+
+    response = client.post(
+        "/integrations/telegram/memory",
+        json={"category": "test", "content": "should not be saved"},
+        headers={
+            **_bot_headers(tokens),
+            "Idempotency-Key": "telegram-update-note-denied",
+        },
+    )
+    assert response.status_code == 403
+    assert client.get(
+        "/integrations/telegram/memory",
+        headers=_bot_headers(tokens),
+    ).status_code == 200
+    assert client.get(
+        "/integrations/telegram/memory",
+        headers=_bot_headers(tokens),
+    ).json()["count"] == 0
+    get_settings.cache_clear()
+
+
+def test_telegram_private_note_rejects_invalid_idempotency_and_untrusted_fields(tmp_path, monkeypatch):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    payload, challenge = _create_pairing(
+        client,
+        scopes=["memory:search", "memory:write"],
+    )
+    tokens = _exchange(client, payload, challenge).json()
+    headers = _bot_headers(tokens)
+
+    missing_key = client.post(
+        "/integrations/telegram/memory",
+        json={"category": "test", "content": "no key"},
+        headers=headers,
+    )
+    assert missing_key.status_code == 422
+
+    invalid_field = client.post(
+        "/integrations/telegram/memory",
+        json={
+            "category": "test",
+            "content": "content",
+            "verification_status": "user_approved",
+        },
+        headers={**headers, "Idempotency-Key": "telegram-update-note-invalid"},
+    )
+    assert invalid_field.status_code == 422
+    get_settings.cache_clear()
