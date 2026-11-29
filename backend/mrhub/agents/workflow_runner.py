@@ -23,6 +23,7 @@ from mrhub.jobs.engine import JobEngine
 from mrhub.jobs.leases import LeaseError, LeaseManager, WorkerLease
 from mrhub.jobs.recovery import ResumeDecision, StepAttempt, WorkflowRecoveryRepository
 from mrhub.security.audit import AuditLogger
+from mrhub.security.autonomy import autonomy_assessment_for_verified_workflow_snapshot
 from mrhub.tools.registry import ReplaySafety, ToolLifecycleEvent
 
 
@@ -689,8 +690,17 @@ class AgentWorkflowRunner:
                 heartbeat.join(timeout=max(1.0, self.lease_seconds))
                 self.lease_manager.release(lease)
 
+        workflow_snapshot = self.recovery.get_run(
+            workflow_id, owner_user_id=owner_user_id
+        )
+        autonomy = autonomy_assessment_for_verified_workflow_snapshot(
+            workflow_snapshot,
+            expected_workflow_id=str(workflow_id),
+            owner_user_id=owner_user_id,
+        )
         return {
-            "workflow": self.recovery.get_run(workflow_id, owner_user_id=owner_user_id),
+            "workflow": workflow_snapshot,
+            "autonomy": autonomy.model_dump(mode="json"),
             "execution": {
                 "execution_completed": execution["execution_completed"],
                 "model_inference_started": execution["model_inference_started"],
