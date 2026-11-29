@@ -1617,11 +1617,11 @@ def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_p
     connection = connect(tmp_path / "ml-lab-registry.sqlite3")
     applied = SchemaMigrator(connection).migrate()
 
-    assert applied[-1] == 61
+    assert 61 in applied
     current_version = connection.execute(
         "SELECT MAX(version) FROM schema_migrations"
     ).fetchone()[0]
-    assert current_version == 61
+    assert current_version == 62
 
     tables = {
         row["name"]
