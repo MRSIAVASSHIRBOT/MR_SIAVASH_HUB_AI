@@ -24,6 +24,8 @@ The initial release is designed for one primary user while keeping clean boundar
 
 **Foundation Model & AI Research Lab:** [ML0–ML17 research strategy](docs/research/FOUNDATION_MODEL_RESEARCH_STRATEGY_2026_2030.md) · [2026-11-29 implementation audit](docs/operations/ML0_ML17_IMPLEMENTATION_AUDIT_2026-11-29.md) · authenticated metadata API at `/ml-lab` (no training/download execution).
 
+**Future Intelligence Research Portfolio:** [F0–F18 capability crosswalk, research gates and acceptance criteria](docs/research/FUTURE_INTELLIGENCE_CAPABILITIES_F0_F18.md).
+
 
 
 **Operational capabilities:** [AWI, GPI, CGI, PAIOS, gap detection, planning, self-evaluation, quality and security requirements](docs/OPERATIONAL_CAPABILITIES.md).
