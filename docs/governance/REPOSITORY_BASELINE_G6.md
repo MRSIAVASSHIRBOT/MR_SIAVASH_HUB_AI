@@ -18,12 +18,12 @@ This is the current post-merge source/CI snapshot fetched after HUB PR #679 merg
 
 | Product | Exact `main` SHA | Blob files | Exact-head Actions |
 |---|---|---:|---|
-| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 1 success; 10 queued |
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 1 success; 9 queued; 2 cancelled duplicate scans |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 7 success; 1 queued |
 | EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | 91 | 6/6 success |
 | MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | 198 | 8/8 success |
 
-The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95c4bf0ad033`. Its PR-head validation completed with 13/13 successful checks before merge. The current post-merge HUB Actions snapshot is a separate set and currently has 10 queued checks; do not treat the earlier PR result as a green result for this newer main SHA.
+The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95c4bf0ad033`. Its PR-head validation completed with 13/13 successful checks before merge. The current post-merge HUB Actions snapshot is a separate set and currently has 9 queued checks and 2 cancelled duplicate scans; do not treat the earlier PR result as a green result for this newer main SHA.
 
 ## 2. Portfolio-level snapshot
 
