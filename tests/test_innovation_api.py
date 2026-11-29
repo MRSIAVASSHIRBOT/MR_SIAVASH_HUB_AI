@@ -170,3 +170,55 @@ def test_v62_creates_owner_scoped_innovation_tables(tmp_path):
         assert MIGRATIONS[-1].version == 62
     finally:
         connection.close()
+
+
+
+def test_innovation_repository_is_strictly_owner_scoped(tmp_path):
+    import sqlite3
+
+    import pytest
+
+    from mrhub.innovation.repository import InnovationNotFound, InnovationRepository
+    from mrhub.infrastructure.database import TaskRepository
+
+    database_path = tmp_path / "innovation-owner-scope.sqlite3"
+    TaskRepository(database_path).initialize()
+    connection = sqlite3.connect(database_path)
+    try:
+        for user_id, username in (
+            ("innovation-owner-a", "innovation-a@example.test"),
+            ("innovation-owner-b", "innovation-b@example.test"),
+        ):
+            connection.execute(
+                """INSERT INTO auth_users
+                   (user_id, username, salt, password_hash, created_at)
+                   VALUES (?, ?, 'salt', 'hash', '2026-11-29T00:00:00+00:00')""",
+                (user_id, username),
+            )
+        connection.commit()
+    finally:
+        connection.close()
+
+    repository = InnovationRepository(database_path)
+    idea = repository.create_idea(
+        owner_user_id="innovation-owner-a",
+        title="Private research idea",
+        problem_statement="Owner-scoped data must remain isolated.",
+        concept="Queries always bind the authenticated owner identifier.",
+        domains=["security"],
+    )
+    with pytest.raises(InnovationNotFound):
+        repository.get_idea(
+            owner_user_id="innovation-owner-b",
+            idea_id=str(idea["idea_id"]),
+        )
+    with pytest.raises(InnovationNotFound):
+        repository.create_experiment(
+            owner_user_id="innovation-owner-b",
+            idea_id=str(idea["idea_id"]),
+            hypothesis="Cross-owner access should fail.",
+            protocol="No experiment is run.",
+            acceptance_criteria="The request is rejected.",
+            config_sha256="e" * 64,
+            random_seed=1,
+        )
