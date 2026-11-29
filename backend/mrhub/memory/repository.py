@@ -197,7 +197,7 @@ class MemoryRepository:
         verification_status = values.get("verification_status", "user_authored")
         category = values.get("category")
         content = values.get("content")
-        if not isinstance(category, str) or not category.strip() or len(category) > 80:
+        if (\n            not isinstance(category, str)\n            or not category.strip()\n            or len(category) > 80\n            or any(ord(character) < 0x20 or ord(character) == 0x7F for character in category)\n        ):
             raise ValueError("Memory category must contain 1 to 80 characters")
         if not isinstance(content, str) or not content.strip() or len(content) > 2000:
             raise ValueError("Memory content must contain 1 to 2000 characters")
