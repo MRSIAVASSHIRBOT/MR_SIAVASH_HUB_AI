@@ -14,7 +14,6 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import Any
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -415,10 +414,7 @@ class MLLabRepository:
                 (status, metrics_json, artifact_digest, now, experiment_id, owner),
             )
         if cursor.rowcount != 1:
-            try:
-                self.get_experiment(owner_user_id=owner, experiment_id=experiment_id)
-            except MLLabNotFound:
-                raise
+            self.get_experiment(owner_user_id=owner, experiment_id=experiment_id)
             raise MLLabConflictError("Only registered experiments can be completed once")
         return self.get_experiment(owner_user_id=owner, experiment_id=experiment_id)
 
@@ -574,10 +570,7 @@ class MLLabRepository:
                 (evidence, now, benchmark_id, owner),
             )
         if cursor.rowcount != 1:
-            try:
-                self.get_benchmark(owner_user_id=owner, benchmark_id=benchmark_id)
-            except MLLabNotFound:
-                raise
+            self.get_benchmark(owner_user_id=owner, benchmark_id=benchmark_id)
             raise MLLabConflictError("Only reported benchmark results can be verified")
         return self.get_benchmark(owner_user_id=owner, benchmark_id=benchmark_id)
 
@@ -669,10 +662,7 @@ class MLLabRepository:
                 (self._now(), artifact_id, owner),
             )
         if cursor.rowcount != 1:
-            try:
-                self.get_model_artifact(owner_user_id=owner, artifact_id=artifact_id)
-            except MLLabNotFound:
-                raise
+            self.get_model_artifact(owner_user_id=owner, artifact_id=artifact_id)
             raise MLLabConflictError("Model artifact is already retired or cannot be retired")
         return self.get_model_artifact(owner_user_id=owner, artifact_id=artifact_id)
 
