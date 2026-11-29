@@ -14,7 +14,7 @@ All four recursive Git tree requests for the 2026-11-29 snapshot completed with 
 
 ## 2.1 Post-governance-merge exact-main checkpoint — 2026-11-29
 
-This is the current post-merge source/CI snapshot fetched after HUB PR #679 merged. Recursive tree counts are blob entries; all four requests returned `truncated=false`. Check-run states are a point-in-time observation and are not considered complete while queued.
+This is the current post-merge source/CI snapshot fetched after HUB PR #679, EL_AGENT PR #39 and Website PR #333 merged. Recursive tree counts are blob entries; all four requests returned `truncated=false`. Check-run states are a point-in-time observation and are not considered complete while queued.
 
 | Product | Exact `main` SHA | Blob files | Workflow files | Exact-head Actions |
 |---|---|---:|---:|---|
