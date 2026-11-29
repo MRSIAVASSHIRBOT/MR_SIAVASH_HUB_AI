@@ -8,14 +8,15 @@
       "project": "MR_SIAVASH_HUB_AI",
       "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
       "default_branch": "main",
-      "commit_sha": "a6f54c2ff403b7707da2f1cbe46ab3e6bf2cead9",
+      "commit_sha": "479d5e26f4287638ddee349e2fff95c4bf0ad033",
       "latest_commit_author_declared": "✨MR_SIAVASH_IR_BOT✨",
-      "github_commit_signature_verified": true,
-      "verification_reason": "valid",
-      "observed_at": "2026-11-29T16:58:00+03:30",
+      "github_commit_signature_verified": false,
+      "verification_reason": "unsigned",
+      "observed_at": "2026-11-29T13:33:22Z",
       "limitations": [
         "Only the observed head commit is recorded.",
-        "No contributor agreement or copyright assignment is inferred."
+        "No contributor agreement or copyright assignment is inferred.",
+        "Current main head is an unsigned revert of an immediately preceding unsigned autonomy-evidence commit; the added module was removed from main."
       ]
     },
     {
