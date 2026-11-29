@@ -87,6 +87,10 @@ class InventionRecordRequest(BaseModel):
     evidence_ref: str | None = Field(default=None, max_length=500)
 
 
+class PriorArtStatusRequest(BaseModel):
+    status: str = Field(min_length=1, max_length=20)
+
+
 def get_innovation_repository() -> InnovationRepository:
     return InnovationRepository(get_settings().database_path)
 
@@ -155,3 +159,9 @@ def decide_adoption(decision_id: str, payload: AdoptionDecisionRequest, user: An
 @router.post("/records", status_code=status.HTTP_201_CREATED)
 def add_invention_record(payload: InventionRecordRequest, user: Annotated[AuthenticatedUser, Depends(require_user)]):
     return _invoke(lambda: get_innovation_repository().add_invention_record(owner_user_id=user.user_id, **payload.model_dump()))
+
+
+
+@router.patch("/ideas/{idea_id}/prior-art")
+def update_prior_art_status(idea_id: str, payload: PriorArtStatusRequest, user: Annotated[AuthenticatedUser, Depends(require_user)]):
+    return _invoke(lambda: get_innovation_repository().update_prior_art_status(owner_user_id=user.user_id, idea_id=idea_id, status=payload.status))
