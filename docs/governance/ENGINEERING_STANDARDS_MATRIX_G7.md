@@ -99,7 +99,7 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 Until those controls are enforced and independently verified, G7 remains PARTIAL.
 
 
-## 6. Exact-main evidence refresh — 2026-11-29
+## 6. Pre-governance-merge exact-main evidence refresh — 2026-11-29
 
 | Product | Exact `main` SHA | Exact-head Actions observed |
 |---|---|---:|
@@ -108,6 +108,6 @@ Until those controls are enforced and independently verified, G7 remains PARTIAL
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 5/5 successful |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 8/8 successful |
 
-All four branches were `protected=false` at this 2026-11-29 read. Exact-head CI is now complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
+All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exact-head CI was complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. The governance merge will advance HUB `main`; that new SHA requires its own post-merge CI read. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
 
 Previously recorded standards gaps remain active: EL_AGENT workflow action references require immutable-SHA review; Python lint/format policy is not yet demonstrably consistent; Website static-site quality/accessibility coverage needs a complete workflow-to-requirement map; dependency installation must be reproducible; and repository administrators must configure and read back effective branch rules.
