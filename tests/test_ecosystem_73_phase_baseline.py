@@ -199,6 +199,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "PR #639" in adr_index and "Issue #512" in adr_index
     assert "Complete comment/external-citation inventory" in work_orders
     assert "WO-GOV-013" in work_orders
+    assert "R-16" in risks
     assert "IP0–IP12 Trust & Provenance Audit" in g12
     assert "HubClient.preview_agent_plan()" in sequences
     assert "tests/test_telegram_pairing.py" in sequences
@@ -207,7 +208,8 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "ProviderRouter.chat(..., mode=LOCAL)" in sequences
     assert "tests/test_providers.py" in sequences
     assert "no direct native inference test" in sequences
-    assert "A5 Learning Academy" in sequences and "A6 private AI Workspace" in sequences
+    assert "A4 Learning/Knowledge Center" in sequences and "canonical A5 is public assistant UX" in sequences
+    assert "canonical A6 is Secure Public Gateway" in sequences
     assert "academy-progress.test.mjs" in sequences
     assert "tests/test_telegram_delivery.py" in sequences
     assert "tests/test_telegram_bridge_worker.py" in sequences
