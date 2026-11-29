@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -14,7 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.security.audit import AuditLogger
@@ -59,11 +60,34 @@ class JurisdictionPolicyDraft(StrictPolicyModel):
         "obligation_evidence_refs",
     )
     @classmethod
-    def require_unique_nonblank_items(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+    def require_unique_valid_items(
+        cls, value: tuple[str, ...], info: ValidationInfo
+    ) -> tuple[str, ...]:
         normalized = tuple(item.strip() for item in value)
         if any(not item for item in normalized) or len(set(normalized)) != len(normalized):
             raise ValueError("Policy allow-lists must contain unique, nonblank values")
+        patterns = {
+            "allowed_purposes": r"^[a-z][a-z0-9-]{2,79}$",
+            "allowed_data_classifications": r"^[a-z][a-z0-9_-]{1,31}$",
+            "allowed_providers": r"^[a-z][a-z0-9_.:-]{1,79}$",
+            "allowed_models": r"^[a-z][a-z0-9_.:/-]{1,119}$",
+            "allowed_storage_regions": r"^[a-z][a-z0-9-]{1,31}$",
+            "allowed_processing_regions": r"^[a-z][a-z0-9-]{1,31}$",
+            "allowed_transfer_jurisdictions": r"^[A-Z0-9][A-Z0-9_-]{1,31}$",
+            "obligation_evidence_refs": r"^[A-Za-z0-9][A-Za-z0-9_.:/@#-]{2,499}$",
+        }
+        pattern = patterns[info.field_name]
+        if any(re.fullmatch(pattern, item) is None for item in normalized):
+            raise ValueError(f"Invalid identifier in {info.field_name}")
         return normalized
+
+    @model_validator(mode="after")
+    def enforce_transfer_allowlist_consistency(self) -> JurisdictionPolicyDraft:
+        if not self.cross_border_transfer_allowed and self.allowed_transfer_jurisdictions:
+            raise ValueError(
+                "Transfer jurisdictions require cross-border transfer to be enabled"
+            )
+        return self
 
 
 class RegionalPolicyDraft(StrictPolicyModel):
