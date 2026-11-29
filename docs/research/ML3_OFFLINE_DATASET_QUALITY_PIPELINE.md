@@ -8,7 +8,7 @@
 
 The first ML3 increment accepts UTF-8 JSON Lines (JSONL), with one JSON object per non-empty line. It computes the raw-file SHA-256 and reports record count, byte count, field names, observed top-level field types, exact duplicate record count, required-field omissions, and type conflicts.
 
-The inspector rejects invalid UTF-8/JSON, duplicate JSON object keys, non-finite numbers, non-object records, blank lines, symbolic links, empty files, files that change during inspection, and inputs above hard resource caps:
+The inspector rejects invalid UTF-8/JSON, duplicate JSON object keys, non-finite numbers, non-object or empty-object records, blank lines, symbolic links, empty files, files that change during inspection, and inputs above hard resource caps:
 
 - File size: 512 MiB
 - Single record: 1 MiB
