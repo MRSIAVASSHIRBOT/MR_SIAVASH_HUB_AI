@@ -1,0 +1,91 @@
+import json
+
+import pytest
+
+from mrhub.ml_lab.dataset_pipeline import DatasetInspectionError, inspect_jsonl
+
+
+def test_inspector_reports_digest_schema_duplicates_and_missing_fields(tmp_path):
+    source = tmp_path / "sample.jsonl"
+    source.write_text(
+        '{"prompt":"سلام","completion":"درود"}\\n'
+        '{"prompt":"سلام","completion":"درود"}\\n'
+        '{"prompt":"سؤال"}\\n',
+        encoding="utf-8",
+    )
+
+    report = inspect_jsonl(source, required_fields=("prompt", "completion"))
+
+    assert report["content_sha256"]
+    assert len(report["content_sha256"]) == 64
+    assert report["record_count"] == 3
+    assert report["duplicate_record_count"] == 1
+    assert report["missing_required_field_counts"] == {"completion": 1}
+    assert report["quality_status"] == "needs_review"
+    assert report["raw_records_persisted"] is False
+    assert "سلام" not in json.dumps(report, ensure_ascii=False)
+
+
+def test_inspector_accepts_clean_jsonl_and_required_fields(tmp_path):
+    source = tmp_path / "clean.jsonl"
+    source.write_text('{"input":"a","target":"b"}\\n', encoding="utf-8")
+
+    report = inspect_jsonl(source, required_fields=("input", "target"))
+
+    assert report["quality_status"] == "passed"
+    assert report["record_count"] == 1
+    assert report["field_types"] == {"input": ["string"], "target": ["string"]}
+
+
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    [
+        ('{"a":1}\\n{"a":1,"a":2}\\n', "duplicate JSON object key"),
+        ('{"a":NaN}\\n', "non-finite JSON number"),
+        ('[]\\n', "must be a JSON object"),
+        ('{"a":1}\\n\\n', "blank line"),
+        ('{"a":1', "invalid UTF-8 JSON"),
+        ('', "no records"),
+    ],
+)
+def test_inspector_rejects_malformed_or_ambiguous_jsonl(tmp_path, payload, message):
+    source = tmp_path / "invalid.jsonl"
+    source.write_text(payload, encoding="utf-8")
+
+    with pytest.raises(DatasetInspectionError, match=message):
+        inspect_jsonl(source)
+
+
+def test_inspector_enforces_file_record_and_count_limits(tmp_path):
+    source = tmp_path / "bounded.jsonl"
+    source.write_text('{"text":"12345"}\\n{"text":"x"}\\n', encoding="utf-8")
+
+    with pytest.raises(DatasetInspectionError, match="byte limit"):
+        inspect_jsonl(source, max_bytes=4)
+    with pytest.raises(DatasetInspectionError, match="record at line 1"):
+        inspect_jsonl(source, max_record_bytes=4)
+    with pytest.raises(DatasetInspectionError, match="record limit"):
+        inspect_jsonl(source, max_records=1)
+
+
+def test_inspector_rejects_symlink_sources(tmp_path):
+    source = tmp_path / "source.jsonl"
+    source.write_text('{"x":1}\\n', encoding="utf-8")
+    link = tmp_path / "linked.jsonl"
+    try:
+        link.symlink_to(source)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks are unavailable on this platform")
+
+    with pytest.raises(DatasetInspectionError, match="symbolic links"):
+        inspect_jsonl(link)
+
+
+def test_inspector_rejects_mixed_field_types(tmp_path):
+    source = tmp_path / "mixed.jsonl"
+    source.write_text('{"score":1}\\n{"score":"one"}\\n', encoding="utf-8")
+
+    report = inspect_jsonl(source)
+
+    assert report["field_type_conflicts"] == ["score"]
+    assert report["quality_status"] == "needs_review"
