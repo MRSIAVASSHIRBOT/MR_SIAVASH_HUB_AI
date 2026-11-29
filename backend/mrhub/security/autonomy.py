@@ -342,7 +342,37 @@ def autonomy_assessment_for_verified_workflow_snapshot(
                         break
                 if recovered_step:
                     break
-        multi_step_recovery_verified = checkpoint_chain_valid and recovered_step
+        reconciled_step = False
+        raw_reconciliation_events = workflow.get("reconciliation_events")
+        if checkpoint_chain_valid and isinstance(raw_reconciliation_events, list):
+            for event in raw_reconciliation_events:
+                if not isinstance(event, dict) or not isinstance(event.get("metadata"), dict):
+                    continue
+                metadata = event["metadata"]
+                step_key = metadata.get("step_id")
+                attempt_id = metadata.get("attempt_id")
+                step = steps_by_key.get(step_key) if isinstance(step_key, str) else None
+                if (
+                    event.get("event_type") != "agent.workflow.step.reconciled"
+                    or event.get("outcome") != "succeeded"
+                    or event.get("actor_type") != "user"
+                    or event.get("actor_id") != owner_user_id
+                    or step is None
+                    or step.get("step_kind") not in {"external_tool", "non_replayable_tool"}
+                    or metadata.get("output_digest") != step.get("output_digest")
+                    or not isinstance(attempt_id, str)
+                ):
+                    continue
+                if any(
+                    attempt.get("attempt_id") == attempt_id
+                    and attempt.get("status") == "succeeded"
+                    for attempt in attempts_by_step.get(step_key, [])
+                ):
+                    reconciled_step = True
+                    break
+        multi_step_recovery_verified = (
+            checkpoint_chain_valid and (recovered_step or reconciled_step)
+        )
 
     return assess_autonomy(
         AutonomyEvidence(
