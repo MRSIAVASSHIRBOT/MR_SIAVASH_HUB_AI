@@ -1630,7 +1630,7 @@ MIGRATIONS = (
             ("CREATE INDEX idx_tasks_dispatch_priority_deadline "
              "ON tasks(status, priority, deadline_at, created_at, task_id)"),
         ),
-    ),,
+    ),
     Migration.build(
         61,
         "owner_scoped_governed_ml_research_registry",
