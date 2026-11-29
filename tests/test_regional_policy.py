@@ -184,6 +184,7 @@ def test_empty_allow_lists_deny_processing(changes, reason):
             {"allowed_data_classifications": frozenset()},
             RegionalPolicyReason.DATA_CLASSIFICATION_NOT_ALLOWED,
         ),
+        ({"allowed_purposes": frozenset()}, RegionalPolicyReason.PURPOSE_NOT_ALLOWED),
     ],
 )
 def test_destination_policy_must_allow_requested_data_provider_and_model(changes, reason):
