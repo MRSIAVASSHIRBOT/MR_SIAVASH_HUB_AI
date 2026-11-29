@@ -86,7 +86,7 @@ The following six governance/security/consumer integration PRs are merged to the
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 5 success, 3 cancelled, 4 queued, 1 in progress; incomplete |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 8 success, 2 queued; rerun in progress |
 | EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 91 | 6/6 success |
-| MR_SIAVASH_AI | bcd5549c40b29f968ec73b657e8326cca28f2ae3 | 198 | 8/8 success |
+| MR_SIAVASH_AI | a0a859b92658c59dc11696cd2373f8636a5e5873 | 209 | 8/8 success |
 
 G2/G3 path-level reconciliation maps 44/44 FR/NFR IDs, all 12 UC sequences and 303 source/test file references to current main trees. Presence of a source/test path is not evidence that every test ran or passed.
 
