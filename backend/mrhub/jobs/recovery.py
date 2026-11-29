@@ -1455,17 +1455,10 @@ class WorkflowRecoveryRepository:
                 WHERE event.subject_type = 'task'
                   AND event.subject_id = ?
                   AND event.event_type LIKE 'agent.workflow.tool.%'
-                  AND EXISTS (
-                    SELECT 1 FROM audit_events AS owner_event
-                    WHERE owner_event.event_type = 'task.submitted'
-                      AND owner_event.subject_type = 'task'
-                      AND owner_event.subject_id = event.subject_id
-                      AND owner_event.actor_type = 'user'
-                      AND owner_event.actor_id = ?
-                  )
+                  AND json_extract(event.metadata_json, '$.workflow_id') = ?
                 ORDER BY event.created_at, event.event_id
                 """,
-                (run["task_id"], owner_user_id),
+                (run["task_id"], str(workflow_id)),
             ).fetchall() if owner_user_id is not None and run["task_id"] is not None else []
         snapshot: dict[str, object] = {
             "workflow_id": run["workflow_id"],
