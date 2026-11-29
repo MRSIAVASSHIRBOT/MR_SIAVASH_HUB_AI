@@ -55,7 +55,7 @@
         "blob_sha": "3507690a270ecc92172066d7ccbba9770cbbc01d"
       },
       "compatibility": "Breaking event-envelope changes require a new major contract directory; unsupported events remain explicitly ignored.",
-      "notes": "Companion manifest reports parser and local registry implementation; production activation is not authorized."
+      "notes": "Companion manifest reports parser and local registry implementation; production activation is not authorized. The source $id uses a mutable main URL as an identifier only; consumers MUST retrieve and validate the exact commit-pinned canonical_source revision/blob and MUST NOT dereference $id or fetch main at runtime."
     },
     {
       "contract_id": "mr-siavash-ai-public-gateway-api",
