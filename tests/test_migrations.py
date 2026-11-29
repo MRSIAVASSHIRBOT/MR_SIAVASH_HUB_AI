@@ -51,7 +51,7 @@ def test_fresh_database_applies_all_migrations_and_is_idempotent(tmp_path):
         "telegram_access_tokens", "research_opportunities", "research_evidence",
         "research_discovery_requests", "research_discovery_provider_backoff",
         "resource_reply_configs", "research_sources", "video_scene_jobs", "personal_devices",
-        "personal_device_tasks",
+        "personal_device_tasks", "telegram_task_plan_bindings",
     } <= {
         row["name"]
         for row in connection.execute(
