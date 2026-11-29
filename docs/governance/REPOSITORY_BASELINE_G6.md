@@ -10,7 +10,7 @@
 
 This inventory combines the complete recursive Git tree scans, exact default-branch commit and Actions metadata, and selected README, manifest, workflow and deployment reads. The original focused source review began on 2026-11-27; source/tree/check-run identities were refreshed on 2026-11-29. Blob SHAs identify individual file contents, not repository commit SHAs.
 
-The inventory does **not** claim a complete recursive tree listing, exhaustive dependency/lockfile discovery, source-code line-by-line audit, secret inspection, live infrastructure readback, or production acceptance. No credentials or secret values were read. Branch protection status is included only as recorded in the G0–G12 baseline and must be freshly re-read by a repository administrator before release.
+All four recursive Git tree requests for the 2026-11-29 snapshot completed with `truncated=false`. The inventory does **not** claim exhaustive dependency/lockfile discovery, source-code line-by-line audit, secret inspection, live infrastructure readback, or production acceptance. No credentials or secret values were read. Branch protection status is recorded from the current GitHub read and must be re-read by a repository administrator before release.
 
 ## 2. Portfolio-level snapshot
 
@@ -23,12 +23,12 @@ The inventory does **not** claim a complete recursive tree listing, exhaustive d
 
 ### Current exact-main source/tree/CI checkpoint — 2026-11-29
 
-This checkpoint supersedes older SHA and exact-head CI tables below where they differ. All four recursive Git trees completed with `truncated=false`; counts are blob entries only. The HUB and EL_AI check-runs were still in progress/queued at observation time; they are not reported as green.
+This checkpoint supersedes older SHA and exact-head CI tables below where they differ. All four recursive Git trees completed with `truncated=false`; counts are blob entries only. Exact-head check-runs were refreshed after the main-branch commits: HUB 17 successful with one duplicate scan cancelled, EL_AI 4/4 successful, EL_AGENT 5/5 successful and Website 8/8 successful.
 
 | Product | Exact `main` SHA | Blob files | Workflow files | Exact-head Actions |
 |---|---|---:|---:|---:|
-| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 7 | 3 success; 3 in progress; 8 queued |
-| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 118 | 4 | 4 queued; no failure observed |
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 7 | 17 success; 1 duplicate scan cancelled |
+| EL_AI | `e28c69f597dfa4a9ba3a080da16e187d0938c937` | 119 | 4 | 4/4 success |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 2 | 5/5 success |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8 | 8/8 success |
 
