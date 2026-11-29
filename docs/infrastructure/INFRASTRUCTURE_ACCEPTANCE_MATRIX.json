@@ -4,7 +4,7 @@
   "program_version": "1.0.0",
   "baseline_date": "2026-11-29",
   "baseline_repository": "MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
-  "baseline_commit": "317f7d8feb33f7628e003573b703bc1bc0bed78a",
+  "baseline_commit": "479d5e26f4287638ddee349e2fff95c4bf0ad033",
   "authority": "Operational refinement of the proposed Ecosystem Blueprint V6.1 INF horizontal workstream; does not override accepted ADRs or authorize spending/deployment.",
   "status_semantics": {
     "PARTIAL": "Implementation evidence exists, but one or more phase acceptance requirements remain open.",
@@ -349,7 +349,8 @@
       ],
       "existing_evidence": [
         "Explicit SQLite backup/restore and separate media backup/restore with manifests/checksums exist.",
-        "Documentation separates encryption keys and provider secrets from data backups."
+        "Documentation separates encryption keys and provider secrets from data backups.",
+        "Automated clean-destination regression restores a disposable database and media set, then verifies fresh application startup, owner login, asset listing and authenticated byte-for-byte download."
       ],
       "remaining_gaps": [
         "A current full recovery drill covering DB, media, workflow key and successful app startup is not evidenced.",
