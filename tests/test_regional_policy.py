@@ -28,6 +28,7 @@ def profile(region_id: str, **overrides) -> RegionProfile:
         "reviewed_at": NOW - timedelta(days=1),
         "review_expires_at": NOW + timedelta(days=30),
         "allowed_data_classifications": frozenset({DataClassification.PUBLIC}),
+        "allowed_purposes": frozenset({"public-content-summary"}),
         "allowed_providers": frozenset({"local-provider"}),
         "allowed_models": frozenset({"safe-model-v1"}),
     }
@@ -39,8 +40,10 @@ def request(**overrides) -> RegionalTransferRequest:
     values = {
         "source_region": "region-a",
         "destination_region": "region-a",
+        "source_jurisdiction": "AZ",
+        "destination_jurisdiction": "AZ",
         "data_classification": DataClassification.PUBLIC,
-        "purpose": "summarize approved public content",
+        "purpose": "public-content-summary",
         "provider_id": "local-provider",
         "model_id": "safe-model-v1",
     }
@@ -56,17 +59,30 @@ def test_same_region_processing_requires_reviewed_explicit_allow_lists():
     assert result.decision is RegionalPolicyDecision.ALLOW
     assert result.reason is RegionalPolicyReason.POLICY_CHECKS_PASSED
     assert result.policy_versions == ("v1",)
+    assert result.source_jurisdiction == "AZ"
+    assert result.destination_jurisdiction == "AZ"
     assert result.evaluation_only is True
     assert result.execution_authorized is False
     assert result.transfer_executed is False
 
 
 def test_cross_region_processing_requires_mutual_permission():
-    source = profile("region-a", allowed_outbound_regions=frozenset({"region-b"}))
-    destination = profile("region-b", allowed_inbound_regions=frozenset({"region-a"}))
+    source = profile(
+        "region-a",
+        allowed_outbound_regions=frozenset({"region-b"}),
+        allowed_outbound_jurisdictions=frozenset({"EU"}),
+    )
+    destination = profile(
+        "region-b",
+        allowed_inbound_regions=frozenset({"region-a"}),
+        allowed_inbound_jurisdictions=frozenset({"AZ"}),
+    )
     engine = RegionalPolicyEngine({"region-a": source, "region-b": destination})
 
-    result = engine.evaluate(request(destination_region="region-b"), evaluated_at=NOW)
+    result = engine.evaluate(
+        request(destination_region="region-b", destination_jurisdiction="EU"),
+        evaluated_at=NOW,
+    )
 
     assert result.decision is RegionalPolicyDecision.ALLOW
     assert result.policy_versions == ("v1", "v1")
@@ -145,6 +161,7 @@ def test_suspended_policy_is_denied():
         ),
         ({"allowed_providers": frozenset()}, RegionalPolicyReason.PROVIDER_NOT_ALLOWED),
         ({"allowed_models": frozenset()}, RegionalPolicyReason.MODEL_NOT_ALLOWED),
+        ({"allowed_purposes": frozenset()}, RegionalPolicyReason.PURPOSE_NOT_ALLOWED),
     ],
 )
 def test_empty_allow_lists_deny_processing(changes, reason):
@@ -167,14 +184,22 @@ def test_empty_allow_lists_deny_processing(changes, reason):
     ],
 )
 def test_destination_policy_must_allow_requested_data_provider_and_model(changes, reason):
-    source = profile("region-a", allowed_outbound_regions=frozenset({"region-b"}))
+    source = profile(
+        "region-a",
+        allowed_outbound_regions=frozenset({"region-b"}),
+        allowed_outbound_jurisdictions=frozenset({"EU"}),
+    )
     destination = profile(
         "region-b",
         allowed_inbound_regions=frozenset({"region-a"}),
+        allowed_inbound_jurisdictions=frozenset({"AZ"}),
         **changes,
     )
     engine = RegionalPolicyEngine({"region-a": source, "region-b": destination})
-    result = engine.evaluate(request(destination_region="region-b"), evaluated_at=NOW)
+    result = engine.evaluate(
+        request(destination_region="region-b", destination_jurisdiction="EU"),
+        evaluated_at=NOW,
+    )
 
     assert result.decision is RegionalPolicyDecision.DENY
     assert result.reason is reason
@@ -205,10 +230,69 @@ def test_request_rejects_unknown_fields_and_blank_purpose():
     with pytest.raises(ValidationError):
         RegionalTransferRequest(**request().model_dump(), legal_approval=True)
     with pytest.raises(ValidationError):
-        request(purpose="   ")
+        request(purpose="not a valid purpose id")
 
 
 def test_evaluation_timestamp_must_be_timezone_aware():
     engine = RegionalPolicyEngine({"region-a": profile("region-a")})
     with pytest.raises(ValueError, match="timezone"):
         engine.evaluate(request(), evaluated_at=datetime(2026, 11, 29, 12, 0))
+
+
+
+def test_source_jurisdiction_must_belong_to_source_region():
+    engine = RegionalPolicyEngine({"region-a": profile("region-a")})
+    result = engine.evaluate(request(source_jurisdiction="US"), evaluated_at=NOW)
+
+    assert result.decision is RegionalPolicyDecision.DENY
+    assert result.reason is RegionalPolicyReason.SOURCE_JURISDICTION_NOT_IN_PROFILE
+
+
+def test_destination_jurisdiction_must_belong_to_destination_region():
+    engine = RegionalPolicyEngine({"region-a": profile("region-a")})
+    result = engine.evaluate(request(destination_jurisdiction="EU"), evaluated_at=NOW)
+
+    assert result.decision is RegionalPolicyDecision.DENY
+    assert result.reason is RegionalPolicyReason.DESTINATION_JURISDICTION_NOT_IN_PROFILE
+
+
+def test_same_region_cross_jurisdiction_requires_mutual_permission():
+    region = profile(
+        "region-a",
+        jurisdictions=frozenset({"AZ", "EU"}),
+        allowed_outbound_jurisdictions=frozenset({"EU"}),
+        allowed_inbound_jurisdictions=frozenset({"AZ"}),
+    )
+    result = RegionalPolicyEngine({"region-a": region}).evaluate(
+        request(destination_jurisdiction="EU"), evaluated_at=NOW
+    )
+
+    assert result.decision is RegionalPolicyDecision.ALLOW
+
+
+def test_same_region_cross_jurisdiction_without_mutual_permission_is_denied():
+    region = profile(
+        "region-a",
+        jurisdictions=frozenset({"AZ", "EU"}),
+        allowed_outbound_jurisdictions=frozenset({"EU"}),
+    )
+    result = RegionalPolicyEngine({"region-a": region}).evaluate(
+        request(destination_jurisdiction="EU"), evaluated_at=NOW
+    )
+
+    assert result.decision is RegionalPolicyDecision.DENY
+    assert result.reason is RegionalPolicyReason.CROSS_JURISDICTION_NOT_ALLOWED
+
+
+def test_review_with_future_effective_time_requires_review():
+    future = profile(
+        "region-a",
+        reviewed_at=NOW + timedelta(days=1),
+        review_expires_at=NOW + timedelta(days=31),
+    )
+    result = RegionalPolicyEngine({"region-a": future}).evaluate(
+        request(), evaluated_at=NOW
+    )
+
+    assert result.decision is RegionalPolicyDecision.REQUIRE_REVIEW
+    assert result.reason is RegionalPolicyReason.SOURCE_REVIEW_NOT_EFFECTIVE
