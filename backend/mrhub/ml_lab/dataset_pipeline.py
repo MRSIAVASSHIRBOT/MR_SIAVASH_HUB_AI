@@ -18,6 +18,8 @@ from typing import Any
 DEFAULT_MAX_BYTES = 512 * 1024 * 1024
 DEFAULT_MAX_RECORD_BYTES = 1024 * 1024
 DEFAULT_MAX_RECORDS = 100_000
+DEFAULT_MAX_FIELDS = 4_096
+DEFAULT_MAX_REQUIRED_FIELDS = 256
 
 
 class DatasetInspectionError(ValueError):
@@ -81,6 +83,10 @@ def inspect_jsonl(
         raise DatasetInspectionError("inspection byte limits cannot exceed the built-in safety caps")
     if max_records > DEFAULT_MAX_RECORDS:
         raise DatasetInspectionError("record limit cannot exceed the built-in safety cap")
+    if len(required_fields) > DEFAULT_MAX_REQUIRED_FIELDS:
+        raise DatasetInspectionError(
+            f"required field count cannot exceed {DEFAULT_MAX_REQUIRED_FIELDS}"
+        )
     if len(set(required_fields)) != len(required_fields) or any(
         not field or len(field) > 128 for field in required_fields
     ):
@@ -140,6 +146,10 @@ def inspect_jsonl(
                     if not isinstance(key, str) or not key or len(key) > 128:
                         raise DatasetInspectionError(
                             f"record at line {line_number} has an invalid field name"
+                        )
+                    if key not in schema and len(schema) >= DEFAULT_MAX_FIELDS:
+                        raise DatasetInspectionError(
+                            f"dataset exceeds the {DEFAULT_MAX_FIELDS}-field schema limit"
                         )
                     schema.setdefault(key, set()).add(_value_type(value))
     except OSError as exc:
