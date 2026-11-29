@@ -21,9 +21,9 @@ All four recursive Git tree requests for the 2026-11-29 snapshot completed with 
 | [MR_SIAVASH_EL_AGENT](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT) | Standalone local/device runtime for Windows and Android | Python 3.11+ for Windows/local runtime; Android Gradle/Kotlin module | Python 3.11/3.12 on Ubuntu and Windows; PowerShell syntax validation; Android debug build/unit test workflow | Hosted CI is not physical Windows/Android acceptance; README says Hub Staging and physical-device acceptance remain pending |
 | [MR_SIAVASH_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI) | Public digital identity, static website, learning workspace and public Gateway | Static Persian-first web app; Cloudflare Worker Gateway package using Node.js | Gateway CI uses Node.js 22, syntax checks and Node test runner under `cloudflare/gateway`; static site quality/Pages has separate deployment evidence | Public/Preview/Production source and D1 state require fresh control-plane readback; historical notes are not current release authorization |
 
-### Current exact-main source/tree/CI checkpoint — 2026-11-29
+### Pre-governance-merge exact-main source/tree/CI checkpoint — 2026-11-29
 
-This checkpoint supersedes older SHA and exact-head CI tables below where they differ. All four recursive Git trees completed with `truncated=false`; counts are blob entries only. Exact-head check-runs were refreshed after the main-branch commits: HUB 17 successful with one duplicate scan cancelled, EL_AI 4/4 successful, EL_AGENT 5/5 successful and Website 8/8 successful.
+This checkpoint supersedes older SHA and exact-head CI tables below where they differ. It records the four mainline revisions audited before this governance PR merges; the merge will advance HUB `main` and its post-merge Actions must be verified separately. All four recursive Git trees completed with `truncated=false`; counts are blob entries only. Exact-head check-runs were refreshed after the product commits: HUB 17 successful with one duplicate scan cancelled, EL_AI 4/4 successful, EL_AGENT 5/5 successful and Website 8/8 successful.
 
 | Product | Exact `main` SHA | Blob files | Workflow files | Exact-head Actions |
 |---|---|---:|---:|---:|
