@@ -6,9 +6,16 @@ The model, request payload, and workflow cannot raise this ceiling.
 from __future__ import annotations
 
 import hashlib
+from datetime import UTC, datetime
 from enum import IntEnum
 
 from pydantic import BaseModel, ConfigDict, Field
+from mrhub.security.autonomy_evidence import (
+    AutonomyEvidenceEnvelope,
+    EcosystemEvidenceType,
+    EvidenceProducer,
+    verify_authenticated_producer,
+)
 
 
 class AutonomyLevel(IntEnum):
@@ -293,4 +300,65 @@ def autonomy_assessment_for_verified_workflow_snapshot(
             research_and_prototype_verified=False,
             ecosystem_evolution_verified=False,
         )
+    )
+
+
+
+def autonomy_assessment_for_cross_project_evidence(
+    *,
+    prior_evidence: AutonomyEvidence,
+    evidence: list[tuple[AutonomyEvidenceEnvelope, EvidenceProducer]],
+    authenticated_owner_scope: str,
+    expected_project_scope: str,
+    cross_project_grants_verified: bool,
+    now: datetime | None = None,
+) -> AutonomyAssessment:
+    """Promote to L5 only from linked, authenticated evidence across two products.
+
+    The caller must obtain each EvidenceProducer from the authenticated service
+    principal and compute the grant result from the server-owned project grant
+    registry. Neither value may come from a request body or model output.
+    """
+    if (
+        not authenticated_owner_scope
+        or not expected_project_scope
+        or not cross_project_grants_verified
+        or not prior_evidence.multi_step_recovery_verified
+        or len(evidence) < 2
+    ):
+        return assess_autonomy(prior_evidence)
+
+    current = now or datetime.now(UTC)
+    accepted: list[AutonomyEvidenceEnvelope] = []
+    producers: set[EvidenceProducer] = set()
+    for envelope, authenticated_product in evidence:
+        if (
+            envelope.evidence_type is not EcosystemEvidenceType.CROSS_PROJECT_COORDINATION
+            or envelope.owner_scope != authenticated_owner_scope
+            or envelope.project_scope != expected_project_scope
+            or not verify_authenticated_producer(
+                envelope,
+                authenticated_product=authenticated_product,
+                now=current,
+            )
+        ):
+            return assess_autonomy(prior_evidence)
+        accepted.append(envelope)
+        producers.add(authenticated_product)
+
+    if len(producers) < 2:
+        return assess_autonomy(prior_evidence)
+
+    first = accepted[0]
+    if any(
+        item.correlation_id != first.correlation_id
+        or item.work_order_id != first.work_order_id
+        or item.owner_scope != first.owner_scope
+        or item.project_scope != first.project_scope
+        for item in accepted[1:]
+    ):
+        return assess_autonomy(prior_evidence)
+
+    return assess_autonomy(
+        prior_evidence.model_copy(update={"cross_project_coordination_verified": True})
     )
