@@ -1761,6 +1761,17 @@ def test_v62_creates_owner_scoped_jurisdiction_policy_store(tmp_path):
                 )""",
                 ("a" * 64,),
             )
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                """INSERT INTO regional_policy_review_events (
+                    review_id, profile_id, owner_user_id, reviewer_user_id,
+                    policy_fingerprint, decision, evidence_ref, created_at
+                ) VALUES (
+                    'review-stale', 'profile-1', 'owner-1', 'reviewer-1',
+                    ?, 'approved', 'evidence:review-3', '2026-11-29T00:00:00+00:00'
+                )""",
+                ("c" * 64,),
+            )
 
 
 
