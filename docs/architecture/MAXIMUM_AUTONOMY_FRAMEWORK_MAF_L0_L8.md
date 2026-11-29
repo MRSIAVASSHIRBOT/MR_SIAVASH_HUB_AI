@@ -24,8 +24,8 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 | MAF-L1 | Recommendation | Validated planning/recommendation path | Implemented in AgentCore plan assessment |
 | MAF-L2 | Assisted execution | Owner-scoped durable workflow is terminal-successful and contains a successful tool step with durable policy-authorization and tool-success lifecycle events bound to the same attempt and matching input/output digests | Implemented in workflow snapshot assessment; runtime tests added |
 | MAF-L3 | Bounded workflow | MAF-L2 evidence plus all workflow steps succeeded and dependency references resolve to successful steps | Implemented in workflow snapshot assessment; runtime tests added |
-| MAF-L4 | Multi-step task autonomy | Multi-step completion, failure handling, recovery and reconciliation evidence | Not yet wired into MAF evidence |
-| MAF-L5 | Cross-project autonomy | Verified coordination across independently governed project runtimes | Not yet wired into MAF evidence |
+| MAF-L4 | Multi-step task autonomy | Successful MAF-L3 workflow, complete recomputable checkpoint chain, and durable interrupted-attempt followed by later successful retry | Implemented for safe interrupted-step recovery; external reconciliation receipts remain |
+| MAF-L5 | Cross-project autonomy | Two authenticated product identities from distinct source projects, linked to one destination project and shared owner/correlation/work-order, with server-verified grants | Evaluator implemented; live adapters and grant registry remain |
 | MAF-L6 | Adaptive operational autonomy | Verified replanning/resource allocation under explicit budgets and policy constraints | Not yet wired into MAF evidence |
 | MAF-L7 | Research and invention autonomy | Reproducible research, prototype, experiment and evaluation evidence | Not yet wired into MAF evidence |
 | MAF-L8 | Autonomous ecosystem evolution | Controlled implementation, tests, approvals, release, monitoring and rollback evidence across the ecosystem | Not yet wired into MAF evidence |
@@ -42,7 +42,7 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 - MAF-L5 now has a server-side evidence evaluator requiring two distinct authenticated product identities, matching owner/destination-project/correlation/work-order lineage across at least two distinct source projects, valid non-expired evidence envelopes, and a server-computed explicit project-grant result. The product adapters and live grant-registry connection remain to be integrated.
 - Workflow snapshots now include owner-scoped checkpoint and step-attempt metadata from the durable recovery repository. No executable payloads are exposed.
 - Owner-authenticated workflow snapshot reads now include the computed MAF assessment, so queued/idempotent/reconciliation/status responses use the same server-side evaluator rather than relying only on the worker's immediate return value.
-- New tests cover the default baseline, full L8 evidence, missing intermediate gates, and the distinction between planning readiness and verified execution.
+- New tests cover the default baseline, full L8 evidence, missing intermediate gates, planning readiness versus execution, policy-granted tool lifecycle evidence, checkpoint-chain integrity, interrupted-step recovery, and cross-project producer/project/lineage/grant validation.
 
 ## Remaining integration work
 
