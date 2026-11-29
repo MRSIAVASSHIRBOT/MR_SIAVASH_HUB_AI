@@ -2308,7 +2308,7 @@ def get_telegram_agent_plan_execution_evidence(
     ],
     response: Response,
 ) -> dict[str, object]:
-    """Return server-derived execution evidence for exact bound Tasks; never infer goal completion."""
+    """Return server-derived Task evidence without inferring goal completion."""
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Pragma"] = "no-cache"
     response.headers["X-Content-Type-Options"] = "nosniff"
@@ -2339,7 +2339,9 @@ def get_telegram_agent_plan_execution_evidence(
                     "execution_status": "not_observed",
                 })
                 continue
-            criterion_ids = tuple(sorted(criteria_by_statement[item] for item in step.verifies_criteria))
+            criterion_ids = tuple(
+                sorted(criteria_by_statement[item] for item in step.verifies_criteria)
+            )
             expected_step_digest = TelegramTaskPlanBindingRepository._step_digest(
                 step_id=step.step_id,
                 description=step.description,
@@ -2396,7 +2398,11 @@ def get_telegram_agent_plan_execution_evidence(
                     )
                 except ValueError:
                     terminal_time_valid = False
-            if task.status is TaskStatus.SUCCEEDED and result_value is not None and terminal_time_valid:
+            if (
+                task.status is TaskStatus.SUCCEEDED
+                and result_value is not None
+                and terminal_time_valid
+            ):
                 execution_status = "succeeded"
                 reason_code = "worker_result_verified"
             elif task.status in {TaskStatus.FAILED, TaskStatus.CANCELLED, TaskStatus.REJECTED} and (
@@ -2417,13 +2423,18 @@ def get_telegram_agent_plan_execution_evidence(
                 "attempt_count": execution.get("attempt_count"),
                 "finished_at": finished_at,
             }
-            canonical = json.dumps(
-                digest_payload,
-                ensure_ascii=False,
-                sort_keys=True,
-                separators=(",", ":"),
-                allow_nan=False,
-            ).encode("utf-8")
+            try:
+                canonical = json.dumps(
+                    digest_payload,
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    allow_nan=False,
+                ).encode("utf-8")
+            except (TypeError, ValueError):
+                execution_status = "unknown"
+                reason_code = "worker_result_not_canonical_json"
+                canonical = None
             steps.append({
                 "step_id": step.step_id,
                 "binding_id": binding.binding_id,
@@ -2435,8 +2446,11 @@ def get_telegram_agent_plan_execution_evidence(
                 "attempt_count": execution.get("attempt_count"),
                 "task_type": task.task_type,
                 "task_description_digest": binding.task_description_digest,
-                "result_digest": hashlib.sha256(canonical).hexdigest()
-                    if execution_status in {"succeeded", "failed"} else None,
+                "result_digest": (
+                    hashlib.sha256(canonical).hexdigest()
+                    if canonical is not None
+                    and execution_status in {"succeeded", "failed"} else None
+                ),
                 "verifies_criteria": list(binding.verifies_criteria),
                 "finished_at": finished_at if terminal_time_valid else None,
             })
@@ -2457,7 +2471,9 @@ def get_telegram_agent_plan_execution_evidence(
             "el_ai_plan_id": str(el_ai_plan_id),
             "step_count": len(steps),
             "verified_binding_count": sum(item.get("status") == "verified" for item in steps),
-            "execution_succeeded_count": sum(item.get("execution_status") == "succeeded" for item in steps),
+            "execution_succeeded_count": sum(
+                item.get("execution_status") == "succeeded" for item in steps
+            ),
             "goal_satisfaction": "not_evaluated",
         },
     )
