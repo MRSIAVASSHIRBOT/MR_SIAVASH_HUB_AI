@@ -6,7 +6,6 @@ The model, request payload, and workflow cannot raise this ceiling.
 from __future__ import annotations
 
 from enum import IntEnum
-from typing import Mapping
 
 from pydantic import BaseModel, ConfigDict, Field
 
