@@ -121,7 +121,7 @@ Until effective branch rules, independent review and applicable exact-head check
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 5/5 successful |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 8/8 successful |
 
-All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exact-head CI was complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. The governance merge will advance HUB `main`; that new SHA requires its own post-merge CI read. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
+All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exact-head CI was complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. PR #679 subsequently merged and advanced HUB `main`; Section 6.1 records the post-merge exact-main evidence and supersedes this pre-merge snapshot. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
 
 ## 6.1 Post-merge exact-main and review-control checkpoint — 2026-11-29
 
