@@ -272,11 +272,11 @@ class InnovationRepository:
             if row["verification_status"] != "reported":
                 raise InnovationConflictError("Only reported benchmarks can be verified")
             connection.execute(
-                "UPDATE innovation_benchmarks SET verification_status='verified' WHERE benchmark_id=? AND owner_user_id=?",
-                (benchmark_id, owner),
+                "UPDATE innovation_benchmarks SET verification_status='verified', verification_evidence_ref=? WHERE benchmark_id=? AND owner_user_id=?",
+                (evidence, benchmark_id, owner),
             )
             result = self._owned(connection, "innovation_benchmarks", "benchmark_id", benchmark_id, owner)
-            return {**dict(result), "verification_evidence_ref": evidence}
+            return dict(result)
 
     def accept_prototype(self, *, owner_user_id: str, prototype_id: str) -> dict[str, object]:
         owner = _text(owner_user_id, "Owner ID", 200)
