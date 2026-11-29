@@ -1486,6 +1486,19 @@ class WorkflowRecoveryRepository:
                 """,
                 (run["task_id"], str(workflow_id)),
             ).fetchall() if owner_user_id is not None and run["task_id"] is not None else []
+            reconciliation_events = connection.execute(
+                """
+                SELECT event.event_type, event.outcome, event.actor_type,
+                       event.actor_id, event.created_at, event.metadata_json
+                FROM audit_events AS event
+                WHERE event.subject_type = 'task'
+                  AND event.subject_id = ?
+                  AND event.event_type = 'agent.workflow.step.reconciled'
+                  AND json_extract(event.metadata_json, '$.workflow_id') = ?
+                ORDER BY event.created_at, event.event_id
+                """,
+                (run["task_id"], str(workflow_id)),
+            ).fetchall() if owner_user_id is not None and run["task_id"] is not None else []
         snapshot: dict[str, object] = {
             "workflow_id": run["workflow_id"],
             "task_id": run["task_id"],
@@ -1511,6 +1524,17 @@ class WorkflowRecoveryRepository:
                     "metadata": json.loads(row["metadata_json"]),
                 }
                 for row in lifecycle_events
+            ],
+            "reconciliation_events": [
+                {
+                    "event_type": row["event_type"],
+                    "outcome": row["outcome"],
+                    "actor_type": row["actor_type"],
+                    "actor_id": row["actor_id"],
+                    "created_at": row["created_at"],
+                    "metadata": json.loads(row["metadata_json"]),
+                }
+                for row in reconciliation_events
             ],
             "stored_request": False,
             "stored_step_payloads": False,
