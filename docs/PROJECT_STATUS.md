@@ -1,4 +1,4 @@
-# Current Project Status — 2026-11-29
+# Project Status Snapshot — 2026-11-29 (pre-governance merge)
 
 **Canonical portfolio:** four active products governed by [ADR-0051](../docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) and [G0–G12](../docs/GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md).
 
@@ -15,9 +15,9 @@ This checkpoint supersedes older repository-head, product-scope and open-PR stat
 
 `MR_SIAVASH_EL_IR_BOT` is excluded from active repository work, runtime dependencies and technical phases by ADR-0051. Historical references below must not be interpreted as permission to inspect, migrate, deploy or integrate it. The separate 73-phase baseline and former Bridge instructions are historical.
 
-## Exact-main source and CI checkpoint
+## Pre-governance-merge exact-main source and CI checkpoint
 
-All four recursive Git trees were complete (`truncated=false`). File counts are Git tree blob entries, not a line-by-line audit.
+This is the source/CI baseline captured before governance PR #679 merges. The merge will advance HUB `main` to a new SHA that requires a separate post-merge check read. All four recursive Git trees were complete (`truncated=false`). File counts are Git tree blob entries, not a line-by-line audit.
 
 | Repository | Exact `main` SHA | Blob entries | Exact-head Actions |
 |---|---|---:|---:|
