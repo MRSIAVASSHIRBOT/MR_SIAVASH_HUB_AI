@@ -220,6 +220,11 @@ def test_approved_profile_requires_reviewer_evidence_and_validity():
         )
 
 
+def test_policy_owner_cannot_act_as_independent_reviewer():
+    with pytest.raises(ValidationError, match="cannot independently review"):
+        profile("region-a", reviewed_by="governance.team")
+
+
 def test_naive_review_timestamps_are_rejected():
     with pytest.raises(ValidationError):
         profile("region-a", reviewed_at=datetime(2026, 11, 28, 12, 0))
