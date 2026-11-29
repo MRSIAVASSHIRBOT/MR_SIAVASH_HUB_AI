@@ -28,6 +28,7 @@ A phase is not complete because a document exists or a pull request is open. Com
 - `registries/brand-identity.json`: canonical portfolio/product/brand identifiers; public channels remain unverified until owner confirmation.
 - `registries/contribution-ledger.json`: dated baseline of repository heads and GitHub's commit-verification results. This is not a legal authorship adjudication.
 - `registries/dependency-license-review.json`: explicit package/license-review decisions. Empty reviews mean unreviewed, not approved.
+- `multi-ecosystem-inventory.md`: read-only npm/Gradle dependency and selected asset discovery, with unsupported formats and legal-review limits stated.
 - `schemas/provenance-envelope.schema.json`: signed-file sidecar contract.
 - `cryptographic-key-management.md`: key generation, custody, revocation and recovery rules.
 - `document-signing.md`: local Ed25519 sidecar signing and verification.
