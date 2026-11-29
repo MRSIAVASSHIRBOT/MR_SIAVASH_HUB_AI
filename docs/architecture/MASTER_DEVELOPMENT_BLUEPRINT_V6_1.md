@@ -26,7 +26,17 @@ The roadmap has three distinct outcomes:
 
 These are sequentially related ambitions, not a single software release. National or global scale is a strategic direction, not a present operational claim.
 
-### 1.1 Governing engineering principles
+### 1.1 Core values
+
+- **Innovation:** pursue useful, testable advances rather than novelty for its own sake.
+- **Intelligence:** combine reasoning, evidence, evaluation and practical problem-solving.
+- **Autonomy:** increase independent operation only within explicit policy and authorization boundaries.
+- **Sovereignty:** preserve control over data, models, infrastructure and operations where feasible and lawful; do not equate sovereignty with isolation from all external technology.
+- **Reliability:** prioritize predictable behavior, recovery, provenance and measurable quality.
+- **Human dignity:** protect human rights, agency, privacy, accessibility and meaningful redress.
+- **Openness:** favor documented interfaces, interoperability, transparency and responsible collaboration while protecting private data and security-sensitive information.
+
+### 1.2 Governing engineering principles
 
 - Preserve the accepted four-product portfolio and its repository boundaries.
 - Keep a modular-monolith / small-process architecture until operational evidence justifies service separation.
