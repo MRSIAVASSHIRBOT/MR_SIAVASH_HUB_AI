@@ -77,6 +77,32 @@ def test_inspector_enforces_file_record_and_count_limits(tmp_path):
         inspect_jsonl(source, max_records=1)
 
 
+@pytest.mark.parametrize("limits", [
+    {"max_bytes": True},
+    {"max_record_bytes": 1.5},
+    {"max_records": "10"},
+])
+def test_inspector_rejects_non_integer_limits(tmp_path, limits):
+    source = tmp_path / "limits.jsonl"
+    source.write_text('{"x":1}\\n', encoding="utf-8")
+
+    with pytest.raises(DatasetInspectionError, match="limits must be integers"):
+        inspect_jsonl(source, **limits)
+
+
+@pytest.mark.parametrize("required_fields", [
+    "prompt",
+    (1,),
+    ("prompt", "x" * 129),
+])
+def test_inspector_rejects_invalid_required_field_configuration(tmp_path, required_fields):
+    source = tmp_path / "required.jsonl"
+    source.write_text('{"prompt":"x"}\\n', encoding="utf-8")
+
+    with pytest.raises(DatasetInspectionError, match="required fields must be"):
+        inspect_jsonl(source, required_fields=required_fields)
+
+
 def test_inspector_rejects_symlink_sources(tmp_path):
     source = tmp_path / "source.jsonl"
     source.write_text('{"x":1}\n', encoding="utf-8")
