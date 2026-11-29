@@ -1450,7 +1450,7 @@ def create_telegram_todo(
                 "correlation_id": idempotency_key,
             },
         )
-    return saved.model_dump(mode="json")
+    return {**saved.model_dump(mode="json"), "created": reservation.created}
 
 
 @router.get("/todos")
