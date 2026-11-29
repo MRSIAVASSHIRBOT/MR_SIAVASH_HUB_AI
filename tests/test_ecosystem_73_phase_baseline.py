@@ -234,4 +234,5 @@ def test_a0_cloudflare_readback_preserves_preview_provenance_and_privacy_gates()
     assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in matrix
     assert "WO-GOV-015" in matrix
     assert "Preview redaction is disabled" in matrix
+    assert "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md" in matrix
     assert "MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md" in matrix
