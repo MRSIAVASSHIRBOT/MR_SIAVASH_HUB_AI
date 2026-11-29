@@ -11,6 +11,8 @@ G12 is complete only when applicable legal, privacy, financial, operational and 
 
 A repository document, public GitHub visibility, passing CI, or a drafted checklist does not establish legal rights, regulatory compliance, service readiness or deployment authorization. Where qualified legal advice is appropriate, obtain it before making public/legal claims or distributing a release.
 
+The cross-product intellectual-property, source-provenance, contribution, licensing, brand-asset, trademark and publication-integrity evidence is tracked separately in the [IP0–IP12 Trust & Provenance Audit](../trust-provenance/phase-audit-2026-11-29.md). That audit is an evidence register, not a legal opinion or a substitute for the owner/adviser decisions below.
+
 Use **NOT REVIEWED**, **NEEDS EVIDENCE**, **OWNER DECISION REQUIRED**, **ACCEPTED**, or **NOT APPLICABLE**. Every ACCEPTED / NOT APPLICABLE state must include the reviewer, date, rationale and evidence.
 
 ## 2. Intellectual property, authorship and licensing
