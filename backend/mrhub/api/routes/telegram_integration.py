@@ -2277,6 +2277,7 @@ def list_telegram_agent_plan_bindings(
     return {
         "contract_version": "telegram_task_plan_bindings.v1",
         "hub_plan_id": str(plan_id),
+        "hub_plan_digest": _record.plan_digest,
         "el_ai_plan_id": str(el_ai_plan_id),
         "bindings": [
             {
@@ -2284,6 +2285,7 @@ def list_telegram_agent_plan_bindings(
                 "step_id": item.step_id,
                 "task_id": item.task_id,
                 "step_digest": item.step_digest,
+                "task_description_digest": item.task_description_digest,
                 "required_capabilities": list(item.required_capabilities),
                 "verifies_criteria": list(item.verifies_criteria),
                 "created_at": item.created_at,
