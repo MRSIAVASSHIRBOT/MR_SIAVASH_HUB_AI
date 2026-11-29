@@ -34,7 +34,15 @@ Prototype acceptance requires a verified benchmark linked to that prototype. Ado
 | I12 Algorithm/model research | PLANNED / GATED | Existing ML Lab dataset/experiment/artifact/benchmark registry is the intended owner | Explicit link contracts, reproducible algorithm experiments, compute budgets and independent benchmark verification |
 | I13 Invention documentation | PARTIAL | Typed invention records store content, optional evidence reference and content SHA-256 | Immutable event history, trusted timestamps/signatures, disclosure workflow, authorship review and legal counsel |
 | I14 Controlled adoption | PARTIAL | Proposal requires validated idea, accepted prototype, verified benchmark, ADR, acceptance evidence and rollback plan; explicit decision is persisted | Independent reviewer separation, CI/release gates, deployment controls, canary and operational rollback evidence |
-| I15 Portfolio management | PARTIAL | Owner-scoped ideas can be listed and lifecycle status is updated through experiment/prototype/adoption | Portfolio scoring, strategic alignment, capacity/cost, dependency graph, quarterly review and archive policy |
+| I15 Portfolio management | PARTIAL | Authenticated `/innovation/portfolio` endpoints persist owner-scoped review history, weighted 0–100 priority scores, effort/risk adjustments and dependency references; current view ranks each idea by its latest review | Capacity planning, validated dependency graph, strategic portfolio targets, quarterly governance, archive policy and independent review |
+
+## I15 portfolio prioritization (migration 63)
+
+The portfolio review API records five 0–5 dimensions (strategic fit, expected impact, feasibility, confidence and urgency), effort points (0–100), risk points (0–5), rationale and dependency references. The score is a transparent decision-support heuristic: weighted dimensions (30%, 25%, 20%, 15%, 10%) are normalized to 0–100, then adjusted by effort and risk multipliers. Review history is retained; the portfolio view uses the latest review per idea. This is not an objective measure, does not automatically approve work, and does not yet validate dependency references against a project graph or perform capacity planning.
+
+New endpoints:
+- `GET /innovation/portfolio`
+- `POST /innovation/portfolio/reviews`
 
 ## API surface
 
