@@ -84,7 +84,7 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 
 **Default accountable owner:** Website Product Maintainer (`@MRSIAVASSHIRBOT`). Public/private separation remains a non-negotiable product boundary.
 
-**Current evidence checkpoint:** A11 dashboard readiness merged via PR #333; A12 admin control center audit via #334; A14 AI/developer tools audit via #336; A2 semantic design-token foundation via #337. These source/audit milestones do not constitute live admin acceptance, dedicated A6 AI Workspace delivery, or approval for unrestricted tool execution.
+**Current evidence checkpoint:** A11 dashboard readiness merged via PR #333; A12 admin control center audit via #334; A14 AI/developer tools audit via #336; A2 semantic design-token foundation via #337. These source/audit milestones do not constitute live admin acceptance, dedicated private AI Workspace delivery, or approval for unrestricted tool execution. The `A5_LEARNING_INTERACTIVE_LABS_AUDIT` and `A6_AI_WORKSPACE_AUDIT` filenames conflict with the canonical A4/A5/A6 technical-phase map; WO-GOV-013 owns the crosswalk and preserves those filenames as historical references.
 
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
