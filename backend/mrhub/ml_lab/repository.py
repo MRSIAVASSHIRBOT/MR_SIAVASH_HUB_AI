@@ -172,6 +172,14 @@ class MLLabRepository:
     def _owner(owner_user_id: str) -> str:
         return _text(owner_user_id, "Owner ID", 200)
 
+    @staticmethod
+    def _assert_dataset_usable(dataset: dict[str, object], *, purpose: str) -> None:
+        if dataset["lifecycle_status"] != "approved":
+            raise MLLabConflictError(f"{purpose} requires an approved dataset")
+        retention = dataset.get("retention_until")
+        if retention and date.fromisoformat(str(retention)) < date.today():
+            raise MLLabConflictError(f"{purpose} cannot use a dataset past its retention date")
+
     def create_dataset(
         self, *, owner_user_id: str, name: str, version: str, source_kind: str,
         source_uri: str | None, license_id: str, provenance_note: str,
@@ -321,14 +329,15 @@ class MLLabRepository:
             with self._connection() as connection:
                 for dataset_id in normalized_ids:
                     row = connection.execute(
-                        """SELECT dataset_id, version, content_sha256, lifecycle_status
+                        """SELECT dataset_id, version, content_sha256, lifecycle_status, retention_until
                            FROM ml_datasets WHERE dataset_id = ? AND owner_user_id = ?""",
                         (dataset_id, owner),
                     ).fetchone()
                     if row is None:
                         raise MLLabNotFound("Dataset not found")
-                    if row["lifecycle_status"] != "approved":
-                        raise MLLabConflictError("Only approved datasets can be attached to an experiment")
+                    self._assert_dataset_usable(
+                        dict(row), purpose="Experiment registration"
+                    )
                     snapshots.append({
                         "dataset_id": str(row["dataset_id"]),
                         "version": str(row["version"]),
@@ -504,8 +513,7 @@ class MLLabRepository:
         if isinstance(random_seed, bool) or not isinstance(random_seed, int) or not 0 <= random_seed <= 2147483647:
             raise MLLabValidationError("Random seed must be an integer from 0 to 2147483647")
         dataset = self.get_dataset(owner_user_id=owner, dataset_id=dataset_id)
-        if dataset["lifecycle_status"] != "approved":
-            raise MLLabConflictError("Benchmarking requires an approved dataset")
+        self._assert_dataset_usable(dataset, purpose="Benchmarking")
         artifact = self.get_model_artifact(owner_user_id=owner, artifact_id=artifact_id)
         if artifact["lifecycle_status"] == "retired":
             raise MLLabConflictError("Retired model artifacts cannot be benchmarked")
@@ -566,8 +574,15 @@ class MLLabRepository:
             cursor = connection.execute(
                 """UPDATE ml_benchmark_results SET verification_status = 'verified',
                           verification_evidence_ref = ?, verified_at = ?
-                   WHERE benchmark_id = ? AND owner_user_id = ? AND verification_status = 'reported'""",
-                (evidence, now, benchmark_id, owner),
+                   WHERE benchmark_id = ? AND owner_user_id = ? AND verification_status = 'reported'
+                     AND EXISTS (
+                        SELECT 1 FROM ml_datasets AS dataset
+                        WHERE dataset.dataset_id = ml_benchmark_results.dataset_id
+                          AND dataset.owner_user_id = ml_benchmark_results.owner_user_id
+                          AND dataset.lifecycle_status = 'approved'
+                          AND (dataset.retention_until IS NULL OR dataset.retention_until >= ?)
+                     )""",
+                (evidence, now, benchmark_id, owner, date.today().isoformat()),
             )
         if cursor.rowcount != 1:
             self.get_benchmark(owner_user_id=owner, benchmark_id=benchmark_id)
@@ -596,9 +611,16 @@ class MLLabRepository:
                 raise MLLabConflictError("Passing evaluation requires an evidence reference")
             with self._connection() as connection:
                 verified = connection.execute(
-                    """SELECT COUNT(*) AS count FROM ml_benchmark_results
-                       WHERE owner_user_id = ? AND artifact_id = ? AND verification_status = 'verified'""",
-                    (owner, artifact_id),
+                    """SELECT COUNT(*) AS count
+                       FROM ml_benchmark_results AS benchmark
+                       JOIN ml_datasets AS dataset
+                         ON dataset.dataset_id = benchmark.dataset_id
+                        AND dataset.owner_user_id = benchmark.owner_user_id
+                       WHERE benchmark.owner_user_id = ? AND benchmark.artifact_id = ?
+                         AND benchmark.verification_status = 'verified'
+                         AND dataset.lifecycle_status = 'approved'
+                         AND (dataset.retention_until IS NULL OR dataset.retention_until >= ?)""",
+                    (owner, artifact_id, date.today().isoformat()),
                 ).fetchone()["count"]
             if verified < 1:
                 raise MLLabConflictError("Passing evaluation requires at least one evidence-backed benchmark")
@@ -636,9 +658,16 @@ class MLLabRepository:
             )
         with self._connection() as connection:
             verified = connection.execute(
-                """SELECT COUNT(*) AS count FROM ml_benchmark_results
-                   WHERE owner_user_id = ? AND artifact_id = ? AND verification_status = 'verified'""",
-                (owner, artifact_id),
+                """SELECT COUNT(*) AS count
+                   FROM ml_benchmark_results AS benchmark
+                   JOIN ml_datasets AS dataset
+                     ON dataset.dataset_id = benchmark.dataset_id
+                    AND dataset.owner_user_id = benchmark.owner_user_id
+                   WHERE benchmark.owner_user_id = ? AND benchmark.artifact_id = ?
+                     AND benchmark.verification_status = 'verified'
+                     AND dataset.lifecycle_status = 'approved'
+                     AND (dataset.retention_until IS NULL OR dataset.retention_until >= ?)""",
+                (owner, artifact_id, date.today().isoformat()),
             ).fetchone()["count"]
             if verified < 1:
                 raise MLLabConflictError("Release requires an evidence-backed benchmark")
