@@ -207,5 +207,12 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "no direct native inference test" in sequences
     assert "A5 Learning Academy" in sequences and "A6 private AI Workspace" in sequences
     assert "academy-progress.test.mjs" in sequences
+    assert "tests/test_telegram_delivery.py" in sequences
+    assert "tests/test_telegram_bridge_worker.py" in sequences
+    assert "tests/test_device_tasks.py" in sequences
+    assert "tests/assistant-api-contract.test.mjs" in sequences
+    assert "tests/support-ticket-history.test.mjs" in sequences
+    assert "tests/test_capability_api.py" in sequences
+    assert "tests/test_agent_workflow_evidence_verifier_api.py" in sequences
     assert "UC-02 durable workflow" in sequences
 
