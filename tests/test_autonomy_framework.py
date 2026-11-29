@@ -144,3 +144,105 @@ def test_workflow_assessment_rejects_incomplete_dependency_closure():
     )
     assert assessment.current_level == 2
     assert assessment.evidence.bounded_workflow_verified is False
+
+
+
+def _recovered_workflow_snapshot():
+    import hashlib
+
+    snapshot = _workflow_snapshot()
+    snapshot["request_digest"] = "d" * 64
+    snapshot["steps"][1]["attempt_count"] = 2
+    first_digest = hashlib.sha256(
+        f"{snapshot['request_digest']}:step-1:{'a' * 64}".encode()
+    ).hexdigest()
+    second_digest = hashlib.sha256(
+        f"{first_digest}:tool-1:{'c' * 64}".encode()
+    ).hexdigest()
+    snapshot["checkpoints"] = [
+        {
+            "checkpoint_id": "checkpoint-1",
+            "checkpoint_version": 1,
+            "step_number": 1,
+            "step_key": "step-1",
+            "state_digest": first_digest,
+        },
+        {
+            "checkpoint_id": "checkpoint-2",
+            "checkpoint_version": 2,
+            "step_number": 2,
+            "step_key": "tool-1",
+            "state_digest": second_digest,
+        },
+    ]
+    snapshot["step_attempts"] = [
+        {
+            "attempt_id": "attempt-1",
+            "step_key": "step-1",
+            "attempt_number": 1,
+            "status": "succeeded",
+            "error_code": None,
+        },
+        {
+            "attempt_id": "attempt-2",
+            "step_key": "tool-1",
+            "attempt_number": 1,
+            "status": "failed",
+            "error_code": "worker_interrupted",
+        },
+        {
+            "attempt_id": "attempt-3",
+            "step_key": "tool-1",
+            "attempt_number": 2,
+            "status": "succeeded",
+            "error_code": None,
+        },
+    ]
+    return snapshot
+
+
+def test_verified_checkpoint_and_recovery_lineage_promotes_to_l4():
+    from mrhub.security.autonomy import (
+        autonomy_assessment_for_verified_workflow_snapshot,
+    )
+
+    snapshot = _recovered_workflow_snapshot()
+    assessment = autonomy_assessment_for_verified_workflow_snapshot(
+        snapshot,
+        expected_workflow_id=snapshot["workflow_id"],
+        owner_user_id="owner-1",
+    )
+    assert assessment.current_level == 4
+    assert assessment.evidence.multi_step_recovery_verified is True
+
+
+def test_l4_rejects_tampered_checkpoint_digest_chain():
+    from mrhub.security.autonomy import (
+        autonomy_assessment_for_verified_workflow_snapshot,
+    )
+
+    snapshot = _recovered_workflow_snapshot()
+    snapshot["checkpoints"][1]["state_digest"] = "e" * 64
+    assessment = autonomy_assessment_for_verified_workflow_snapshot(
+        snapshot,
+        expected_workflow_id=snapshot["workflow_id"],
+        owner_user_id="owner-1",
+    )
+    assert assessment.current_level == 3
+    assert assessment.evidence.multi_step_recovery_verified is False
+
+
+def test_l4_requires_prior_interruption_and_later_success_attempt():
+    from mrhub.security.autonomy import (
+        autonomy_assessment_for_verified_workflow_snapshot,
+    )
+
+    snapshot = _recovered_workflow_snapshot()
+    snapshot["step_attempts"][1]["error_code"] = "ordinary_failure"
+    assessment = autonomy_assessment_for_verified_workflow_snapshot(
+        snapshot,
+        expected_workflow_id=snapshot["workflow_id"],
+        owner_user_id="owner-1",
+    )
+    assert assessment.current_level == 3
+    assert assessment.evidence.multi_step_recovery_verified is False
