@@ -94,7 +94,10 @@ def test_one_sided_cross_region_permission_is_denied():
     destination = profile("region-b")
     result = RegionalPolicyEngine(
         {"region-a": source, "region-b": destination}
-    ).evaluate(request(destination_region="region-b"), evaluated_at=NOW)
+    ).evaluate(
+        request(destination_region="region-b", destination_jurisdiction="EU"),
+        evaluated_at=NOW,
+    )
 
     assert result.decision is RegionalPolicyDecision.DENY
     assert result.reason is RegionalPolicyReason.CROSS_BORDER_NOT_ALLOWED
@@ -237,7 +240,6 @@ def test_evaluation_timestamp_must_be_timezone_aware():
     engine = RegionalPolicyEngine({"region-a": profile("region-a")})
     with pytest.raises(ValueError, match="timezone"):
         engine.evaluate(request(), evaluated_at=datetime(2026, 11, 29, 12, 0))
-
 
 
 def test_source_jurisdiction_must_belong_to_source_region():
