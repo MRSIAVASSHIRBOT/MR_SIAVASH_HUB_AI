@@ -137,6 +137,34 @@ def test_keygen_writes_encrypted_private_key_and_refuses_overwrite(tmp_path, mon
         tp._write_new_file(private, b"replacement")
 
 
+def test_verification_rejects_undeclared_envelope_payload_and_signature_fields(
+    tmp_path, monkeypatch
+):
+    artifact = tmp_path / "artifact.bin"
+    artifact.write_bytes(b"original")
+    private, public = _keys(tmp_path)
+    envelope = tmp_path / "artifact.provenance.json"
+    _sign(monkeypatch, artifact, private, envelope)
+
+    original = json.loads(envelope.read_text(encoding="utf-8"))
+    extra_top_level = {**original, "untrusted_metadata": "not in schema"}
+    envelope.write_text(json.dumps(extra_top_level), encoding="utf-8")
+    with pytest.raises(tp.ProvenanceError, match="Unsupported provenance envelope fields"):
+        tp.verify_artifact(artifact, envelope, public)
+
+    extra_payload = json.loads(json.dumps(original))
+    extra_payload["payload"]["untrusted_metadata"] = "not in schema"
+    envelope.write_text(json.dumps(extra_payload), encoding="utf-8")
+    with pytest.raises(tp.ProvenanceError, match="Unsupported provenance payload fields"):
+        tp.verify_artifact(artifact, envelope, public)
+
+    extra_signature = json.loads(json.dumps(original))
+    extra_signature["signature"]["algorithm_override"] = "none"
+    envelope.write_text(json.dumps(extra_signature), encoding="utf-8")
+    with pytest.raises(tp.ProvenanceError, match="Unsupported signature fields"):
+        tp.verify_artifact(artifact, envelope, public)
+
+
 def test_verification_rejects_malformed_signed_payload(tmp_path, monkeypatch):
     artifact = tmp_path / "artifact.bin"
     artifact.write_bytes(b"original")
