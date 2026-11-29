@@ -52,6 +52,8 @@ class AgentWorkflowRunner:
         attempt_number: int | None = None,
         tool_name: str | None = None,
         reason_code: str | None = None,
+        input_digest: str | None = None,
+        output_digest: str | None = None,
     ) -> None:
         """Persist safe execution metadata without allowing telemetry to affect work."""
         metadata: dict[str, object] = {
@@ -69,6 +71,10 @@ class AgentWorkflowRunner:
             metadata["tool_name"] = tool_name
         if reason_code is not None:
             metadata["reason_code"] = reason_code[:160]
+        if input_digest is not None:
+            metadata["input_digest"] = input_digest
+        if output_digest is not None:
+            metadata["output_digest"] = output_digest
         try:
             AuditLogger(self.repository).record(
                 event_type=event_type,
@@ -562,6 +568,8 @@ class AgentWorkflowRunner:
                     attempt_number=attempt.attempt_number,
                     tool_name=event.tool_name,
                     reason_code=event.reason_code,
+                    input_digest=event.input_digest,
+                    output_digest=event.output_digest,
                 )
 
             def should_cancel() -> bool:
