@@ -85,6 +85,22 @@
       "limitations": [
         "No actual SBOM, attestation, or release evidence exists until authorized workflow execution."
       ]
+    },
+    {
+      "evidence_id": "IP-2026-0007",
+      "phase": "IP4-IP6",
+      "project": "MR_SIAVASH_HUB_AI",
+      "kind": "source-baseline-change",
+      "reference": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/commit/479d5e26f4287638ddee349e2fff95c4bf0ad033",
+      "commit_sha": "479d5e26f4287638ddee349e2fff95c4bf0ad033",
+      "status": "OBSERVED_UNSIGNED_REVERT",
+      "observed_at": "2026-11-29T13:33:22Z",
+      "reviewer": "AUTOMATED_SOURCE_INSPECTION",
+      "limitations": [
+        "The preceding unsigned commit a5a451e83032df8038fcc600097adb4f03522246 added backend/mrhub/security/autonomy_evidence.py; this revert removed it.",
+        "The reverted module is not present in the current main tree and is not accepted as implemented functionality.",
+        "Git-backed evidence is mutable and is not independent immutable storage."
+      ]
     }
   ],
   "archive_limitations": [
