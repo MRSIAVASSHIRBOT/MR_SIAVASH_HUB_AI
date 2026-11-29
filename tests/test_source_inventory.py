@@ -110,3 +110,9 @@ def test_cli_refuses_to_overwrite_existing_report(tmp_path):
     result = inventory.main(["--root", str(tmp_path), "--output", str(output)])
     assert result == 2
     assert output.read_text(encoding="utf-8") == "preserve"
+
+def test_npm_parser_rejects_non_object_json(tmp_path):
+    lock = tmp_path / "package-lock.json"
+    lock.write_text("[]", encoding="utf-8")
+    with pytest.raises(inventory.InventoryError, match="JSON object"):
+        inventory._package_lock(lock)
