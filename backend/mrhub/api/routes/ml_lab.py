@@ -3,7 +3,7 @@
 The endpoints manage metadata, lineage and evidence. They do not launch training,
 download data/models, or publish artifacts to external model hubs.
 """
-from __future__ import annotations
+from __future__ import annotations  # noqa: I001
 
 from typing import Annotated, Literal
 
