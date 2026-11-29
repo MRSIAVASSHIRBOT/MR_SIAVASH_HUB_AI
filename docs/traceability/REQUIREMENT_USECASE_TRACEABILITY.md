@@ -189,19 +189,6 @@ Post-merge refresh completed on 2026-11-29: all four recursive Git trees returne
 | NFR-MAINT-01 | Four products' workflows, manifests, ADRs and release docs | Per-repository CI; HUB tests/test_ecosystem_73_phase_baseline.py; EL_AGENT tests/test_workflow_configuration.py; Website Gateway/site tests | Immutable action pins, reproducible installs, CODEOWNERS plus enforced branch rules, independent review |
 | NFR-REC-01 | HUB backend/mrhub/operations/backup.py; EL_AGENT store/recovery; Website workspace/academy backup; EL_AI state/credential store | HUB tests/test_backup_restore.py; EL_AGENT tests/test_store_recovery.py; Website tests/app-storage.test.mjs and tests/academy-backup.test.mjs; EL_AI tests/test_credential_store.py | Isolated DB/key restore, local-data import/export, live backup integrity and rollback drill |
 
-### 7.5 Post-merge path verification — 2026-11-29
-
-| Product | Exact main SHA audited after merge | Complete recursive tree |
-|---|---|---|
-| HUB | \`479d5e26f4287638ddee349e2fff95c4bf0ad033\` | 579 blobs; truncated=false |
-| EL_AI | \`be5eb388cfca7da5ef0ada0b3177cd51e7fac406\` | 122 blobs; truncated=false |
-| EL_AGENT | \`8c196cff7b1c4b696b81a3c5d578272f477b6401\` | 91 blobs; truncated=false |
-| MR_SIAVASH_AI | \`bcd5549c40b29f968ec73b657e8326cca28f2ae3\` | 198 blobs; truncated=false |
-
-**Path audit result:** 303 implementation/test file references across the 44 FR/NFR rows were compared with all four exact main trees. Every file reference resolved to an existing path in its designated product tree. Android/Kotlin references, Gateway paths, shared producer/consumer boundaries and similarly named files in different repositories are now root-relative and product-qualified where ambiguity existed. This proves path existence only, not that each referenced test was executed or passed.
-
-**Requirement/Use Case catalog checks:** 44 distinct FR/NFR catalogue identifiers are represented in the traceability rows (44 expected, 44 mapped, no missing/extra IDs). All 12 sequence headings UC-01 through UC-12 are present. Exact test-run and live/device acceptance remains a separate gate.
- 
 ### 7.4 Evidence interpretation and refresh rules
 
 1. Paths were confirmed in the exact recursive trees listed in Section 7.1. They establish source/test traceability candidates, not successful execution of every named test.
@@ -210,3 +197,16 @@ Post-merge refresh completed on 2026-11-29: all four recursive Git trees returne
 4. Cross-product requirements remain open until both provider and every enabled consumer verify the same contract revision. Provider-side tests alone do not complete consumer acceptance.
 5. Legal, paid, account, live-message, production, device and branch-protection decisions remain owner/environment gates, even when source and CI are green.
 6. When a product main SHA changes, refresh that product's source identity and affected test-run evidence; do not silently rewrite earlier dated observations.
+
+### 7.5 Post-merge path verification — 2026-11-29
+
+| Product | Exact main SHA audited after merge | Complete recursive tree |
+|---|---|---|
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 blobs; truncated=false |
+| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 blobs; truncated=false |
+| EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | 91 blobs; truncated=false |
+| MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | 198 blobs; truncated=false |
+
+**Path audit result:** 303 implementation/test file references across the 44 FR/NFR rows were compared with all four exact main trees. Every file reference resolved to an existing path in its designated product tree. Android/Kotlin references, Gateway paths, shared producer/consumer boundaries and similarly named files in different repositories are now root-relative and product-qualified where ambiguity existed. This proves path existence only, not that each referenced test was executed or passed.
+
+**Requirement/Use Case catalog checks:** 44 distinct FR/NFR catalogue identifiers are represented in the traceability rows (44 expected, 44 mapped, no missing/extra IDs). All 12 sequence headings UC-01 through UC-12 are present. Exact test-run and live/device acceptance remains a separate gate.
