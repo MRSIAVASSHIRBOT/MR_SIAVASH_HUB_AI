@@ -74,3 +74,120 @@ def test_evidence_envelope_rejects_long_lifetime_and_naive_timestamps():
         )
     with pytest.raises(ValidationError):
         _envelope(occurred_at=datetime(2026, 11, 29, 12, 0))
+
+
+
+def test_l5_requires_two_distinct_authenticated_products_and_linked_work_order():
+    from mrhub.security.autonomy import (
+        AutonomyEvidence,
+        autonomy_assessment_for_cross_project_evidence,
+    )
+
+    first, now = _envelope(producer_product=EvidenceProducer.EL_AI)
+    second, _ = _envelope(
+        producer_product=EvidenceProducer.EL_AGENT,
+        source_ref="hub://evidence/456",
+        sha256="b" * 64,
+    )
+    prior = AutonomyEvidence(
+        recommendations_validated=True,
+        single_step_execution_verified=True,
+        bounded_workflow_verified=True,
+        multi_step_recovery_verified=True,
+    )
+    assessment = autonomy_assessment_for_cross_project_evidence(
+        prior_evidence=prior,
+        evidence=[
+            (first, EvidenceProducer.EL_AI),
+            (second, EvidenceProducer.EL_AGENT),
+        ],
+        authenticated_owner_scope="owner-123",
+        expected_project_scope="project-alpha",
+        cross_project_grants_verified=True,
+        now=now,
+    )
+    assert assessment.current_level == 5
+    assert assessment.evidence.cross_project_coordination_verified is True
+
+
+def test_l5_rejects_duplicate_producer_and_mismatched_lineage():
+    from mrhub.security.autonomy import (
+        AutonomyEvidence,
+        autonomy_assessment_for_cross_project_evidence,
+    )
+
+    first, now = _envelope(producer_product=EvidenceProducer.EL_AI)
+    duplicate, _ = _envelope(
+        producer_product=EvidenceProducer.EL_AI,
+        source_ref="hub://evidence/789",
+        sha256="c" * 64,
+    )
+    prior = AutonomyEvidence(
+        recommendations_validated=True,
+        single_step_execution_verified=True,
+        bounded_workflow_verified=True,
+        multi_step_recovery_verified=True,
+    )
+    duplicate_assessment = autonomy_assessment_for_cross_project_evidence(
+        prior_evidence=prior,
+        evidence=[
+            (first, EvidenceProducer.EL_AI),
+            (duplicate, EvidenceProducer.EL_AI),
+        ],
+        authenticated_owner_scope="owner-123",
+        expected_project_scope="project-alpha",
+        cross_project_grants_verified=True,
+        now=now,
+    )
+    assert duplicate_assessment.current_level == 4
+
+    mismatched, _ = _envelope(
+        producer_product=EvidenceProducer.EL_AGENT,
+        correlation_id="different-correlation",
+        source_ref="hub://evidence/987",
+        sha256="d" * 64,
+    )
+    mismatch_assessment = autonomy_assessment_for_cross_project_evidence(
+        prior_evidence=prior,
+        evidence=[
+            (first, EvidenceProducer.EL_AI),
+            (mismatched, EvidenceProducer.EL_AGENT),
+        ],
+        authenticated_owner_scope="owner-123",
+        expected_project_scope="project-alpha",
+        cross_project_grants_verified=True,
+        now=now,
+    )
+    assert mismatch_assessment.current_level == 4
+
+
+def test_l5_requires_server_verified_project_grants():
+    from mrhub.security.autonomy import (
+        AutonomyEvidence,
+        autonomy_assessment_for_cross_project_evidence,
+    )
+
+    first, now = _envelope(producer_product=EvidenceProducer.EL_AI)
+    second, _ = _envelope(
+        producer_product=EvidenceProducer.EL_AGENT,
+        source_ref="hub://evidence/456",
+        sha256="b" * 64,
+    )
+    prior = AutonomyEvidence(
+        recommendations_validated=True,
+        single_step_execution_verified=True,
+        bounded_workflow_verified=True,
+        multi_step_recovery_verified=True,
+    )
+    assessment = autonomy_assessment_for_cross_project_evidence(
+        prior_evidence=prior,
+        evidence=[
+            (first, EvidenceProducer.EL_AI),
+            (second, EvidenceProducer.EL_AGENT),
+        ],
+        authenticated_owner_scope="owner-123",
+        expected_project_scope="project-alpha",
+        cross_project_grants_verified=False,
+        now=now,
+    )
+    assert assessment.current_level == 4
