@@ -42,6 +42,7 @@ The file and metadata checks are point-in-time source observations on the exact 
 | P-03 | Review third-party model/provider processing | Provider terms, data sent, retention/training settings where available, region, opt-in status and fallback policy | Product owner | NEEDS EVIDENCE |
 | P-04 | Validate retention, export, deletion and incident disclosure workflows | Test evidence showing user data controls and documented response/notification decision path | Product maintainers + privacy owner | NEEDS EVIDENCE |
 | P-05 | Review public/private separation | Negative tests proving public website/Gateway cannot access HUB owner memory, credentials, private tasks or device control | HUB security + Website maintainer | NEEDS EVIDENCE |
+| P-06 | Verify telemetry privacy for public Preview/Production surfaces | Read-only current Worker observability readback; query-string redaction enabled in every environment; tests/procedures prevent prompts, credentials, support text or private data in query strings and logs | Website maintainer + Cloudflare account owner | OWNER GATE |
 
 Do not include live credentials, private user data, or production records in this checklist. Link redacted evidence with access controls.
 
@@ -55,6 +56,7 @@ Do not include live credentials, private user data, or production records in thi
 | O-04 | Verify incident response and credential revocation | Incident classification, containment, secret rotation/revocation, audit preservation and recovery steps | Security + operations owners | NEEDS EVIDENCE |
 | O-05 | Verify release and rollback process | Release provenance, exact artifact/source identity, rollback/disable steps and post-release health evidence | Release operator | NEEDS EVIDENCE |
 | O-06 | Confirm environment and live-service acceptance separately from CI | Named environment, test identity, exact version, smoke/integration evidence and known limitations | Product operator | OWNER DECISION REQUIRED |
+| O-07 | Establish immutable Worker deployment provenance and remote D1 migration state | Active Production/Preview deployment metadata annotated with immutable source SHA; exact active Worker/version readback; separately authorized read-only Production and Preview D1 migration-ledger comparison; rollback evidence | Website maintainer + Cloudflare account owner/operator | OWNER GATE |
 
 ## 5. Cost, providers and external services
 
@@ -67,6 +69,8 @@ Do not include live credentials, private user data, or production records in thi
 
 No deployment, paid resource provisioning, provider activation, live Telegram change or public release is authorized by the existence of this checklist.
 
+**Cloudflare A0 evidence:** [Read-only Worker/observability/D1-boundary readback](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md). Preview redaction remains disabled; source SHA and D1 migration ledgers remain unverified. WO-GOV-015 is an owner-gated closure item. No Cloudflare configuration or resource was changed by this checklist update.
+
 ## 6. Product-specific acceptance gates
 
 | Product | Required operational evidence | Initial state |
@@ -74,7 +78,7 @@ No deployment, paid resource provisioning, provider activation, live Telegram ch
 | HUB | Owner setup/auth, protected default branch, backup + key restore, worker lifecycle, audit/authorization, release and rollback | NEEDS EVIDENCE |
 | EL_AI | Test-bot Telegram round trip, duplicate/unknown/expired delivery, rate-limit/failure handling, secret custody and disable procedure | OWNER DECISION REQUIRED |
 | EL_AGENT | Physical Windows/Android install and permission matrix, offline behavior, device-local policy, recovery and rollback | OWNER DECISION REQUIRED |
-| MR_SIAVASH_AI | Public/private boundary review, privacy notices, production/preview provenance, secret isolation and release rollback | NEEDS EVIDENCE |
+| MR_SIAVASH_AI | Public/private boundary review and privacy notices; Production query redaction is enabled but Preview query-string redaction is disabled; both active Worker deployments lack repository source SHA metadata; remote Production/Preview D1 migration ledgers are not queried. Close only with authorized Preview redaction readback, immutable source SHA/version verification and separate read-only D1 ledger evidence under WO-GOV-015. | OWNER ACTION REQUIRED |
 
 ## 7. Sign-off record
 
