@@ -9,10 +9,10 @@ import pytest
 from fastapi import HTTPException, Response
 
 from mrhub.agents.plan_repository import AgentWorkOrderPlanRepository
+from mrhub.api.routes import telegram_integration as telegram_routes
 from mrhub.domain.tasks import TaskRecord
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.jobs.payload_envelope import decrypt_plan_payload
-from mrhub.api.routes import telegram_integration as telegram_routes
 
 
 KEY = b"p" * 32
@@ -142,17 +142,6 @@ def _create_telegram_task(
         }
     )
     return task
-
-
-def _configure(monkeypatch, repository: TaskRepository, owner: str, preview):
-    identity = SimpleNamespace(owner_user_id=owner, client_id=repository.database_path.name)
-    # The actual paired-client ID is carried separately by the caller.
-    settings = SimpleNamespace(database_path=repository.database_path)
-    monkeypatch.setattr(telegram_routes, "get_settings", lambda: settings)
-    monkeypatch.setattr(telegram_routes, "load_payload_key", lambda: KEY)
-    monkeypatch.setattr(telegram_routes, "preview_telegram_agent_plan", lambda *_args: preview)
-    monkeypatch.setattr(telegram_routes, "_tasks_repository", lambda: repository)
-    return identity
 
 
 def test_telegram_plan_is_encrypted_persisted_and_bound_to_exact_paired_client(tmp_path, monkeypatch):
@@ -335,3 +324,29 @@ def test_plan_that_needs_clarification_cannot_accept_task_bindings(tmp_path, mon
         )
 
     assert error.value.status_code == 409
+
+
+
+def test_persisted_telegram_plan_endpoints_publish_separate_versioned_contracts():
+    from mrhub.main import create_app
+
+    schema = create_app().openapi()
+    paths = schema["paths"]
+    create_operation = paths["/integrations/telegram/agent/plans"]["post"]
+    bind_operation = paths["/integrations/telegram/agent/plans/{plan_id}/bindings"]["post"]
+    list_operation = paths["/integrations/telegram/agent/plans/{plan_id}/bindings"]["get"]
+
+    create_response = create_operation["responses"]["201"]["content"]["application/json"]["schema"]
+    bind_response = bind_operation["responses"]["201"]["content"]["application/json"]["schema"]
+    assert create_response["$ref"].endswith("/TelegramAgentPersistedPlanResponse")
+    assert bind_response["$ref"].endswith("/TelegramAgentPlanTaskBindingResponse")
+    assert list_operation["responses"]["200"]["content"]["application/json"]["schema"]["type"] == "object"
+    components = schema["components"]["schemas"]
+    assert (
+        components["TelegramAgentPersistedPlanResponse"]["properties"]["contract_version"]["const"]
+        == "telegram_persisted_agent_plan.v1"
+    )
+    assert (
+        components["TelegramAgentPlanTaskBindingResponse"]["properties"]["contract_version"]["const"]
+        == "telegram_task_plan_binding.v1"
+    )
