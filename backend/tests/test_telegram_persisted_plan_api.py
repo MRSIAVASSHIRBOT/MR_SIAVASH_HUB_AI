@@ -248,6 +248,8 @@ def test_task_binding_is_derived_from_encrypted_plan_and_idempotent(tmp_path, mo
     )
     assert listed["count"] == 1
     assert listed["bindings"][0]["step_id"] == "collect"
+    assert len(listed["hub_plan_digest"]) == 64
+    assert len(listed["bindings"][0]["task_description_digest"]) == 64
     assert listed["goal_satisfaction"] == "not_evaluated"
 
 
