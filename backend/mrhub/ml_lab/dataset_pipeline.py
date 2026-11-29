@@ -75,13 +75,13 @@ def inspect_jsonl(
         raise DatasetInspectionError("dataset file cannot be accessed") from exc
     if not stat.S_ISREG(before.st_mode):
         raise DatasetInspectionError("dataset source must be a regular file")
-    if before.st_size > max_bytes:
-        raise DatasetInspectionError(f"dataset exceeds the {max_bytes}-byte limit")
     limits = (max_bytes, max_record_bytes, max_records)
     if any(not isinstance(limit, int) or isinstance(limit, bool) for limit in limits):
         raise DatasetInspectionError("inspection limits must be integers")
     if min(limits) < 1:
         raise DatasetInspectionError("inspection limits must be positive")
+    if before.st_size > max_bytes:
+        raise DatasetInspectionError(f"dataset exceeds the {max_bytes}-byte limit")
     if max_bytes > DEFAULT_MAX_BYTES or max_record_bytes > DEFAULT_MAX_RECORD_BYTES:
         raise DatasetInspectionError("inspection byte limits cannot exceed the built-in safety caps")
     if max_records > DEFAULT_MAX_RECORDS:
