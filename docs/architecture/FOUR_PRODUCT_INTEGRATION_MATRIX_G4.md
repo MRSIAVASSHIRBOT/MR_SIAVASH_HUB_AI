@@ -13,7 +13,7 @@
 | MR_SIAVASH_HUB_AI | \`479d5e26f4287638ddee349e2fff95c4bf0ad033\` | Complete |
 | MR_SIAVASH_EL_AI | \`be5eb388cfca7da5ef0ada0b3177cd51e7fac406\` | Complete |
 | MR_SIAVASH_EL_AGENT | \`8c196cff7b1c4b696b81a3c5d578272f477b6401\` | Complete |
-| MR_SIAVASSHIRBOT/MR_SIAVASH_AI | \`a0a859b92658c59dc11696cd2373f8636a5e5873\` | Complete |
+| MRSIAVASSHIRBOT/MR_SIAVASH_AI | \`a0a859b92658c59dc11696cd2373f8636a5e5873\` | Complete |
 
 ## 2. Product ownership and data boundaries
 
