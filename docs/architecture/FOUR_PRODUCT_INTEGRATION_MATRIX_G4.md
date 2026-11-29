@@ -12,8 +12,15 @@
 |---|---|---|
 | MR_SIAVASH_HUB_AI | \`479d5e26f4287638ddee349e2fff95c4bf0ad033\` | Complete |
 | MR_SIAVASH_EL_AI | \`be5eb388cfca7da5ef0ada0b3177cd51e7fac406\` | Complete |
-| MR_SIAVASH_EL_AGENT | \`8c196cff7b1c4b696b81a3c5d578272f477b6401\` | Complete |
-| MRSIAVASSHIRBOT/MR_SIAVASH_AI | \`a0a859b92658c59dc11696cd2373f8636a5e5873\` | Complete |
+| MR_SIAVASH_EL_AGENT | \`2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86\` | Complete |
+| MRSIAVASSHIRBOT/MR_SIAVASH_AI | \`cf85162c04a69ef70e70a1ca02a8a311e3441dfc\` | Complete |
+
+| Product | Post-merge Actions at last read | Additional mainline change since prior snapshot |
+|---|---|---|
+| HUB | 10 success, 3 duplicate cancellations, 4 queued | PR #682 governed ML metadata registry merged; metadata only, not a training runtime. Direct autonomy-evidence prototype was reverted from main. |
+| EL_AI | 8 success, 2 Python checks queued | PR #164 consumer boundary merged; live Telegram activation remains unaccepted. |
+| EL_AGENT | 6/6 success | PR #39 added scheduler-log redaction regression coverage. |
+| MR_SIAVASSHIRBOT/MR_SIAVASH_AI | 1 success, 2 in progress, 3 queued | PR #337 added semantic design tokens and Design System documentation; CI is still running. |
 
 ## 2. Product ownership and data boundaries
 
@@ -70,7 +77,7 @@ The Android consumer is present on current main and originated in [EL_AGENT PR #
 - \`HubClient.completeTask()\` submits the lease-bound outcome and validates that HUB recorded the matching task as \`reported_succeeded\` or \`reported_failed\`, with \`outcome_verified=false\`.
 - Android explicitly rejects \`screen.capture\`; it does not perform background UI execution, arbitrary shell execution or hidden monitoring.
 
-Unit evidence includes \`android/src/test/java/ir/mrsiavash/elagent/AndroidTaskPolicyTest.kt\`, \`android/src/test/java/ir/mrsiavash/elagent/HubClientTransportTest.kt\` and \`android/src/test/java/ir/mrsiavash/elagent/HubCredentialLockTest.kt\`. These tests do not replace a live Hub Staging round-trip or physical Android acceptance. The current EL_AGENT main Actions snapshot was 6/6 successful at the audited SHA; no claim of physical-device acceptance is made.
+Unit evidence includes \`android/src/test/java/ir/mrsiavash/elagent/AndroidTaskPolicyTest.kt\`, \`android/src/test/java/ir/mrsiavash/elagent/HubClientTransportTest.kt\` and \`android/src/test/java/ir/mrsiavash/elagent/HubCredentialLockTest.kt\`. These tests do not replace a live Hub Staging round-trip or physical Android acceptance. The current EL_AGENT main SHA `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` includes PR #39 scheduler-log redaction tests and has 6/6 completed successful Actions checks; no claim of physical-device acceptance is made.
 
 ## 5. Contract version/status inconsistency
 
