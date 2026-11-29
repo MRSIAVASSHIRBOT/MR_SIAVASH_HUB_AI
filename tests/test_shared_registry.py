@@ -2,6 +2,7 @@
 import copy
 import importlib.util
 import json
+import jsonschema
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,3 +63,13 @@ def test_duplicate_contract_id_is_rejected():
         assert "duplicate contract_id" in str(exc)
     else:
         raise AssertionError("duplicate contract ID was accepted")
+
+def test_json_schemas_are_valid_and_accept_the_checked_in_registries():
+    ownership_schema = load_registry("contracts/registry/v1/phase-ownership.schema.json")
+    catalog_schema = load_registry("contracts/registry/v1/contract-catalog.schema.json")
+    ownership = load_registry("contracts/registry/v1/phase-ownership.json")
+    catalog = load_registry("contracts/registry/v1/contract-catalog.json")
+    jsonschema.Draft202012Validator.check_schema(ownership_schema)
+    jsonschema.Draft202012Validator.check_schema(catalog_schema)
+    jsonschema.validate(ownership, ownership_schema)
+    jsonschema.validate(catalog, catalog_schema)
