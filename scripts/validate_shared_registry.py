@@ -50,7 +50,7 @@ def validate_ownership(registry: dict[str, Any]) -> None:
     require(registry.get("registry_id") == "mr-siavash.shared-infrastructure.phase-ownership", "unexpected ownership registry_id")
     require(registry.get("authority") == "MR_SIAVASH_HUB_AI", "HUB must own the registry authority")
     products = registry.get("products")
-    require(isinstance(products, list) and set(products) == PROJECTS, "products must match the four ADR-0051 repositories")
+    require(isinstance(products, list) and len(products) == len(PROJECTS) and set(products) == PROJECTS, "products must be exactly the four unique ADR-0051 repositories")
     raw = registry.get("phases")
     require(isinstance(raw, list) and len(raw) == 24, "exactly 24 X phases are required")
     phases: dict[str, dict[str, Any]] = {}
@@ -100,6 +100,9 @@ def validate_catalog(catalog: dict[str, Any]) -> None:
         require(isinstance(providers, list) and bool(providers), f"{contract_id}: provider is required")
         require(isinstance(consumers, list), f"{contract_id}: consumers must be a list")
         require(set(providers + consumers) <= PROJECTS, f"{contract_id}: unknown provider or consumer")
+        require(len(providers) == len(set(providers)) and len(consumers) == len(set(consumers)), f"{contract_id}: duplicate provider or consumer")
+        require(owner in providers, f"{contract_id}: accountable owner must be a provider")
+        require(contract.get("format") in {"json-manifest", "json-schema-2020-12", "openapi-3.1", "openapi-3.0"}, f"{contract_id}: unsupported format")
         source = contract.get("canonical_source", {})
         repository = source.get("repository", "")
         require(repository.startswith("MRSIAVASSHIRBOT/"), f"{contract_id}: repository must be in the active owner namespace")
