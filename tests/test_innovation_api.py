@@ -1,7 +1,6 @@
 from fastapi.testclient import TestClient
 
 from client_helpers import authenticated_client
-from mrhub.config import get_settings
 from mrhub.main import create_app
 
 
