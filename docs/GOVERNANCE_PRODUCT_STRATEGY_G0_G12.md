@@ -134,35 +134,28 @@ Status values:
 
 A phase advances only when its deliverables are linked to source-of-truth artifacts, owners are assigned, dependencies are recorded, acceptance criteria are testable, and residual risks are explicit. A phase may contain parallel workstreams, but its acceptance gate remains evidence-based.
 
-## 5.1 G0–G5 and G10–G11 deliverables
+## 5.1 Canonical G0–G12 deliverable map
 
-| Governance area | Canonical artefact | Purpose |
+| Phase | Canonical artifacts | Purpose and acceptance boundary |
 |---|---|---|
-| G0/G1 | [Product Strategy](product/PRODUCT_STRATEGY_G0_G1.md) | Proposed mission, values, outcomes, product positioning and metric definitions |
-| G2 | [Requirements Catalogue](requirements/ECOSYSTEM_REQUIREMENTS.md) and [Traceability Map](traceability/REQUIREMENT_USECASE_TRACEABILITY.md) | Cross-product FR/NFR IDs linked to technical phases, use cases and verification methods |
-| G6 | [Repository Baseline](governance/REPOSITORY_BASELINE_G6.md) | Four-product source, manifest, workflow and release-boundary inventory with exact-head refresh |
-| G7 | [Engineering Standards Matrix](governance/ENGINEERING_STANDARDS_MATRIX_G7.md) | Cross-repository coding, testing, review, CI, dependency, documentation and release standards |
-| G3 | [Use-Case Sequence Diagrams](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) | Eight logical actor/trust-boundary sequences; operation names and executable acceptance remain to be reconciled |
-| G6 | [Repository Baseline](governance/REPOSITORY_BASELINE_G6.md) | Four-product runtime, manifest, CI and deployment inventory with explicit evidence gaps |
-| G7 | [Engineering Standards Matrix](governance/ENGINEERING_STANDARDS_MATRIX_G7.md) | Cross-product CI, test/lint, dependency, supply-chain, review and release standards |
-| G8 | [ADR Template](architecture/decisions/ADR_TEMPLATE.md) | Consistent architecture-decision context, options, owner approval, security/data-flow impact and verification record |
-| G8 | [ADR Index](architecture/ADR_INDEX.md) | Cross-product decision register, status/supersession and documented historical identifier collisions |
-| G3 | [Use-Case Catalogue](architecture/USE_CASE_CATALOG.md) and [Sequence Diagrams](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) | Actors, primary/exception flows, trust-boundary sequences and acceptance invariants |
-| G5 | [Ownership RACI](governance/OWNERSHIP_RACI.md) | Product capability ownership, reserved owner decisions and independent assurance |
-| G9 | [Risk & Dependency Register](governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md) | Stable risk/dependency IDs, ratings, accountable roles, mitigations and closure gates |
-| G10 | [Product Portfolio Catalogue](product/PRODUCT_PORTFOLIO_CATALOG_G10.md) and [Four-Product Technical Phase Inventory](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | Product/capability outcomes, ownership, requirement links and 76 technical phases |
-| G11 | [Portfolio Milestone Register](management/PORTFOLIO_MILESTONE_REGISTER_G11.md) | Milestone outcomes, dependencies, exit gates and release candidate evidence |
-| G11 | [Delivery Management Standard](management/DELIVERY_MANAGEMENT_STANDARD.md) | Work Order lifecycle, priority, milestone model, release gates and progress evidence |
-| G11 | [Work Order Template](management/WORK_ORDER_TEMPLATE.md) and [Work Order Registry](management/ECOSYSTEM_WORK_ORDERS.md) | Reusable Work Order schema and initial owned governance backlog |
-| G12 | [Legal & Operational Readiness Checklist](governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) | Track IP/licensing, privacy/data handling, operations, backup/recovery, cost and live acceptance owner gates |
-
-The technical inventory contains 21 HUB phases (H0–H20), 15 EL_AI phases (E0–E14), 15 EL_AGENT phases (D0–D14), 15 Website phases (A0–A14) and 10 shared phases (X1–X10). Governance phases G0–G12 are separately tracked. The inventory deliberately declares no phase globally DONE until its specific acceptance criteria and exact-mainline evidence are reconciled.
-
-
+| G0 | [Product Strategy](product/PRODUCT_STRATEGY_G0_G1.md) | Vision, mission, principles and strategic outcomes; final values and measurable targets require owner review |
+| G1 | [Product Strategy](product/PRODUCT_STRATEGY_G0_G1.md) and [G10 Portfolio Catalogue](product/PRODUCT_PORTFOLIO_CATALOG_G10.md) | Product positioning, actors, value propositions, non-goals and portfolio priorities; priority trade-offs require owner approval |
+| G2 | [Requirements Catalogue](requirements/ECOSYSTEM_REQUIREMENTS.md) and [Traceability Map](traceability/REQUIREMENT_USECASE_TRACEABILITY.md) | Functional/non-functional requirements linked to product owners, technical phases, use cases and verification methods |
+| G3 | [Use-Case Catalogue](architecture/USE_CASE_CATALOG.md), [Sequence Diagrams](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) and [Traceability Map](traceability/REQUIREMENT_USECASE_TRACEABILITY.md) | Actors, normal/exception flows, trust boundaries and acceptance invariants; diagrams still require reconciliation with executable APIs/tests |
+| G4 | [ADR-0051](architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md), [Governance Architecture](GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md) and product module-boundary documents | Four-product ownership, data boundaries and integration principles; versioned cross-product contracts and data-flow verification remain in progress |
+| G5 | [Ownership RACI](governance/OWNERSHIP_RACI.md) | Capability ownership, decision rights and independent assurance; named maintainers/deputies/release operators require owner validation |
+| G6 | [Repository Baseline](governance/REPOSITORY_BASELINE_G6.md) | Repository identity, source/manifest/workflow inventory and release-boundary evidence; full source, exact CI and live-state inventory remains partial |
+| G7 | [Engineering Standards Matrix](governance/ENGINEERING_STANDARDS_MATRIX_G7.md) | Coding, testing, review, CI, dependency, supply-chain, documentation and release standards; enforcement and branch-rule read-back remain open |
+| G8 | [ADR Index](architecture/ADR_INDEX.md) and [ADR Template](architecture/decisions/ADR_TEMPLATE.md) | Decision registration, alternatives, owner approval, security/data-flow impact, verification and supersession; historical identifier cleanup remains open |
+| G9 | [Risk & Dependency Register](governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md) | Stable risk/dependency IDs, ratings, accountable roles, mitigations and evidence-backed closure decisions |
+| G10 | [Product Portfolio Catalogue](product/PRODUCT_PORTFOLIO_CATALOG_G10.md) and [Technical Phase Inventory](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | Product/capability outcomes, ownership, requirement links and 76 technical phases; priorities and capability acceptance require owner/product review |
+| G11 | [Delivery Management Standard](management/DELIVERY_MANAGEMENT_STANDARD.md), [Work Order Template](management/WORK_ORDER_TEMPLATE.md), [Work Order Registry](management/ECOSYSTEM_WORK_ORDERS.md) and [Milestone Register](management/PORTFOLIO_MILESTONE_REGISTER_G11.md) | Work Order lifecycle, priority, milestone model, release gates and exact-evidence progress control |
+| G12 | [Legal & Operational Readiness Checklist](governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) | IP/licensing, privacy/data processing, operations, backup/recovery, cost and live acceptance owner gates |
 
 ## 5.2 Current implementation and integration audit
 
 The phase-by-phase 2026-11-29 assessment, exact current repository heads, documented corrections and remaining owner/environment gates are maintained in the [G0–G12 Implementation & Integration Audit](governance/G0_G12_AUDIT_2026-11-29.md). That audit intentionally declares no G phase DONE.
+
 
 ## 6. Repository and CI baseline — observed 2026-11-27
 
