@@ -78,6 +78,10 @@ def inspect_jsonl(
         raise DatasetInspectionError(f"dataset exceeds the {max_bytes}-byte limit")
     if min(max_bytes, max_record_bytes, max_records) < 1:
         raise DatasetInspectionError("inspection limits must be positive")
+    if max_bytes > DEFAULT_MAX_BYTES or max_record_bytes > DEFAULT_MAX_RECORD_BYTES:
+        raise DatasetInspectionError("inspection byte limits cannot exceed the built-in safety caps")
+    if max_records > DEFAULT_MAX_RECORDS:
+        raise DatasetInspectionError("record limit cannot exceed the built-in safety cap")
     if len(set(required_fields)) != len(required_fields) or any(
         not field or len(field) > 128 for field in required_fields
     ):
