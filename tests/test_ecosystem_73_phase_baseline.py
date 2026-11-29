@@ -150,5 +150,5 @@ def test_g6_post_merge_snapshot_records_current_exact_main_heads() -> None:
         "bcd5549c40b29f968ec73b657e8326cca28f2ae3",
     ):
         assert sha in baseline
-    assert "1 success; 10 queued" in baseline
+    assert "1 success; 9 queued; 2 cancelled duplicate scans" in baseline
     assert "7 success; 1 queued" in baseline
