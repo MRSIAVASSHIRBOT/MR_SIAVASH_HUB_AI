@@ -81,7 +81,7 @@ The 2026-11-29 inbound-reference scan found:
 | 0046 | 7 files | No exact current-main text match in EL_AI, EL_AGENT or MR_SIAVASH_AI after direct file read-back | docs/architecture/adr-0046-workorder-evidence-evaluation.md; docs/architecture/decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md |
 | 0047 | 3 files | No exact matches found in EL_AI, EL_AGENT or MR_SIAVASH_AI | docs/architecture/decisions/ADR-0047-process-local-http-request-metrics.md |
 
-The scan was a source-text search on the four current default branches, not a search of deleted Git history, private external citations, issues, comments or third-party copies. Paths are therefore the safe unique identifiers; the search result is not authority to rewrite historical IDs.
+The numeric-ID inventory table is a source-text search on the four current default branches; Section 5.1 adds the PR/issue provenance that was found by GitHub search and direct history reads. This combined inventory is still not exhaustive for deleted Git history, every historical comment, private external citations, forks or third-party mirrors. Paths are therefore the safe unique identifiers; the search result is not authority to rewrite historical IDs.
 
 ### 5.1 GitHub PR/issue provenance inventory — 2026-11-29
 
