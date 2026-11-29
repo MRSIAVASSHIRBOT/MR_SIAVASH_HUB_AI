@@ -27,7 +27,7 @@
       "latest_commit_author_declared": "dependabot[bot]",
       "github_commit_signature_verified": true,
       "verification_reason": "valid",
-      "observed_at": "2026-11-29T16:58:00+03:30",
+      "observed_at": "2026-11-29T12:45:27Z",
       "limitations": [
         "Latest head is a verified dependency update; it does not replace product authorship records.",
         "No contributor agreement or copyright assignment is inferred."
@@ -41,7 +41,7 @@
       "latest_commit_author_declared": "✨MR_SIAVASH_IR_BOT✨",
       "github_commit_signature_verified": true,
       "verification_reason": "valid",
-      "observed_at": "2026-11-29T16:58:00+03:30",
+      "observed_at": "2026-11-29T12:45:22Z",
       "limitations": [
         "Only the observed head commit is recorded.",
         "No contributor agreement or copyright assignment is inferred."
@@ -55,7 +55,7 @@
       "latest_commit_author_declared": "✨MR_SIAVASSHIRBOT✨",
       "github_commit_signature_verified": true,
       "verification_reason": "valid",
-      "observed_at": "2026-11-29T16:58:00+03:30",
+      "observed_at": "2026-11-29T12:55:26Z",
       "limitations": [
         "Only the observed head commit is recorded.",
         "No contributor agreement or copyright assignment is inferred."
