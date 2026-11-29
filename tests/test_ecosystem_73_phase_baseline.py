@@ -163,6 +163,8 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     risks = (docs / "governance" / "ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md").read_text(encoding="utf-8")
     g10 = (docs / "product" / "PRODUCT_PORTFOLIO_CATALOG_G10.md").read_text(encoding="utf-8")
     g11 = (docs / "management" / "PORTFOLIO_MILESTONE_REGISTER_G11.md").read_text(encoding="utf-8")
+    adr_index = (docs / "architecture" / "ADR_INDEX.md").read_text(encoding="utf-8")
+    work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
 
     assert "1 success; 9 queued; 2 cancelled duplicate scans" in audit
     assert "| HUB |" in audit and "| EL_AGENT |" in audit
@@ -175,4 +177,8 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "Default accountable owner:" in g10
     assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
     assert "X0–X23 registry PR #696 is proposed only" in g11
+    assert "PR #3" in adr_index and "PR #15" in adr_index and "PR #4" in adr_index
+    assert "PR #627" in adr_index and "PR #634" in adr_index
+    assert "PR #639" in adr_index and "Issue #512" in adr_index
+    assert "complete comment/external-citation inventory" in work_orders
 
