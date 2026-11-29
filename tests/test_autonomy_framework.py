@@ -311,7 +311,7 @@ def test_workflow_without_policy_grant_lifecycle_cannot_reach_l2():
     assert assessment.evidence.single_step_execution_verified is False
 
 
-def test_l4_accepts_owner_attributed_reconciliation_of_external_side_effect():
+def test_l4_accepts_independently_verified_external_reconciliation_receipt():
     from mrhub.security.autonomy import (
         autonomy_assessment_for_verified_workflow_snapshot,
     )
@@ -335,14 +335,17 @@ def test_l4_accepts_owner_attributed_reconciliation_of_external_side_effect():
         {
             "event_type": "agent.workflow.step.reconciled",
             "outcome": "succeeded",
-            "actor_type": "user",
-            "actor_id": "owner-1",
+            "actor_type": "system",
+            "actor_id": "external.receipt.verifier",
             "metadata": {
                 "workflow_id": snapshot["workflow_id"],
                 "step_id": "tool-1",
                 "attempt_id": "tool-attempt-1",
                 "attempt_number": 1,
                 "output_digest": "c" * 64,
+                "verifier_id": "external.receipt.verifier",
+                "verification_receipt_id": "receipt-123",
+                "evidence_digest": "f" * 64,
             },
         },
     ]
@@ -379,8 +382,55 @@ def test_l4_rejects_reconciliation_claim_from_wrong_actor():
         {
             "event_type": "agent.workflow.step.reconciled",
             "outcome": "succeeded",
+            "actor_type": "system",
+            "actor_id": "untrusted.verifier",
+            "metadata": {
+                "workflow_id": snapshot["workflow_id"],
+                "step_id": "tool-1",
+                "attempt_id": "tool-attempt-1",
+                "attempt_number": 1,
+                "output_digest": "c" * 64,
+                "verifier_id": "external.receipt.verifier",
+                "verification_receipt_id": "receipt-123",
+                "evidence_digest": "f" * 64,
+            },
+        },
+    ]
+    assessment = autonomy_assessment_for_verified_workflow_snapshot(
+        snapshot,
+        expected_workflow_id=snapshot["workflow_id"],
+        owner_user_id="owner-1",
+    )
+    assert assessment.current_level == 3
+    assert assessment.evidence.multi_step_recovery_verified is False
+
+
+def test_l4_does_not_treat_owner_attestation_as_independent_verification():
+    from mrhub.security.autonomy import (
+        autonomy_assessment_for_verified_workflow_snapshot,
+    )
+
+    snapshot = _recovered_workflow_snapshot()
+    snapshot["steps"][1]["step_kind"] = "external_tool"
+    snapshot["step_attempts"] = [
+        {
+            "attempt_id": "tool-attempt-1",
+            "step_id": "step-id-2",
+            "step_key": "tool-1",
+            "attempt_number": 1,
+            "status": "succeeded",
+            "error_code": None,
+        },
+    ]
+    for event in snapshot["tool_lifecycle_events"]:
+        event["metadata"]["attempt_id"] = "tool-attempt-1"
+        event["metadata"]["attempt_number"] = 1
+    snapshot["reconciliation_events"] = [
+        {
+            "event_type": "agent.workflow.step.reconciled",
+            "outcome": "succeeded",
             "actor_type": "user",
-            "actor_id": "another-owner",
+            "actor_id": "owner-1",
             "metadata": {
                 "workflow_id": snapshot["workflow_id"],
                 "step_id": "tool-1",
