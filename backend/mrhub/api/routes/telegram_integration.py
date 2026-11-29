@@ -241,7 +241,7 @@ class TelegramMemoryCreateRequest(BaseModel):
 
     memory_type: Literal["unspecified", "episodic", "semantic", "procedural"] = "unspecified"
     memory_stage: Literal["working", "lesson_candidate", "retained"] = "retained"
-    category: str = Field(min_length=1, max_length=80, pattern=r"^[\\w .:/-]+$")
+    category: str = Field(min_length=1, max_length=80)
     content: str = Field(min_length=1, max_length=2000)
     provenance: str = Field(default="telegram-owner-authored", min_length=1, max_length=300)
     confidence: float = Field(default=0.7, ge=0.0, le=1.0, strict=True)
