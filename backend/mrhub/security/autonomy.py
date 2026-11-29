@@ -119,3 +119,98 @@ def autonomy_assessment_for_plan(
     # of readiness, registration, and verified execution visible to reviewers.
     _ = (all_requested_tools_registered, execution_ready)
     return assess_autonomy(evidence)
+
+
+
+def autonomy_assessment_for_verified_workflow_snapshot(
+    workflow: dict[str, object] | None,
+    *,
+    expected_workflow_id: str,
+    owner_user_id: str,
+) -> AutonomyAssessment:
+    """Assess a workflow snapshot fetched by the caller with an owner-scoped query.
+
+    The caller MUST obtain this snapshot from WorkflowRecoveryRepository.get_run
+    with owner_user_id set to the authenticated owner. This function rechecks
+    identity, terminal state, digests, attempt metadata and dependency closure.
+    It never infers recovery, cross-project, adaptive, research or release evidence.
+    """
+    if (
+        not owner_user_id
+        or not isinstance(expected_workflow_id, str)
+        or not expected_workflow_id
+        or not isinstance(workflow, dict)
+        or workflow.get("workflow_id") != expected_workflow_id
+        or workflow.get("status") != "succeeded"
+    ):
+        return assess_autonomy(AutonomyEvidence())
+
+    steps = workflow.get("steps")
+    if not isinstance(steps, list) or not steps:
+        return assess_autonomy(AutonomyEvidence())
+
+    valid_steps: list[dict[str, object]] = []
+    seen_keys: set[str] = set()
+    for step in steps:
+        if not isinstance(step, dict):
+            return assess_autonomy(AutonomyEvidence())
+        key = step.get("step_key")
+        if not isinstance(key, str) or not key or key in seen_keys:
+            return assess_autonomy(AutonomyEvidence())
+        seen_keys.add(key)
+        valid_steps.append(step)
+
+    tool_steps = [
+        step for step in valid_steps
+        if step.get("step_kind") in {"safe_tool", "external_tool", "non_replayable_tool"}
+    ]
+    single_step_verified = any(
+        step.get("status") == "succeeded"
+        and isinstance(step.get("input_digest"), str)
+        and len(step["input_digest"]) == 64
+        and isinstance(step.get("output_digest"), str)
+        and len(step["output_digest"]) == 64
+        and isinstance(step.get("attempt_count"), int)
+        and not isinstance(step.get("attempt_count"), bool)
+        and step["attempt_count"] >= 1
+        for step in tool_steps
+    )
+
+    all_steps_succeeded = all(step.get("status") == "succeeded" for step in valid_steps)
+    dependency_closed = True
+    for step in valid_steps:
+        dependencies = step.get("depends_on")
+        if not isinstance(dependencies, list) or not all(
+            isinstance(dependency, str) and dependency in seen_keys
+            for dependency in dependencies
+        ):
+            dependency_closed = False
+            break
+        if any(
+            next(item for item in valid_steps if item["step_key"] == dependency).get("status")
+            != "succeeded"
+            for dependency in dependencies
+        ):
+            dependency_closed = False
+            break
+
+    bounded_workflow_verified = (
+        single_step_verified
+        and len(valid_steps) >= 2
+        and all_steps_succeeded
+        and dependency_closed
+    )
+    return assess_autonomy(
+        AutonomyEvidence(
+            recommendations_validated=True,
+            single_step_execution_verified=single_step_verified,
+            bounded_workflow_verified=bounded_workflow_verified,
+            # Recovery requires explicit checkpoint/reconciliation lineage, not
+            # merely a successful final status or attempt_count > 1.
+            multi_step_recovery_verified=False,
+            cross_project_coordination_verified=False,
+            adaptive_replanning_verified=False,
+            research_and_prototype_verified=False,
+            ecosystem_evolution_verified=False,
+        )
+    )
