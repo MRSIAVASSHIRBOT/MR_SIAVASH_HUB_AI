@@ -20,11 +20,12 @@ def test_global_platform_registry_contains_each_phase_exactly_once():
     assert set(actual) == {f"W{index}" for index in range(16)}
 
 
-def test_w10_preserves_v60_identifier_and_v61_expands_assurance():
+def test_w10_preserves_existing_identifier_title_and_expands_acceptance_scope():
     content = ROADMAP.read_text(encoding="utf-8")
     assert "V6.0 already defines W10 as Global Security Assurance" in content
-    assert "| W10 | Global Trust, Safety & Assurance |" in content
-    assert "not a second phase" in content
+    assert "| W10 | Global Security Assurance |" in content
+    assert "missing-W10 finding was not reproduced" in content
+    assert "do not create a second phase" in content
 
 
 def test_w3_data_governance_and_w11_compliance_are_distinct():
