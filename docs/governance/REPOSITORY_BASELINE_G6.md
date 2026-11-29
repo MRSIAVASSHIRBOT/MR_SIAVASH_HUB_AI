@@ -18,12 +18,12 @@ This is the current post-merge source/CI snapshot fetched after HUB PR #679 merg
 
 | Product | Exact `main` SHA | Blob files | Exact-head Actions |
 |---|---|---:|---|
-| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 4 success; 1 in progress; 5 queued; 3 cancelled |
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 5 success; 1 in progress; 4 queued; 3 cancelled |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 4 | 8 success; 2 queued |
 | EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | 91 | 4 | 6/6 success |
-| MR_SIAVASH_AI | `4788eabe6877ed3c5a3ae0c77227088010b95e7b` | 204 | 8 | 2 in progress; 4 queued |
+| MR_SIAVASH_AI | `a0a859b92658c59dc11696cd2373f8636a5e5873` | 209 | 8 | 1 success; 2 in progress; 3 queued |
 
-The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95c4bf0ad033`. Its PR-head validation completed with 13/13 successful checks before merge. At this refresh, HUB has 4 successful, 1 in-progress, 5 queued and 3 cancelled checks; EL_AI has 8 successful and 2 queued; EL_AGENT has 6/6 successful; Website has 2 in-progress and 4 queued. These mutable states are an exact-head point-in-time snapshot, not a completed green result for HUB, EL_AI or Website. The earlier PR #679 result is separate from these post-merge main checks.
+The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95c4bf0ad033`. Its PR-head validation completed with 13/13 successful checks before merge. At this refresh, HUB has 5 successful, 1 in-progress, 4 queued and 3 cancelled checks; EL_AI has 8 successful and 2 queued; EL_AGENT has 6/6 successful; Website has 1 successful, 2 in-progress and 3 queued. These mutable states are an exact-head point-in-time snapshot, not a completed green result for HUB, EL_AI or Website. The earlier PR #679 result is separate from these post-merge main checks.
 
 ## 2. Portfolio-level snapshot
 
