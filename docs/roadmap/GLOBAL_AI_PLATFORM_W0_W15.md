@@ -156,14 +156,16 @@ The first executable slice is the deterministic RegionalPolicyEngine in backend/
 
 It provides:
 
-- Immutable, strict RegionProfile records with jurisdiction identifiers, explicit allow-lists, accountable owner, reviewer, evidence reference, policy version and review expiry.
-- A RegionalTransferRequest contract containing source/destination, data classification, purpose, provider and model.
+- Immutable, strict RegionProfile records with jurisdiction identifiers, region and jurisdiction allow-lists, purpose/data/provider/model allow-lists, accountable owner, reviewer, evidence reference, policy version and review validity.
+- A RegionalTransferRequest contract containing both processing regions and both legal-jurisdiction identifiers, a controlled Purpose ID, data classification, provider and model.
+- A request jurisdiction must be present in its corresponding region profile; the engine does not infer jurisdiction from a region name.
 - Mutual permission for cross-region processing: the source explicitly allows outbound processing and the destination explicitly accepts inbound processing.
-- Fail-closed outcomes for unknown regions, unreviewed/suspended/expired profiles, unapproved data classes, providers and models.
-- Evaluation-only results that explicitly state execution_authorized=false and transfer_executed=false.
+- Mutual permission for cross-jurisdiction processing: the source permits outbound processing to the destination jurisdiction and the destination permits inbound processing from the source jurisdiction, even when both workloads are hosted in the same region.
+- Both relevant profiles must explicitly allow the Purpose ID, data classification, provider and model. Empty allow-lists remain non-permissive.
+- Fail-closed outcomes for unknown regions, jurisdiction/profile mismatches, missing transfer permissions, unapproved purposes/data/providers/models, and unreviewed, future-effective, suspended or expired review records.
+- Evaluation-only results that include the jurisdiction pair and explicitly state execution_authorized=false and transfer_executed=false.
 
-This first slice is not wired to an API or execution endpoint and does not persist or distribute regional profiles. It does not contain country-specific legal rules, infer legal bases, select providers, move data, or establish that any country is approved. Profiles may be populated only from reviewed requirements and accountable evidence. Persistence, owner-scoped approval, audit integration, key/secret governance, API integration and cross-product consumers are separate follow-up Work Orders.
-
+This first slice is not wired to an API or execution endpoint and does not persist or distribute regional profiles. It does not contain country-specific legal rules, infer legal bases, select providers, move data, or establish that any country or jurisdiction is legally approved. A reviewed profile is an input record, not a legal opinion. Persistence, owner-scoped approval, audit integration, key/secret governance, API integration and cross-product consumers are separate follow-up Work Orders.
 ## 7. Delivery tracks and Work Order mapping
 
 The following `GT-` identifiers are planning tracks, not formal G11 Work Orders. The single authoritative Work Order lifecycle remains in the [G11 Work Order Registry](../management/ECOSYSTEM_WORK_ORDERS.md). Formal Work Orders must have one owning repository and one bounded outcome.
