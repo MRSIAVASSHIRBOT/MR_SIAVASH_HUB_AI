@@ -1817,7 +1817,8 @@ MIGRATIONS = (
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
                 UNIQUE(owner_user_id, region_id, policy_version),
-                UNIQUE(profile_id, owner_user_id)
+                UNIQUE(profile_id, owner_user_id),
+                UNIQUE(profile_id, policy_fingerprint)
             )""",
             "CREATE INDEX idx_regional_policy_profiles_owner_status ON regional_policy_profiles(owner_user_id, status, updated_at)",
             """CREATE TABLE regional_jurisdiction_controls (
@@ -1858,7 +1859,9 @@ MIGRATIONS = (
                 CHECK (reviewer_user_id <> owner_user_id),
                 UNIQUE(profile_id, policy_fingerprint),
                 FOREIGN KEY(profile_id, owner_user_id)
-                    REFERENCES regional_policy_profiles(profile_id, owner_user_id) ON DELETE CASCADE
+                    REFERENCES regional_policy_profiles(profile_id, owner_user_id) ON DELETE CASCADE,
+                FOREIGN KEY(profile_id, policy_fingerprint)
+                    REFERENCES regional_policy_profiles(profile_id, policy_fingerprint) ON DELETE CASCADE
             )""",
             "CREATE INDEX idx_regional_policy_review_events_owner_time ON regional_policy_review_events(owner_user_id, created_at)"
         ),
