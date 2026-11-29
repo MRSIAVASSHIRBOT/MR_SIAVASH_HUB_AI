@@ -197,4 +197,10 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "tests/test_telegram_pairing.py" in sequences
     assert "backend/tests/test_gpi_awi_api.py" in sequences
     assert "remote-provider quota" in sequences
+    assert "ProviderRouter.chat(..., mode=LOCAL)" in sequences
+    assert "tests/test_providers.py" in sequences
+    assert "no direct native inference test" in sequences
+    assert "A5 Learning Academy" in sequences and "A6 private AI Workspace" in sequences
+    assert "academy-progress.test.mjs" in sequences
+    assert "UC-02 durable workflow" in sequences
 
