@@ -1798,6 +1798,36 @@ MIGRATIONS = (
         ),
     ),
 
+    Migration.build(
+        62,
+        "owner_scoped_telegram_task_plan_step_bindings",
+        (
+            """CREATE TABLE telegram_task_plan_bindings (
+                binding_id TEXT PRIMARY KEY CHECK (length(binding_id) = 36),
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                telegram_client_id TEXT NOT NULL REFERENCES telegram_clients(client_id) ON DELETE CASCADE,
+                hub_plan_id TEXT NOT NULL REFERENCES agent_work_order_plans(plan_id) ON DELETE CASCADE,
+                el_ai_plan_id TEXT NOT NULL CHECK (length(el_ai_plan_id) = 36),
+                step_id TEXT NOT NULL CHECK (length(step_id) BETWEEN 1 AND 120),
+                task_id TEXT NOT NULL UNIQUE REFERENCES tasks(task_id) ON DELETE CASCADE,
+                task_type TEXT NOT NULL CHECK (length(task_type) BETWEEN 1 AND 80),
+                required_capabilities_json TEXT NOT NULL CHECK (length(required_capabilities_json) <= 4096),
+                verifies_criteria_json TEXT NOT NULL CHECK (length(verifies_criteria_json) <= 4096),
+                step_digest TEXT NOT NULL CHECK (
+                    length(step_digest) = 64 AND step_digest NOT GLOB '*[^a-f0-9]*'
+                ),
+                task_description_digest TEXT NOT NULL CHECK (
+                    length(task_description_digest) = 64 AND task_description_digest NOT GLOB '*[^a-f0-9]*'
+                ),
+                created_at TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                CHECK (expires_at > created_at),
+                UNIQUE(owner_user_id, telegram_client_id, hub_plan_id, el_ai_plan_id, step_id)
+            )""",
+            "CREATE INDEX idx_telegram_task_plan_bindings_owner_expiry ON telegram_task_plan_bindings(owner_user_id, expires_at)",
+            "CREATE INDEX idx_telegram_task_plan_bindings_plan ON telegram_task_plan_bindings(owner_user_id, telegram_client_id, hub_plan_id, el_ai_plan_id, created_at)",
+        ),
+    ),
 )
 
 
