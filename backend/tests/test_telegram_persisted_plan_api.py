@@ -350,3 +350,40 @@ def test_persisted_telegram_plan_endpoints_publish_separate_versioned_contracts(
         components["TelegramAgentPlanTaskBindingResponse"]["properties"]["contract_version"]["const"]
         == "telegram_task_plan_binding.v1"
     )
+
+
+def test_binding_reconciliation_rejects_an_expired_persisted_plan(tmp_path, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    owner = "telegram-binding-expired"
+    client_id = str(uuid4())
+    repository = _database(tmp_path, owner, client_id)
+    monkeypatch.setattr(
+        telegram_routes,
+        "get_settings",
+        lambda: SimpleNamespace(database_path=repository.database_path),
+    )
+    monkeypatch.setattr(telegram_routes, "load_payload_key", lambda: KEY)
+    monkeypatch.setattr(telegram_routes, "preview_telegram_agent_plan", lambda *_args: _preview())
+    identity = SimpleNamespace(owner_user_id=owner, client_id=client_id)
+    plan = telegram_routes.create_telegram_agent_plan(
+        telegram_routes.TelegramAgentPlanPersistRequest(goal="Prepare a bounded review plan"),
+        identity,
+        Response(),
+    )
+    expired_at = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+    with repository._connection() as connection:
+        connection.execute(
+            "UPDATE agent_work_order_plans SET expires_at = ? WHERE plan_id = ?",
+            (expired_at, str(plan.hub_plan_id)),
+        )
+
+    with pytest.raises(HTTPException) as error:
+        telegram_routes.list_telegram_agent_plan_bindings(
+            UUID(str(plan.hub_plan_id)),
+            uuid4(),
+            identity,
+            Response(),
+        )
+
+    assert error.value.status_code == 410
