@@ -150,6 +150,8 @@ class RegionProfile(BaseModel):
             assert self.review_expires_at is not None
             if self.review_expires_at <= self.reviewed_at:
                 raise ValueError("review_expires_at must be later than reviewed_at")
+            if self.reviewed_by == self.policy_owner:
+                raise ValueError("policy owner cannot independently review its own policy")
         return self
 
 
