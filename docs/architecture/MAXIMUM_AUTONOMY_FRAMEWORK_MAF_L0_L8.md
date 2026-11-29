@@ -1,0 +1,59 @@
+# Maximum Autonomy Framework (MAF-L0..MAF-L8)
+
+Date: 2026-11-29  
+Implementation branch: `feat/maximum-autonomy-framework-20261129`  
+Status: initial server-side assessment layer implemented; higher levels remain evidence-gated.
+
+## Identifier and ownership boundary
+
+The autonomy maturity identifiers in this framework are **MAF-L0 through MAF-L8**. They are not interchangeable with the existing ELAG-L0 through ELAG-L19 device-agent phases, nor with H/E/ML/other roadmap phase identifiers.
+
+The framework is implemented in `backend/mrhub/security/autonomy.py`. Agent plan responses expose the assessment under `plan.autonomy` through `AgentCore.plan()`.
+
+## Safety invariant
+
+An autonomy level is a descriptive capability assessment, not an authorization grant. It cannot grant permissions, bypass tool allowlists, create approval receipts, authorize deployments, or override owner policy. Every action continues to pass through the existing server-owned policy engine, current owner permission grants, action-bound approval receipts, typed tool registry, workflow validation, and execution controls.
+
+The assessment is computed from trusted server-side evidence. It is not accepted from model output or request payload. Missing evidence fails closed. A higher level is reported only when every lower-level gate is verified.
+
+## L0-L8 assessment
+
+| Level | Capability | Evidence required to mark verified | Current status |
+|---|---|---|---|
+| MAF-L0 | Observation | Runtime can inspect and report state | Existing foundations; baseline |
+| MAF-L1 | Recommendation | Validated planning/recommendation path | Implemented in AgentCore plan assessment |
+| MAF-L2 | Assisted execution | Verified successful single-step execution evidence, with policy/permission/approval checks | Not yet wired into MAF evidence |
+| MAF-L3 | Bounded workflow | End-to-end verified execution of a pre-authorized bounded workflow | Not yet wired into MAF evidence |
+| MAF-L4 | Multi-step task autonomy | Multi-step completion, failure handling, recovery and reconciliation evidence | Not yet wired into MAF evidence |
+| MAF-L5 | Cross-project autonomy | Verified coordination across independently governed project runtimes | Not yet wired into MAF evidence |
+| MAF-L6 | Adaptive operational autonomy | Verified replanning/resource allocation under explicit budgets and policy constraints | Not yet wired into MAF evidence |
+| MAF-L7 | Research and invention autonomy | Reproducible research, prototype, experiment and evaluation evidence | Not yet wired into MAF evidence |
+| MAF-L8 | Autonomous ecosystem evolution | Controlled implementation, tests, approvals, release, monitoring and rollback evidence across the ecosystem | Not yet wired into MAF evidence |
+
+## Current implementation details
+
+- Immutable, strict Pydantic evidence and assessment models.
+- Explicit level names and stable `MAF-L` identifier prefix.
+- Contiguous-gate evaluation: a later true flag cannot skip a missing lower-level gate.
+- Plan readiness and registered tools are deliberately not treated as proof of execution.
+- AgentCore currently reports MAF-L1 when its planning path completes; it does not claim L2+ merely because a plan is executable.
+- New tests cover the default baseline, full L8 evidence, missing intermediate gates, and the distinction between planning readiness and verified execution.
+
+## Remaining integration work
+
+1. Persist signed/traceable execution evidence from workflow lifecycle events and bind it to workflow/run IDs.
+2. Promote L2/L3 only from verified completed executions, not from plan-time estimates.
+3. Connect recovery, idempotency and reconciliation evidence for L4.
+4. Define cross-project trust boundaries and explicit project-to-project grants for L5.
+5. Connect budgeted replanning and resource accounting for L6.
+6. Integrate the model/research registry and reproducible experiment records for L7.
+7. Implement staged rollout, health monitoring, rollback and post-release verification for L8.
+8. Add an authenticated read-only ecosystem autonomy status endpoint and operational dashboard.
+
+## Acceptance criteria
+
+- No model-supplied autonomy level is trusted.
+- No autonomy assessment mutates permissions or executes tools.
+- Missing or inconsistent evidence never increases the level.
+- Plan responses retain all existing fields and add only the `autonomy` object.
+- Existing policy and approval enforcement remains authoritative.
