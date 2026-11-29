@@ -217,15 +217,15 @@ def build_source_inventory(root: Path, *, max_hash_bytes: int = 50 * 1024 * 1024
         "dependencies": dependencies,
         "assets": assets,
         "limitations": [
-            "Every dependency and asset defaults to NOT_REVIEWED; "
-            "metadata is not license approval.",
+            ("Every dependency and asset defaults to NOT_REVIEWED; "
+             "metadata is not license approval."),
             "yarn.lock and pnpm-lock.yaml are detected but not parsed by this version.",
-            "Python installed-distribution inventory remains a separate command and "
-            "must be run in the target build environment.",
-            "Gradle lockfiles do not contain authoritative license data; dependency "
-            "coordinates require separate license research.",
-            "Assets above max_hash_bytes are recorded without a digest and must be "
-            "hashed in a suitable controlled process.",
+            ("Python installed-distribution inventory remains a separate command and "
+             "must be run in the target build environment."),
+            ("Gradle lockfiles do not contain authoritative license data; dependency "
+             "coordinates require separate license research."),
+            ("Assets above max_hash_bytes are recorded without a digest and must be "
+             "hashed in a suitable controlled process."),
             "Files outside the recognized extensions and lockfile formats are not represented.",
             "This report is discovery evidence, not a legal opinion or proof of ownership.",
         ],
