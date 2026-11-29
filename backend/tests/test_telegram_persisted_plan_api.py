@@ -535,11 +535,17 @@ def test_binding_reconciliation_rejects_an_expired_persisted_plan(tmp_path, monk
         identity,
         Response(),
     )
-    expired_at = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+    now = datetime.now(UTC)
+    created_at = (now - timedelta(seconds=2)).isoformat()
+    expired_at = (now - timedelta(seconds=1)).isoformat()
     with repository._connection() as connection:
         connection.execute(
-            "UPDATE agent_work_order_plans SET expires_at = ? WHERE plan_id = ?",
-            (expired_at, str(plan.hub_plan_id)),
+            """
+            UPDATE agent_work_order_plans
+            SET created_at = ?, expires_at = ?
+            WHERE plan_id = ?
+            """,
+            (created_at, expired_at, str(plan.hub_plan_id)),
         )
 
     with pytest.raises(HTTPException) as error:
