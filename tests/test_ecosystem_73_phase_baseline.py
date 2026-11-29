@@ -114,3 +114,24 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
     assert "not a claim that every listed test was executed successfully" in section
     assert "Physical Windows/Android offline acceptance" in section
     assert "production/Preview" in section or "Production/Preview" in section
+
+def test_g3_has_sequence_diagrams_for_all_twelve_use_cases_and_verified_routes() -> None:
+    """Keep all catalogue use cases represented and tie implemented paths to source."""
+    docs = ROADMAP.parents[1]
+    diagrams = (docs / "architecture" / "USE_CASE_SEQUENCE_DIAGRAMS.md").read_text(
+        encoding="utf-8"
+    )
+    actual = re.findall(r"^## UC-(\\d{2}) ", diagrams, re.MULTILINE)
+    assert actual == [f"{index:02d}" for index in range(1, 13)]
+    for route in (
+        "/agent/work-orders/analyze",
+        "/agent/workflows/{workflow_id}/resume-check",
+        "/integrations/telegram/exchange",
+        "/devices/pairing-challenges",
+        "/v1/assistant/chat",
+        "/capabilities/candidates",
+        "/tools/{tool_name}/invoke",
+        "/agent/work-orders/plans/{plan_id}/evidence/evaluate",
+    ):
+        assert route in diagrams
+    assert "Missing or stale evidence is never interpreted as success" in diagrams
