@@ -392,3 +392,63 @@ def test_model_artifact_cannot_be_released_when_benchmark_or_safety_gate_fails()
         json={"release_evidence_ref": "evidence/release.md"},
     )
     assert release.status_code == 409
+
+
+def test_expired_dataset_is_blocked_from_new_experiments_benchmarks_and_verification():
+    client = authenticated_client()
+    dataset = _create_approved_synthetic_dataset(client, name="retention-controlled-dataset")
+    artifact = client.post(
+        "/ml-lab/models/artifacts",
+        json={
+            "name": "retention-test-model",
+            "version": "1",
+            "origin": "external",
+            "artifact_sha256": "7" * 64,
+            "license_id": "Apache-2.0",
+        },
+    )
+    assert artifact.status_code == 201
+    benchmark = client.post(
+        "/ml-lab/benchmarks",
+        json={
+            "artifact_id": artifact.json()["artifact_id"],
+            "dataset_id": dataset["dataset_id"],
+            "task_name": "retention-test",
+            "metric_name": "accuracy",
+            "metric_value": 0.8,
+            "metric_unit": "ratio",
+            "evaluator_version": "v1",
+            "config_sha256": "8" * 64,
+            "random_seed": 1,
+        },
+    )
+    assert benchmark.status_code == 201
+
+    with sqlite3.connect(get_settings().database_path) as connection:
+        connection.execute(
+            "UPDATE ml_datasets SET retention_until = '2020-01-01' WHERE dataset_id = ?",
+            (dataset["dataset_id"],),
+        )
+
+    experiment = client.post(
+        "/ml-lab/experiments",
+        json={
+            "phase": "ML8",
+            "experiment_kind": "fine_tuning",
+            "name": "must-not-use-expired-data",
+            "hypothesis": "Expired datasets are blocked at use time.",
+            "config": {"method": "adapter"},
+            "environment": {"runtime": "test"},
+            "dataset_ids": [dataset["dataset_id"]],
+        },
+    )
+    assert experiment.status_code == 409
+
+    blocked_benchmark = client.post(
+        f"/ml-lab/benchmarks/{benchmark.json()['benchmark_id']}/verify",
+        json={"evidence_ref": "evidence/too-late.json"},
+    )
+    assert blocked_benchmark.status_code == 409
+    assert client.get(
+        f"/ml-lab/benchmarks?artifact_id={artifact.json()['artifact_id']}"
+    ).json()["items"][0]["verification_status"] == "reported"
