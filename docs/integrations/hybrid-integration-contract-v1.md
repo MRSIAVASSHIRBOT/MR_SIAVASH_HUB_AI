@@ -63,17 +63,17 @@ A future authenticated owner console would require a separately designed server-
 
 The Hub currently uses FastAPI's `detail` error envelope for HTTP exceptions. Consumers should map status codes to safe user-facing messages and must not expose internal exception text or credential material.
 
-The private EL_AI ↔ Hub observability contract distinguishes a per-operation request ID from a stable Bridge-job correlation ID:
+The private EL_AI ↔ Hub observability contract distinguishes a per-operation request ID from a stable EL_AI task/job correlation ID:
 
 - EL_AI generates a canonical lowercase UUIDv4 for each logical Hub operation. If an authorized operation receives HTTP 401, EL_AI performs one bounded recovery: it refreshes credentials through a separate request with its own request ID, then replays the original operation at most once with the original request ID. A second 401 is surfaced to the caller; no generic retries or backoff are performed.
 - Hub accepts canonical lowercase UUID versions 1–8. Missing, malformed, noncanonical, or unsupported values are replaced with a server-generated UUIDv4.
 - Hub stores the canonical per-operation value at `request.state.request_id` and returns it in the response `X-Request-ID` header for handled HTTP responses.
-- Hub stores the validated Bridge-job context separately at `request.state.correlation_id`; it is diagnostic metadata only and is not echoed in the response.
+- Hub stores the validated EL_AI task-job context separately at `request.state.correlation_id`; it is diagnostic metadata only and is not echoed in the response.
 - Hub completion logs contain only `request_id`, `correlation_id`, HTTP `method`, route template, `status_code`, monotonic `duration_ms`, and the bounded `outcome` label.
 - EL_AI emits `hub_request_completed` with `request_id`, `correlation_id`, HTTP `method`, route template, `status_code`, monotonic `duration_ms`, and an `outcome` label. Dynamic task IDs are replaced by a route placeholder.
 - Neither side logs raw paths, query strings, request bodies, Telegram identities, task/client identifiers, or credentials.
-- The EL_AI Bridge consumer may send `X-Correlation-ID` from its task-local Bridge job UUID context. Hub accepts only canonical lowercase UUID versions 1–8, stores it at `request.state.correlation_id`, and records it in structured completion logs. Missing or invalid values fall back to that operation's `request_id`; invalid raw input is never logged or echoed.
-- The stable `correlation_id` is separate from `request_id`: multiple Hub calls made for one Bridge job may share the former while each HTTP operation keeps its own request ID. Requests without a valid Bridge correlation ID use their own request ID as the local diagnostic correlation value.
+- The EL_AI internal task consumer may send `X-Correlation-ID` from its task-local task-local job UUID context. Hub accepts only canonical lowercase UUID versions 1–8, stores it at `request.state.correlation_id`, and records it in structured completion logs. Missing or invalid values fall back to that operation's `request_id`; invalid raw input is never logged or echoed.
+- The stable `correlation_id` is separate from `request_id`: multiple Hub calls made for one Bridge job may share the former while each HTTP operation keeps its own request ID. Requests without a valid EL_AI task correlation ID use their own request ID as the local diagnostic correlation value.
 - Correlation metadata is diagnostic only. It does not identify an owner, authenticate a caller, grant a scope, change idempotency behavior, or authorize task/tool execution.
 
 The public website Gateway remains a separate public-only path. Its outbound requests may carry an independently generated request ID, but this does not create a route to the private Hub or imply shared request context.
@@ -104,8 +104,8 @@ The machine-readable `security_model` block in the v1 manifest records the imple
 
 - Hub pairing is authoritative for the owner, Telegram identity, and paired client. The default grant remains `status:read`; each private route enforces its declared scope and owner pairing.
 - The Hub policy engine fails closed for prohibited risk and missing required permissions. High-risk or external-side-effect actions require explicit approval; a capability name or diagnostic identifier does not grant authority.
-- Request IDs and Bridge correlation IDs are diagnostic metadata only. They do not establish ownership, authorization, or idempotency.
+- Request IDs and EL_AI task correlation IDs are diagnostic metadata only. They do not establish ownership, authorization, or idempotency.
 - The Website Gateway remains public-only. It cannot call private Hub APIs, receive Hub credentials, or receive private owner context; the browser cannot hold Hub credentials.
 - Hub credentials must not appear in URLs or logs. EL_AI uses an explicitly trusted OS keyring or an AES-256-GCM encrypted file with a secret-manager-injected key; plaintext fallback is disabled.
 
-This is a contract and regression-test slice for X8, not a full ecosystem security certification. Consumer-side alignment in EL_AI, Website, and EL_IR_BOT, live secret-store verification, and the complete security acceptance matrix remain separate Definition-of-Done requirements.
+This is a contract and regression-test slice for X8, not a full ecosystem security certification. Consumer-side alignment in EL_AI and the public Website, live secret-store verification, and the complete security acceptance matrix remain separate Definition-of-Done requirements. EL_IR_BOT is outside the active portfolio and is not a contract consumer.

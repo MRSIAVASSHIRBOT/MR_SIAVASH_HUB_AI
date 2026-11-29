@@ -39,6 +39,7 @@ from mrhub.api.routes.knowledge import router as knowledge_router
 from mrhub.api.routes.knowledge_evaluation import router as knowledge_evaluation_router
 from mrhub.api.routes.media import router as media_router
 from mrhub.api.routes.memory import router as memory_router
+from mrhub.api.routes.ml_lab import router as ml_lab_router
 from mrhub.api.routes.models import router as models_router
 from mrhub.api.routes.nexus import router as nexus_router
 from mrhub.api.routes.platform import router as platform_router
@@ -193,6 +194,7 @@ def create_app() -> FastAPI:
     include_api_router(research_router)
     include_api_router(projects_router)
     include_api_router(models_router)
+    include_api_router(ml_lab_router)
     include_api_router(nexus_router)
     include_api_router(memory_router)
     include_api_router(media_router)

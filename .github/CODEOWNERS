@@ -1,3 +1,7 @@
-# Route code and documentation ownership/review requests to the project maintainer.
-# This requests review; it is not a technical or legal anti-copying mechanism.
+# Repository-level ownership. Branch protection must still enforce the required review.
 * @MRSIAVASSHIRBOT
+
+/.github/ @MRSIAVASSHIRBOT
+/backend/ @MRSIAVASSHIRBOT
+/docs/ @MRSIAVASSHIRBOT
+/tests/ @MRSIAVASSHIRBOT

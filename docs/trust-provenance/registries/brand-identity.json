@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "registry_id": "MR-SIAVASH-BRAND-IDENTITY",
+  "ecosystem": {
+    "canonical_name": "MR_SIAVASH AI ECOSYSTEM",
+    "primary_identity_claim": "MR_SIAVASH_IR_BOT",
+    "status": "OWNER_REVIEW_REQUIRED",
+    "note": "Identity and author-attribution strings are recorded from repository declarations; legal ownership and official-channel verification are not independently established."
+  },
+  "products": [
+    {
+      "name": "MR_SIAVASH_HUB_AI",
+      "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+      "role": "Central intelligence, orchestration, policy and shared evidence",
+      "identity_status": "REPOSITORY_VERIFIED",
+      "owner_review_status": "PENDING"
+    },
+    {
+      "name": "MR_SIAVASH_EL_AI",
+      "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
+      "role": "Personal conversational agent and Telegram interface",
+      "identity_status": "REPOSITORY_VERIFIED",
+      "owner_review_status": "PENDING"
+    },
+    {
+      "name": "MR_SIAVASH_EL_AGENT",
+      "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
+      "role": "Local Windows and Android execution runtime",
+      "identity_status": "REPOSITORY_VERIFIED",
+      "owner_review_status": "PENDING"
+    },
+    {
+      "name": "MR_SIAVASH_AI",
+      "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
+      "role": "Public digital identity, website and learning workspace",
+      "identity_status": "REPOSITORY_VERIFIED",
+      "owner_review_status": "PENDING"
+    }
+  ],
+  "official_channels": [],
+  "brand_assets": [],
+  "registry_policy": {
+    "empty_arrays_mean": "NOT_INVENTORIED",
+    "required_fields_for_asset": [
+      "asset_id",
+      "name",
+      "asset_type",
+      "sha256",
+      "source_reference",
+      "creator_or_contributor",
+      "creation_date",
+      "rights_basis",
+      "license_or_permission_evidence",
+      "approved_uses",
+      "reviewer",
+      "review_date",
+      "status"
+    ]
+  }
+}

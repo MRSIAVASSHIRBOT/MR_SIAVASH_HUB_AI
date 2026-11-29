@@ -22,7 +22,16 @@ Use **NOT REVIEWED**, **NEEDS EVIDENCE**, **OWNER DECISION REQUIRED**, **ACCEPTE
 | L-03 | Inventory third-party code, libraries, assets, fonts, datasets and model terms | Dependency/asset inventory, license compatibility review, attribution obligations and model/provider use restrictions | Product maintainers + qualified adviser | NEEDS EVIDENCE |
 | L-04 | Define contribution and redistribution rules | Contributor permission/provenance process, third-party contribution rules, and release attribution | Ecosystem owner | OWNER DECISION REQUIRED |
 
-**Existing evidence:** HUB COPYRIGHT.md records that no project-wide open-source license has been selected or granted. This is a recorded project status, not an independent legal assessment.
+**Existing source evidence — 2026-11-29 (not a legal opinion):**
+
+| Product | Exact source evidence observed | Interpretation / required owner decision |
+|---|---|---|
+| HUB | `COPYRIGHT.md` states that no project-wide open-source license has been selected or granted; attribution notice says all rights reserved | Keep L-02 OWNER DECISION REQUIRED; do not infer reuse or redistribution permission from public GitHub visibility |
+| EL_AI | No root LICENSE / LICENCE / NOTICE / COPYRIGHT file; `pyproject.toml` does not declare a license field | Licensing status is not evidenced by repository metadata; owner must select or explicitly retain a documented licensing position and seek qualified review |
+| EL_AGENT | `pyproject.toml` declares `license = { text = "MIT" }`, but no root LICENSE / LICENCE / NOTICE / COPYRIGHT file exists | **Metadata/document mismatch.** Treat redistribution permission as unverified; owner/qualified adviser must confirm whether MIT is intentional, correct the metadata or add an authorized license text before release |
+| MR_SIAVASH_AI | README's License section states that no license has been granted yet; no root LICENSE / LICENCE / NOTICE / COPYRIGHT file exists | Keep L-02 OWNER DECISION REQUIRED; do not infer permission from the website or repository visibility |
+
+The file and metadata checks are point-in-time source observations on the exact audited default-branch revisions. They are not a copyright search, contributor-rights audit, third-party license compatibility review, or independent legal assessment. Any correction to package metadata or public legal wording remains an owner-controlled decision.
 
 ## 3. Privacy, data handling and user-facing disclosures
 
