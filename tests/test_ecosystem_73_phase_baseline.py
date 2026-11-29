@@ -36,19 +36,27 @@ def test_ecosystem_baseline_requires_integration_and_evidence_for_completion() -
     assert "EL_AGENT" in content
 
 
-def test_agent_companion_and_telegram_bridge_remain_distinct_products() -> None:
-    """Keep E11's device companion separate from the EL_IR_BOT transport bridge."""
+def test_legacy_73_phase_scope_is_explicitly_historical() -> None:
+    """The 73-phase plan is retained for history, not as the active portfolio."""
     content = ROADMAP.read_text(encoding="utf-8")
-    adr = (
-        ROADMAP.parents[1]
-        / "architecture"
-        / "decisions"
-        / "ADR-0046-four-repository-scope-and-agent-bridge-boundary.md"
-    ).read_text(encoding="utf-8")
+    assert "Historical baseline — active scope superseded 2026-11-27" in content
+    assert "Do not use B0–B11 as active scope" in content
+    governance = ROADMAP.parents[1] / "GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md"
+    active = governance.read_text(encoding="utf-8")
+    assert "ADR-0051" in active
+    assert "MR_SIAVASH_EL_AGENT" in active
+    assert "MR_SIAVASH_EL_IR_BOT" in active
 
-    assert "ADR-0046" in content
-    assert "EL_IR_BOT" in content
-    assert "EL_AGENT remains a separate fifth ecosystem product" in content
-    assert "EL_IR_BOT owns the Telegram edge transport" in adr
-    assert "EL_AGENT is a separate Windows/Android companion" in adr
-    assert "EL_AGENT features do not count as E11 completion" in adr
+
+def test_current_governance_contains_all_thirteen_phases_and_g10_g11_registers() -> None:
+    """Protect the canonical G0-G12 baseline and its portfolio/delivery indexes."""
+    governance = ROADMAP.parents[1] / "GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md"
+    content = governance.read_text(encoding="utf-8")
+    phase_table = content.split("| Phase | Title | Current status |", 1)[1].split("\n\n", 1)[0]
+    actual = re.findall(r"^\| (G\d+) \|", phase_table, re.MULTILINE)
+    assert actual == [f"G{index}" for index in range(13)]
+    assert "docs/product/PRODUCT_PORTFOLIO_CATALOG_G10.md" in content
+    assert "docs/management/PORTFOLIO_MILESTONE_REGISTER_G11.md" in content
+    assert (ROADMAP.parents[1] / "product" / "PRODUCT_PORTFOLIO_CATALOG_G10.md").is_file()
+    assert (ROADMAP.parents[1] / "management" / "PORTFOLIO_MILESTONE_REGISTER_G11.md").is_file()
+    assert "G0–G12 are not collectively complete" in content

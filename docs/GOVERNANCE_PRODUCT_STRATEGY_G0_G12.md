@@ -1,6 +1,6 @@
 # Ecosystem Governance & Product Strategy — G0–G12
 
-- **Baseline date:** 2026-11-27
+- **Baseline date:** 2026-11-29
 - **Portfolio:** four canonical products
 - **Canonical home:** `MR_SIAVASH_HUB_AI`
 - **Status:** Initial evidence-based governance baseline; G0–G12 are not collectively complete
@@ -150,42 +150,40 @@ A phase advances only when its deliverables are linked to source-of-truth artifa
 | G3 | [Use-Case Catalogue](architecture/USE_CASE_CATALOG.md) and [Sequence Diagrams](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) | Actors, primary/exception flows, trust-boundary sequences and acceptance invariants |
 | G5 | [Ownership RACI](governance/OWNERSHIP_RACI.md) | Product capability ownership, reserved owner decisions and independent assurance |
 | G9 | [Risk & Dependency Register](governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md) | Stable risk/dependency IDs, ratings, accountable roles, mitigations and closure gates |
-| G10/G11 | [Four-Product Technical Phase Inventory](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | 76 technical phases, dependencies, evidence posture and global Definition of Done |
-| G11 | [Delivery Management Standard](management/DELIVERY_MANAGEMENT_STANDARD.md) | Work Order lifecycle, priority, milestone model, release gates and progress evidence |
+| G10 | [Product Portfolio Catalogue](product/PRODUCT_PORTFOLIO_CATALOG_G10.md) and [Four-Product Technical Phase Inventory](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | Product promises, capability ownership, priorities and technical phase traceability |
+| G11 | [Delivery Management Standard](management/DELIVERY_MANAGEMENT_STANDARD.md) and [Portfolio Milestone Register](management/PORTFOLIO_MILESTONE_REGISTER_G11.md) | Work Orders, milestones, acceptance gates, release lifecycle and evidence tracking |
 | G11 | [Work Order Template](management/WORK_ORDER_TEMPLATE.md) and [Work Order Registry](management/ECOSYSTEM_WORK_ORDERS.md) | Reusable Work Order schema and initial owned governance backlog |
 | G12 | [Legal & Operational Readiness Checklist](governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) | Track IP/licensing, privacy/data handling, operations, backup/recovery, cost and live acceptance owner gates |
 
 The technical inventory contains 21 HUB phases (H0–H20), 15 EL_AI phases (E0–E14), 15 EL_AGENT phases (D0–D14), 15 Website phases (A0–A14) and 10 shared phases (X1–X10). Governance phases G0–G12 are separately tracked. The inventory deliberately declares no phase globally DONE until its specific acceptance criteria and exact-mainline evidence are reconciled.
 
-## 6. Repository and CI baseline — observed 2026-11-27
+## 6. Repository and CI baseline — observed 2026-11-29
 
-This is a GitHub source/CI snapshot. It does not establish live service, physical-device or production acceptance.
+This is a fresh GitHub source/tree/Actions metadata snapshot for the four canonical products. It does not establish live service, Telegram, Cloudflare Worker/D1, paid infrastructure or physical-device acceptance.
 
-| Repository | Current `main` SHA | Open PRs observed | Exact-head Actions evidence |
-|---|---|---:|---|
-| HUB | `4f684b8a8494ffe263db6769b312f884cd6df311` | #637 PromptForge, #636 portfolio status, #618 Draft Render isolation | Post-merge exact-main snapshot: 5/10 checks succeeded, 3 in progress and 2 queued; no failures observed at snapshot time |
-| EL_AI | `368cbdf808f9bde672edee4f8fef6ad3fe8e8577` | 0 | 4/4 checks succeeded |
-| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 0 | 5/5 checks succeeded |
-| MR_SIAVASH_AI | `2a37c00d06b34a29c78c8b6b3aa9da3f0dd6d00a` | #318 Dependabot workflow-action update | 8/8 checks succeeded |
+| Repository | Exact `main` SHA | Recursive tree blobs | Exact-head Actions |
+|---|---|---:|---:|
+| HUB | `cd166db6188385cffc5b811e8281836364206797` | 555 | 14/14 completed successfully |
+| EL_AI | `1de68a03b9e598c3140a4dda064f2e2207b979bf` | 117 | 5/5 completed successfully |
+| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 5/5 completed successfully |
+| MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8/8 completed successfully |
 
-All four `main` branches still report `protected=false`; passing CI does not replace owner/admin branch governance.
+All four recursive trees were returned with `truncated=false`. Blob counts are repository file entries, not a line-by-line source audit. The observed workflow inventory is HUB 7 workflows, EL_AI 4, EL_AGENT 2 and Website 8.
 
-Exact workflow run pages:
-- [HUB mainline checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/actions)
-- [EL_AI mainline checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/actions)
-- [EL_AGENT mainline checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/actions)
-- [MR_SIAVASH_AI mainline checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions)
+- **HUB:** Python `pyproject.toml`; CI, backend CI, Bandit, Scorecard, workflow security, Windows launcher validation and video-render integration workflows. Exact-head test matrix, Windows wheel smoke, runtime/startup smoke, FFmpeg integration and security/supply-chain checks all passed.
+- **EL_AI:** Python `pyproject.toml` and `cloudflare/telegram-edge/package.json`; CI, Telegram Edge workflow, Workflow Security and Scorecard checks all passed. Green CI is not live Telegram test-bot acceptance.
+- **EL_AGENT:** Python `pyproject.toml`, root/Android Gradle build files; Linux/Windows Python matrix and Android debug build/unit tests all passed. No physical Windows or Android device acceptance was performed.
+- **MR_SIAVASH_AI:** `cloudflare/gateway/package.json`; static-site/Pages, Gateway tests, Preview smoke, workflow security and supply-chain checks all passed. This does not prove current Cloudflare Production Worker or D1 state.
 
-### Repository governance finding
+The complete recursive trees contained no common dependency lockfiles at the inspected names/locations (`uv.lock`, `poetry.lock`, `Pipfile.lock`, `requirements*.txt`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, or `gradle.lockfile`). This does not select a dependency manager; each product needs a reproducible-install decision and clean-install evidence.
 
-All four current `main` branches report `protected=false`. Existing owner/admin tracking issues are:
+All four current `main` branches returned `protected=false`. Existing repository-owner/admin actions remain open: [HUB #304](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/issues/304), [EL_AI #5](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/issues/5), [EL_AGENT #27](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/issues/27), and [Website #70](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/issues/70). No branch-protection or ruleset settings were changed.
 
-- [HUB #304](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/issues/304)
-- [EL_AI #5](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/issues/5)
-- [EL_AGENT #27](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/issues/27)
-- [MR_SIAVASH_AI #70](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/issues/70)
+Exact workflow evidence is available from the [HUB](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/actions), [EL_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/actions), [EL_AGENT](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/actions), and [Website](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions) Actions pages. Individual checks were read against the exact `main` SHAs listed above.
 
-No branch protection was changed by this baseline. The owner/admin must configure and independently verify required checks, PR review policy, force-push/deletion restrictions and any appropriate bypass rules. CI success does not compensate for unprotected main branches.
+### Historical exact-main source/CI checkpoint — 2026-11-27
+
+The earlier table below is retained as a dated historical record. It is not the current repository baseline and must not be used for release decisions.
 
 ## 7. G9 risk summary — detailed register is authoritative
 
@@ -194,7 +192,7 @@ The canonical G9 record is the [Ecosystem Risk & Dependency Register](governance
 | ID | Risk summary | Priority / status | Next control |
 |---|---|---|---|
 | R-01 | Main-branch governance is not enforced across the four repositories | P1 / OWNER GATE | Owner/admin configures and independently verifies rulesets and exact required checks |
-| R-02 | Four-product scope correction is not yet canonical on main | P1 / MITIGATING | Review and merge ADR-0051/G0–G12 and align current entry points |
+| R-02 | Legacy scope language still conflicts with the accepted portfolio in the EL_AI Telegram catalogue and open proposal PR #670 | P1 / MITIGATING | Align the EL_AI catalogue with ADR-0051; keep #670 on hold unless a superseding owner decision is accepted |
 | R-03 | CI evidence can be mistaken for live/runtime/production acceptance | P1 / OPEN | Keep source, CI, integration, device, external provider and deployment evidence distinct |
 | R-04 | Cross-product identity, authorization or private-data boundaries can drift | P1 / OPEN | Maintain versioned least-privilege contracts and negative security tests |
 | R-05 | Paid infrastructure may be provisioned before cost approval | P1 / OWNER GATE | Keep paid infrastructure draft/unprovisioned until explicit billing-owner approval |
@@ -224,17 +222,17 @@ The executable delivery workflow, milestone/release gates and Work Order fields 
 
 ## 9. Immediate execution queue
 
-1. **Merge the scope correction:** review ADR-0051 and this G0–G12 baseline; then make the four-product boundary the canonical portfolio source.
-2. **Reconcile architecture docs:** apply the logical-layer model and ensure the PAIOS target architecture no longer treats EL_IR_BOT as an active component.
-3. **Retire stale active-roadmap assumptions:** preserve the old 73-phase/legacy roadmap as historical evidence, but do not execute its B0–B11 or legacy migration tasks.
-4. **Complete G0–G3:** approve measurable vision/product outcomes, requirements and actor-based use cases.
-5. **Complete G6–G8:** deepen per-repository inventories, align and verify engineering standards, and review/record architecture decisions before dependent implementation.
-6. **Operate G9–G11:** maintain the canonical risk register, reconcile the 76 technical phases against exact mainline evidence, and adopt the Work Order/milestone/release lifecycle across the four repositories.
-7. **Close G12 owner actions:** legal/privacy/cost/operational review and real environment/device acceptance before any production-impacting release.
+1. **Resolve the remaining portfolio-scope drift:** align the EL_AI Telegram catalogue with accepted ADR-0051 and keep conflicting, unaccepted scope proposals on hold.
+2. **Close G2/G3 traceability:** reconcile every requirement and use case to its owning product, concrete API/schema, Work Order, executable positive/negative test and current exact-SHA evidence.
+3. **Complete G0/G1 and G5 owner review:** approve measurable outcome targets and portfolio priorities when representative baseline data exists; name accountable maintainers and release operators.
+4. **Advance G6/G7:** finish module/config/dependency inventories, clean-install reproducibility, required-check mapping, immutable action pinning and branch-governance enforcement.
+5. **Finish G8/G9 governance:** preserve historical ADR identities while completing backward-compatible aliases; refresh risk owners, ratings and dated closure decisions.
+6. **Operate G10/G11:** review the capability catalogue and milestone exit gates, then link each active increment to a bounded Work Order and acceptance evidence.
+7. **Close G12 only through owner/operator/legal evidence:** licensing, privacy, cost, backup/restore, incident/rollback and live/device acceptance remain explicit gates.
 
 ## 10. Evidence limitations
 
-- The repository snapshot and workflow conclusions above are based on GitHub metadata and Actions results observed on 2026-11-27.
+- The current repository snapshot and exact-head workflow conclusions above are based on GitHub metadata and Actions results observed on 2026-11-29; older snapshots are historical.
 - No private environment values, credentials or secret contents were inspected.
 - A successful workflow is evidence only for the checks that workflow performed.
 - No live Telegram message flow, physical Windows/Android acceptance, remote database mutation, paid infrastructure provisioning or production deployment is claimed by this document.

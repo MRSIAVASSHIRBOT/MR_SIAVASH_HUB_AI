@@ -8,6 +8,8 @@ An integrated, modular AI workspace designed for local-first and hybrid executio
 
 ## Product direction
 
+**Governance & portfolio:** [G0–G12 baseline](docs/GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md) · [G10 Product Portfolio Catalogue](docs/product/PRODUCT_PORTFOLIO_CATALOG_G10.md) · [G11 Milestone Register](docs/management/PORTFOLIO_MILESTONE_REGISTER_G11.md) · [G6 Repository Baseline](docs/governance/REPOSITORY_BASELINE_G6.md) · [G7 Engineering Standards](docs/governance/ENGINEERING_STANDARDS_MATRIX_G7.md) · [G8 ADR Index](docs/architecture/ADR_INDEX.md) · [G9 Risk Register](docs/governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md)
+
 **Current coordinated source/CI checkpoint:** [2026-11-25 repository status and integration gates](docs/PROJECT_STATUS.md).
 MR_SIAVASH_HUB_AI combines a shared intelligence core with specialist capabilities for agents, memory, workflows, developer assistance, content production, integrations, and defensive security.
 

@@ -1,6 +1,6 @@
 # Engineering Standards & CI Matrix — G7
 
-- **Baseline:** 2026-11-27
+- **Baseline:** 2026-11-29
 - **Portfolio:** HUB, EL_AI, EL_AGENT, MR_SIAVASH_AI
 - **Authority:** [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
 - **Governance:** [G0–G12](../GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md)
@@ -97,3 +97,17 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 - Re-review the matrix after material CI/toolchain changes.
 
 Until those controls are enforced and independently verified, G7 remains PARTIAL.
+
+
+## 6. Exact-main evidence refresh — 2026-11-29
+
+| Product | Exact `main` SHA | Completed exact-head checks |
+|---|---|---:|
+| HUB | `cd166db6188385cffc5b811e8281836364206797` | 14/14 successful |
+| EL_AI | `1de68a03b9e598c3140a4dda064f2e2207b979bf` | 5/5 successful |
+| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 5/5 successful |
+| MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 8/8 successful |
+
+All four branches remain `protected=false`. Green checks improve source/CI evidence freshness but do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
+
+Previously recorded standards gaps remain active: EL_AGENT workflow action references require immutable-SHA review; Python lint/format policy is not yet demonstrably consistent; Website static-site quality/accessibility coverage needs a complete workflow-to-requirement map; dependency installation must be reproducible; and repository administrators must configure and read back effective branch rules. G7 therefore remains PARTIAL.

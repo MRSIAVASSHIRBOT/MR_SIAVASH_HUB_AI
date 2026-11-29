@@ -1,6 +1,6 @@
 # Architecture Decision Index — G8
 
-- **Baseline:** 2026-11-27
+- **Baseline:** 2026-11-29
 - **Owner:** HUB architecture / ecosystem owner
 - **Scope:** HUB, EL_AI, EL_AGENT, MR_SIAVASH_AI and shared contracts
 - **Authority:** [ADR-0051 — four-product ecosystem scope](decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
@@ -30,7 +30,11 @@ Rules:
 | [decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md](decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md) | Four-repository scope and Agent/Bridge boundary | Accepted historically; **superseded for current portfolio scope** | **Identifier collision:** shares number 0046 with WorkOrder evidence ADR; its EL_IR_BOT scope is historical only |
 | [decisions/ADR-0047-process-local-http-request-metrics.md](decisions/ADR-0047-process-local-http-request-metrics.md) | Bounded process-local HTTP request metrics | Accepted | H15; **retain ADR-0047 for this existing decision** |
 | [decisions/ADR-0050-paios-product-boundaries-and-agent-runtime.md](decisions/ADR-0050-paios-product-boundaries-and-agent-runtime.md) | PAIOS product boundaries and replaceable agent runtime | Proposed (runtime architecture only) | Product-taxonomy/legacy-Bridge assumptions superseded by ADR-0051; remaining runtime proposal remains reviewable |
-| [decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md](decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) | Four-product ecosystem scope and Telegram ownership | Accepted by ecosystem owner; repository integration pending review | Current portfolio authority; supersedes conflicting product-scope assumptions in ADR-0046 and ADR-0050 |
+| [decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md](decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) | Four-product ecosystem scope and Telegram ownership | Accepted by ecosystem owner; merged to HUB main in PR #639 on 2026-11-27 | Current portfolio authority; supersedes conflicting product-scope assumptions in ADR-0046 and ADR-0050 |
+
+### Unmerged proposal requiring explicit scope reconciliation
+
+HUB PR [#670](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/670) proposes ADR-0052 to add `MR_SIAVASH_EL_IR_BOT` as a supporting capability repository. This proposal is **not merged or accepted** and conflicts with the current accepted ADR-0051 boundary, which excludes that repository from active execution. Keep PR #670 on HOLD. It must not change the portfolio, capability ownership or integration plan unless the ecosystem owner explicitly accepts a superseding ADR after review.
 
 ## 3. Other HUB decisions
 
@@ -81,6 +85,6 @@ Until that Work Order is accepted, use the full relative path (or GitHub file UR
 
 ## 6. New ADR reservation
 
-- Highest newly assigned portfolio ADR: **ADR-0051**.
-- Next available candidate for a new HUB-wide ADR: **ADR-0052**, subject to confirming no concurrent reservation before creation.
+- Highest accepted portfolio ADR: **ADR-0051**.
+- ADR-0052 is reserved by unmerged proposal PR #670 and must not be reused while that proposal is open. Reserve a new portfolio ADR only after its disposition is explicit.
 - Product-local ADR sequences remain local to their repositories.
