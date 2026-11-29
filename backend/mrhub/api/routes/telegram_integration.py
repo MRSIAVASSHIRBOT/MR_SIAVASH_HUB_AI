@@ -1696,6 +1696,7 @@ def create_telegram_memory(
 
     stable_memory_id = uuid5(UUID(identity.client_id), f"telegram-memory-v1:{idempotency_key}")
     values = payload.model_dump()
+    values["category"] = payload.category.strip()
     values["verification_status"] = "user_authored"
     repository = MemoryRepository(get_settings().database_path)
     try:
