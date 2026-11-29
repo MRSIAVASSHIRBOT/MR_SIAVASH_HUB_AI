@@ -1202,7 +1202,7 @@ def _validate_work_order_plan_workflow_binding(
         metadata = _extract_persisted_plan_metadata(payload)
         work_order = WorkOrder.model_validate(payload["work_order"])
         awi_plan = ExecutionPlan.model_validate(payload["plan"])
-        revisions = _extract_persisted_plan_revisions(payload, work_order)
+        _extract_persisted_plan_revisions(payload, work_order)
         canonical = {
             "work_order": work_order.model_dump(mode="json"),
             "plan": awi_plan.model_dump(mode="json"),
