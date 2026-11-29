@@ -704,6 +704,7 @@ class WorkerEngine:
                 SELECT t.* FROM tasks AS t
                 LEFT JOIN worker_executions AS e ON e.task_id = t.task_id
                 WHERE t.status = ?
+                  AND t.task_type <> 'personal.todo'
                   AND (e.next_attempt_at IS NULL OR e.next_attempt_at <= ?)
                 ORDER BY
                     MIN(
