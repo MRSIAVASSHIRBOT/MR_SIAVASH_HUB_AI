@@ -1611,3 +1611,44 @@ def test_v60_adds_task_priority_and_deadline_without_changing_legacy_rows(
     assert saved.deadline_at is not None
     assert saved.deadline_at.isoformat() == "2026-11-28T09:00:00+00:00"
 
+
+
+def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_path):
+    connection = connect(tmp_path / "ml-lab-registry.sqlite3")
+    applied = SchemaMigrator(connection).migrate()
+
+    assert applied[-1] == 61
+    current_version = connection.execute(
+        "SELECT MAX(version) FROM schema_migrations"
+    ).fetchone()[0]
+    assert current_version == 61
+
+    tables = {
+        row["name"]
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        )
+    }
+    assert {
+        "ml_datasets",
+        "ml_experiments",
+        "ml_experiment_datasets",
+        "ml_model_artifacts",
+        "ml_benchmark_results",
+    } <= tables
+
+    dataset_columns = {
+        row["name"] for row in connection.execute("PRAGMA table_info(ml_datasets)")
+    }
+    assert {
+        "owner_user_id", "license_status", "consent_status", "content_sha256",
+        "quality_status", "lifecycle_status", "retention_until",
+    } <= dataset_columns
+
+    experiment_fk_targets = {
+        row["table"]
+        for row in connection.execute("PRAGMA foreign_key_list(ml_experiment_datasets)")
+    }
+    assert {"ml_experiments", "ml_datasets"} <= experiment_fk_targets
+
+    connection.close()
