@@ -59,6 +59,7 @@ def _workflow_snapshot(*, status="succeeded", tool_status="succeeded"):
         "status": status,
         "steps": [
             {
+                "step_id": "step-id-1",
                 "step_key": "step-1",
                 "step_kind": "provider_selection",
                 "status": "succeeded",
@@ -68,6 +69,7 @@ def _workflow_snapshot(*, status="succeeded", tool_status="succeeded"):
                 "attempt_count": 1,
             },
             {
+                "step_id": "step-id-2",
                 "step_key": "tool-1",
                 "step_kind": "safe_tool",
                 "status": tool_status,
@@ -75,6 +77,41 @@ def _workflow_snapshot(*, status="succeeded", tool_status="succeeded"):
                 "input_digest": "b" * 64,
                 "output_digest": "c" * 64 if tool_status == "succeeded" else None,
                 "attempt_count": 1,
+            },
+        ],
+        "step_attempts": [
+            {
+                "attempt_id": "tool-attempt-1",
+                "step_id": "step-id-2",
+                "step_key": "tool-1",
+                "attempt_number": 1,
+                "status": "succeeded",
+                "error_code": None,
+            },
+        ],
+        "tool_lifecycle_events": [
+            {
+                "event_type": "agent.workflow.tool.authorization_granted",
+                "outcome": "authorization_granted",
+                "metadata": {
+                    "step_id": "step-id-2",
+                    "attempt_id": "tool-attempt-1",
+                    "attempt_number": 1,
+                    "tool_name": "text.echo",
+                    "input_digest": "b" * 64,
+                },
+            },
+            {
+                "event_type": "agent.workflow.tool.succeeded",
+                "outcome": "succeeded",
+                "metadata": {
+                    "step_id": "step-id-2",
+                    "attempt_id": "tool-attempt-1",
+                    "attempt_number": 1,
+                    "tool_name": "text.echo",
+                    "input_digest": "b" * 64,
+                    "output_digest": "c" * 64,
+                },
             },
         ],
     }
@@ -178,20 +215,23 @@ def _recovered_workflow_snapshot():
     snapshot["step_attempts"] = [
         {
             "attempt_id": "attempt-1",
+            "step_id": "step-id-1",
             "step_key": "step-1",
             "attempt_number": 1,
             "status": "succeeded",
             "error_code": None,
         },
         {
-            "attempt_id": "attempt-2",
+            "attempt_id": "tool-attempt-1",
+            "step_id": "step-id-2",
             "step_key": "tool-1",
             "attempt_number": 1,
             "status": "failed",
             "error_code": "worker_interrupted",
         },
         {
-            "attempt_id": "attempt-3",
+            "attempt_id": "tool-attempt-2",
+            "step_id": "step-id-2",
             "step_key": "tool-1",
             "attempt_number": 2,
             "status": "succeeded",
