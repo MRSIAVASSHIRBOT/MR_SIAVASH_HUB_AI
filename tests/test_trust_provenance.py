@@ -130,3 +130,16 @@ def test_keygen_writes_encrypted_private_key_and_refuses_overwrite(tmp_path, mon
         serialization.load_pem_private_key(private.read_bytes(), password=b"wrong-passphrase")
     with pytest.raises(tp.ProvenanceError, match="overwrite"):
         tp._write_new_file(private, b"replacement")
+
+
+def test_verification_rejects_malformed_signed_payload(tmp_path, monkeypatch):
+    artifact = tmp_path / "artifact.bin"
+    artifact.write_bytes(b"original")
+    private, public = _keys(tmp_path)
+    envelope = tmp_path / "artifact.provenance.json"
+    _sign(monkeypatch, artifact, private, envelope)
+    data = json.loads(envelope.read_text(encoding="utf-8"))
+    data["payload"].pop("source_reference")
+    envelope.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(tp.ProvenanceError, match="missing required fields"):
+        tp.verify_artifact(artifact, envelope, public)
