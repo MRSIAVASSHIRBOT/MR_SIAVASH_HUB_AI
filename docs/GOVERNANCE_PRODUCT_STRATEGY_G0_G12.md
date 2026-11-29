@@ -201,7 +201,7 @@ All six G0–G12 / G7 / Trust & Provenance PRs in the current execution set are 
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 1 completed success; 9 queued (incomplete) |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 7 completed success; 1 Python 3.12 job queued |
 | EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 91 | 6/6 completed success |
-| MR_SIAVASH_AI | bcd5549c40b29f968ec73b657e8326cca28f2ae3 | 198 | 8/8 completed success |
+| MR_SIAVASH_AI | a0a859b92658c59dc11696cd2373f8636a5e5873 | 209 | 8/8 completed success |
 
 A subsequent HUB change added the governed ML research metadata registry (PR #682, migration version 61). A later direct commit briefly added `backend/mrhub/security/autonomy_evidence.py` without a reviewable PR; a follow-up revert removed exactly that one file. The four-product governance documents and Trust & Provenance core remain present on current HUB main. The current HUB main CI was queued at the last read and must complete before the latest head is considered green.
 
