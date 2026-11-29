@@ -39,6 +39,7 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 - AgentCore reports MAF-L1 when planning completes; it does not claim L2+ merely because a plan is executable.
 - AgentWorkflowRunner now attaches an assessment computed from its owner-scoped durable workflow snapshot. Verified successful single-step tool evidence can promote to MAF-L2; a fully successful dependency-closed workflow can promote to MAF-L3.
 - MAF-L4 now requires the entire successful MAF-L3 workflow, a complete contiguous checkpoint chain whose state digests are recomputed from the request digest and step outputs, and at least one durable `worker_interrupted` attempt followed by a later successful attempt. Ordinary retries and a successful terminal status do not qualify.
+- MAF-L5 now has a server-side evidence evaluator requiring two distinct authenticated product identities, matching owner/project/correlation/work-order lineage, valid non-expired evidence envelopes, and a server-computed explicit project-grant result. The product adapters and live grant-registry connection remain to be integrated.
 - Workflow snapshots now include owner-scoped checkpoint and step-attempt metadata from the durable recovery repository. No executable payloads are exposed.
 - New tests cover the default baseline, full L8 evidence, missing intermediate gates, and the distinction between planning readiness and verified execution.
 
@@ -46,7 +47,7 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 
 1. Extend workflow evidence with explicit policy-decision and approval-receipt verifier lineage for L2/L3 where applicable.
 2. Extend L4 with explicit independent reconciliation receipts for non-replayable external side effects; current L4 promotion covers safe interrupted-step recovery only.
-3. Define cross-project trust boundaries and explicit project-to-project grants for L5.
+3. Connect authenticated EL_AI/EL_AGENT/Website/EL_IR_BOT service adapters and the live project-grant registry to the L5 evaluator.
 4. Connect budgeted replanning and resource accounting for L6.
 5. Integrate the model/research registry and reproducible experiment records for L7.
 6. Implement staged rollout, health monitoring, rollback and post-release verification for L8.
