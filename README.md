@@ -20,6 +20,8 @@ The initial release is designed for one primary user while keeping clean boundar
 
 **Technical roadmap:** [76-phase four-product inventory](docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md).
 
+**Infrastructure program:** [INF0–INF16 execution and acceptance plan](docs/infrastructure/INFRASTRUCTURE_PROGRAM_INF0_INF16.md) · [Machine-readable acceptance matrix](docs/infrastructure/INFRASTRUCTURE_ACCEPTANCE_MATRIX.json).
+
 
 
 **Operational capabilities:** [AWI, GPI, CGI, PAIOS, gap detection, planning, self-evaluation, quality and security requirements](docs/OPERATIONAL_CAPABILITIES.md).
