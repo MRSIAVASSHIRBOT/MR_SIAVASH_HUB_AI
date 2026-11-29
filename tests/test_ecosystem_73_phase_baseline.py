@@ -182,6 +182,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "PR #36 merged" in g7
     assert "Keep #670 on HOLD" in risks
     assert "Default accountable owner:" in g10
+    assert "Draft PR #37" in g10 and "1 commit behind current main" in g10
     assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
     assert "X0–X23 registry PR #696 is proposed only" in g11
     assert "EL_AGENT PR #37" in g11 and "6/6 checks on its current head" in g11
