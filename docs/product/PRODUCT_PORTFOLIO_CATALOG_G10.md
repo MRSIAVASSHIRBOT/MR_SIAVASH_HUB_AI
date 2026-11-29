@@ -35,9 +35,11 @@ The current portfolio contains these four products only. The former `MR_SIAVASH_
 
 ## 3. Capability catalogue
 
-The rows below define stable portfolio-level capability IDs. Technical phase status, current source evidence and acceptance gates remain authoritative in [FOUR_PRODUCT_TECHNICAL_PHASES.md](../roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md). The “priority posture” is a planning recommendation, not an owner-approved delivery commitment.
+The rows below define stable portfolio-level capability IDs. Technical phase status, current source evidence and acceptance gates remain authoritative in [FOUR_PRODUCT_TECHNICAL_PHASES.md](../roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md). The “priority posture” is a planning recommendation, not an owner-approved delivery commitment. The default accountable roles are listed per product below; each active Work Order must still record one accountable assignee and capability-specific approval.
 
 ### 3.1 HUB — central intelligence and orchestration
+
+**Default accountable owner:** HUB Product Maintainer (`@MRSIAVASSHIRBOT`). Each capability-specific Work Order must still identify one accountable assignee, exact scope, dependencies and acceptance evidence.
 
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
@@ -52,6 +54,8 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 
 ### 3.2 EL_AI — personal assistant and Telegram
 
+**Default accountable owner:** EL_AI Product Maintainer (`@MRSIAVASSHIRBOT`). Telegram transport and user-facing delivery remain inside EL_AI under ADR-0051.
+
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
 | CAP-ELAI-01 | Identity, pairing, actor and conversation context | E1, E2, E13 | FR-ELAI-01/03/07; UC-03 | Owner, public and optional customer contexts remain distinct | P0/P1 — trust foundation |
@@ -63,6 +67,8 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 | CAP-ELAI-07 | Security, operations and release acceptance | E13, E14 | FR-ELAI-01/07; NFR-PRIV-01; UC-03/12 | Conversation and channel operation remain auditable and independently accepted | P1 — release foundation |
 
 ### 3.3 EL_AGENT — independent local/device execution
+
+**Default accountable owner:** EL_AGENT Product Maintainer (`@MRSIAVASSHIRBOT`). Device-local policy and acceptance remain product-owned; HUB integration is optional.
 
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
@@ -76,6 +82,8 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 
 ### 3.4 MR_SIAVASH_AI — public digital platform
 
+**Default accountable owner:** Website Product Maintainer (`@MRSIAVASSHIRBOT`). Public/private separation remains a non-negotiable product boundary.
+
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
 | CAP-WEB-01 | Digital identity, navigation and learning workspace | A0–A4 | FR-WEB-01/04; UC-09 | Visitors can find accurate public information and use learning/workspace experiences | P1 — core public path |
@@ -87,6 +95,8 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 | CAP-WEB-07 | Public release and operational readiness | A14 | NFR-REC-01; UC-12 | Release provenance, live health, migration, backup and rollback are verified | P1 — release gate |
 
 ### 3.5 Shared contracts and cross-product platform
+
+**Default coordinating accountable owner:** HUB Architecture / Integration Coordinator (`@MRSIAVASSHIRBOT`). Each provider and consumer maintainer remains responsible for its own implementation and conformance evidence; coordination does not transfer product ownership.
 
 | Capability ID | Capability family | Technical phases | Requirement references | Outcome |
 |---|---|---|---|---|
