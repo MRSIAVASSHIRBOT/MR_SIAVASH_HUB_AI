@@ -2392,6 +2392,7 @@ def get_telegram_agent_plan_execution_evidence(
                     "execution_status": "unknown",
                     "task_status": task.status.value,
                     "attempt_count": None,
+                    "result_digest": None,
                 })
                 continue
             finished_at = execution.get("finished_at")
@@ -2479,7 +2480,7 @@ def get_telegram_agent_plan_execution_evidence(
         metadata={
             "el_ai_plan_id": str(el_ai_plan_id),
             "step_count": len(steps),
-            "verified_binding_count": sum(item.get("status") == "verified" for item in steps),
+            "verified_binding_count": sum(item.get("binding_status") == "verified" for item in steps),
             "execution_succeeded_count": sum(
                 item.get("execution_status") == "succeeded" for item in steps
             ),
