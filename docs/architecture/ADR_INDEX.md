@@ -1,6 +1,6 @@
 # Architecture Decision Index — G8
 
-- **Baseline:** 2026-11-27
+- **Baseline:** 2026-11-29
 - **Owner:** HUB architecture / ecosystem owner
 - **Scope:** HUB, EL_AI, EL_AGENT, MR_SIAVASH_AI and shared contracts
 - **Authority:** [ADR-0051 — four-product ecosystem scope](decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
@@ -30,7 +30,7 @@ Rules:
 | [decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md](decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md) | Four-repository scope and Agent/Bridge boundary | Accepted historically; **superseded for current portfolio scope** | **Identifier collision:** shares number 0046 with WorkOrder evidence ADR; its EL_IR_BOT scope is historical only |
 | [decisions/ADR-0047-process-local-http-request-metrics.md](decisions/ADR-0047-process-local-http-request-metrics.md) | Bounded process-local HTTP request metrics | Accepted | H15; **retain ADR-0047 for this existing decision** |
 | [decisions/ADR-0050-paios-product-boundaries-and-agent-runtime.md](decisions/ADR-0050-paios-product-boundaries-and-agent-runtime.md) | PAIOS product boundaries and replaceable agent runtime | Proposed (runtime architecture only) | Product-taxonomy/legacy-Bridge assumptions superseded by ADR-0051; remaining runtime proposal remains reviewable |
-| [decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md](decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) | Four-product ecosystem scope and Telegram ownership | Accepted by ecosystem owner; repository integration pending review | Current portfolio authority; supersedes conflicting product-scope assumptions in ADR-0046 and ADR-0050 |
+| [decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md](decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) | Four-product ecosystem scope and Telegram ownership | Accepted by ecosystem owner; integrated into HUB main on 2026-11-27 (PR #639) | Current four-product portfolio authority; supersedes conflicting scope assumptions in ADR-0046 and ADR-0050. Open PR #670 is a proposal and does not amend this decision |
 
 ## 3. Other HUB decisions
 
@@ -82,5 +82,5 @@ Until that Work Order is accepted, use the full relative path (or GitHub file UR
 ## 6. New ADR reservation
 
 - Highest newly assigned portfolio ADR: **ADR-0051**.
-- Next available candidate for a new HUB-wide ADR: **ADR-0052**, subject to confirming no concurrent reservation before creation.
+- Next available candidate for a new HUB-wide ADR: **ADR-0052** is referenced by open proposal PR #670; treat it as reserved/pending review, not as an accepted decision. Reconcile that proposal before allocating the identifier elsewhere.
 - Product-local ADR sequences remain local to their repositories.
