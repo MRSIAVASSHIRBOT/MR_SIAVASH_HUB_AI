@@ -107,7 +107,7 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
         "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
-        "cf85162c04a69ef70e70a1ca02a8a311e3441dfc",
+        "1b91c6737565d9b83f1905e0fbfb0bbebc0631db",
     ):
         assert sha in section
 
@@ -171,7 +171,7 @@ def test_g2_g3_traceability_uses_root_relative_source_and_test_paths() -> None:
     assert "479d5e26f4287638ddee349e2fff95c4bf0ad033" in section
     assert "be5eb388cfca7da5ef0ada0b3177cd51e7fac406" in section
     assert "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86" in section
-    assert "cf85162c04a69ef70e70a1ca02a8a311e3441dfc" in section
+    assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in section
 
 
 def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundaries() -> None:
@@ -215,6 +215,6 @@ def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundari
     assert "Windows" in use_cases and "Android" in use_cases
     assert "does not prove" in matrix or "does not claim" in matrix
     assert "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86" in matrix
-    assert "cf85162c04a69ef70e70a1ca02a8a311e3441dfc" in matrix
+    assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in matrix
     assert "PR #39" in matrix and "scheduler-log redaction tests" in matrix
     assert "PR #337" in matrix and "Design System" in matrix
