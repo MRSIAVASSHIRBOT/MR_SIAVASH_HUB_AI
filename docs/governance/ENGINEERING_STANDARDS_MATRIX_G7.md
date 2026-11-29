@@ -103,11 +103,11 @@ Until those controls are enforced and independently verified, G7 remains PARTIAL
 
 | Product | Exact `main` SHA | Exact-head Actions observed |
 |---|---|---:|
-| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 3 success; 3 in progress; 8 queued |
-| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 4 queued; no failure observed |
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 17 success; 1 duplicate scan cancelled |
+| EL_AI | `e28c69f597dfa4a9ba3a080da16e187d0938c937` | 4/4 successful |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 5/5 successful |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 8/8 successful |
 
-All four branches remain `protected=false`. The HUB and EL_AI checks were not complete at observation time, so they are not represented as green. Green checks on EL_AGENT and Website improve source/CI evidence freshness but do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
+All four branches were `protected=false` at this 2026-11-29 read. Exact-head CI is now complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
 
 Previously recorded standards gaps remain active: EL_AGENT workflow action references require immutable-SHA review; Python lint/format policy is not yet demonstrably consistent; Website static-site quality/accessibility coverage needs a complete workflow-to-requirement map; dependency installation must be reproducible; and repository administrators must configure and read back effective branch rules.
