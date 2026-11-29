@@ -1959,6 +1959,123 @@ class SchemaMigrator:
 
     Migration.build(
         63,
+        "owner_scoped_innovation_engine",
+        (
+            """CREATE TABLE innovation_ideas (
+                idea_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                opportunity_id TEXT REFERENCES research_opportunities(opportunity_id) ON DELETE SET NULL,
+                title TEXT NOT NULL CHECK(length(title) BETWEEN 1 AND 180),
+                problem_statement TEXT NOT NULL CHECK(length(problem_statement) BETWEEN 1 AND 4000),
+                concept TEXT NOT NULL CHECK(length(concept) BETWEEN 1 AND 4000),
+                domains_json TEXT NOT NULL,
+                novelty_claim TEXT NOT NULL DEFAULT '',
+                prior_art_status TEXT NOT NULL DEFAULT 'not_reviewed'
+                    CHECK(prior_art_status IN ('not_reviewed','reviewing','reviewed','unclear')),
+                lifecycle_status TEXT NOT NULL DEFAULT 'candidate'
+                    CHECK(lifecycle_status IN ('candidate','experimenting','prototyping','validated','adopted','rejected','archived')),
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(idea_id, owner_user_id)
+            )""",
+            "CREATE INDEX idx_innovation_ideas_owner_status ON innovation_ideas(owner_user_id, lifecycle_status, updated_at)",
+            """CREATE TABLE innovation_experiments (
+                experiment_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                idea_id TEXT NOT NULL,
+                hypothesis TEXT NOT NULL CHECK(length(hypothesis) BETWEEN 1 AND 3000),
+                protocol TEXT NOT NULL CHECK(length(protocol) BETWEEN 1 AND 8000),
+                acceptance_criteria TEXT NOT NULL CHECK(length(acceptance_criteria) BETWEEN 1 AND 4000),
+                config_sha256 TEXT NOT NULL CHECK(length(config_sha256)=64 AND config_sha256 NOT GLOB '*[^0-9a-f]*'),
+                random_seed INTEGER NOT NULL CHECK(random_seed BETWEEN 0 AND 2147483647),
+                status TEXT NOT NULL DEFAULT 'planned'
+                    CHECK(status IN ('planned','running','completed','failed','cancelled')),
+                result_summary TEXT NOT NULL DEFAULT '',
+                result_evidence_ref TEXT,
+                started_at TEXT,
+                completed_at TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(experiment_id, owner_user_id),
+                FOREIGN KEY(idea_id, owner_user_id) REFERENCES innovation_ideas(idea_id, owner_user_id) ON DELETE CASCADE
+            )""",
+            "CREATE INDEX idx_innovation_experiments_owner_status ON innovation_experiments(owner_user_id, status, updated_at)",
+            """CREATE TABLE innovation_prototypes (
+                prototype_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                idea_id TEXT NOT NULL,
+                experiment_id TEXT,
+                name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 160),
+                version TEXT NOT NULL CHECK(length(version) BETWEEN 1 AND 80),
+                artifact_ref TEXT NOT NULL CHECK(length(artifact_ref) BETWEEN 1 AND 500),
+                artifact_sha256 TEXT NOT NULL CHECK(length(artifact_sha256)=64 AND artifact_sha256 NOT GLOB '*[^0-9a-f]*'),
+                isolation_notes TEXT NOT NULL CHECK(length(isolation_notes) BETWEEN 1 AND 2000),
+                lifecycle_status TEXT NOT NULL DEFAULT 'draft'
+                    CHECK(lifecycle_status IN ('draft','isolated','evaluated','accepted','rejected','archived')),
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(prototype_id, owner_user_id),
+                FOREIGN KEY(idea_id, owner_user_id) REFERENCES innovation_ideas(idea_id, owner_user_id) ON DELETE CASCADE,
+                FOREIGN KEY(experiment_id, owner_user_id) REFERENCES innovation_experiments(experiment_id, owner_user_id) ON DELETE RESTRICT
+            )""",
+            "CREATE INDEX idx_innovation_prototypes_owner_status ON innovation_prototypes(owner_user_id, lifecycle_status, updated_at)",
+            """CREATE TABLE innovation_benchmarks (
+                benchmark_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                idea_id TEXT NOT NULL,
+                prototype_id TEXT,
+                metric_name TEXT NOT NULL CHECK(length(metric_name) BETWEEN 1 AND 100),
+                baseline_value REAL NOT NULL CHECK(baseline_value=baseline_value AND baseline_value BETWEEN -1000000000000 AND 1000000000000),
+                observed_value REAL NOT NULL CHECK(observed_value=observed_value AND observed_value BETWEEN -1000000000000 AND 1000000000000),
+                unit TEXT NOT NULL CHECK(length(unit) BETWEEN 1 AND 40),
+                sample_size INTEGER NOT NULL CHECK(sample_size BETWEEN 1 AND 1000000),
+                evaluator_version TEXT NOT NULL CHECK(length(evaluator_version) BETWEEN 1 AND 80),
+                config_sha256 TEXT NOT NULL CHECK(length(config_sha256)=64 AND config_sha256 NOT GLOB '*[^0-9a-f]*'),
+                evidence_ref TEXT NOT NULL CHECK(length(evidence_ref) BETWEEN 1 AND 500),
+                verification_status TEXT NOT NULL DEFAULT 'reported'
+                    CHECK(verification_status IN ('reported','verified','rejected')),
+                verification_evidence_ref TEXT,
+                created_at TEXT NOT NULL,
+                UNIQUE(benchmark_id, owner_user_id),
+                FOREIGN KEY(idea_id, owner_user_id) REFERENCES innovation_ideas(idea_id, owner_user_id) ON DELETE CASCADE,
+                FOREIGN KEY(prototype_id, owner_user_id) REFERENCES innovation_prototypes(prototype_id, owner_user_id) ON DELETE RESTRICT
+            )""",
+            "CREATE INDEX idx_innovation_benchmarks_owner_idea ON innovation_benchmarks(owner_user_id, idea_id, created_at)",
+            """CREATE TABLE innovation_adoption_decisions (
+                decision_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                idea_id TEXT NOT NULL,
+                decision TEXT NOT NULL DEFAULT 'proposed'
+                    CHECK(decision IN ('proposed','approved','rejected','rolled_back')),
+                adr_ref TEXT,
+                acceptance_evidence_ref TEXT,
+                rollback_plan TEXT NOT NULL CHECK(length(rollback_plan) BETWEEN 1 AND 3000),
+                rationale TEXT NOT NULL CHECK(length(rationale) BETWEEN 1 AND 3000),
+                decided_by TEXT,
+                decided_at TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(decision_id, owner_user_id),
+                FOREIGN KEY(idea_id, owner_user_id) REFERENCES innovation_ideas(idea_id, owner_user_id) ON DELETE CASCADE
+            )""",
+            "CREATE INDEX idx_innovation_adoption_owner_status ON innovation_adoption_decisions(owner_user_id, decision, updated_at)",
+            """CREATE TABLE innovation_invention_records (
+                record_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                idea_id TEXT NOT NULL,
+                record_type TEXT NOT NULL CHECK(record_type IN ('concept','prior_art_review','experiment_log','prototype','disclosure','authorship')),
+                content TEXT NOT NULL CHECK(length(content) BETWEEN 1 AND 10000),
+                evidence_ref TEXT,
+                content_sha256 TEXT NOT NULL CHECK(length(content_sha256)=64 AND content_sha256 NOT GLOB '*[^0-9a-f]*'),
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(idea_id, owner_user_id) REFERENCES innovation_ideas(idea_id, owner_user_id) ON DELETE CASCADE
+            )""",
+            "CREATE INDEX idx_innovation_records_owner_idea ON innovation_invention_records(owner_user_id, idea_id, created_at)"
+        ),
+    ),
+
+    Migration.build(
+        64,
         "owner_scoped_versioned_regional_jurisdiction_policy_drafts",
         (
             """CREATE TABLE regional_policy_profiles (
