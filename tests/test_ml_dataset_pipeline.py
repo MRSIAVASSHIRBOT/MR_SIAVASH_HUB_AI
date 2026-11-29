@@ -42,7 +42,8 @@ def test_inspector_accepts_clean_jsonl_and_required_fields(tmp_path):
     [
         ('{"a":1}\\n{"a":1,"a":2}\\n', "duplicate JSON object key"),
         ('{"a":NaN}\\n', "non-finite JSON number"),
-        ('[]\\n', "must be a JSON object"),
+        ('[]\\n', "non-empty JSON object"),
+        ('{}\\n', "non-empty JSON object"),
         ('{"a":1}\\n\\n', "blank line"),
         ('{"a":1', "invalid UTF-8 JSON"),
         ('', "no records"),
