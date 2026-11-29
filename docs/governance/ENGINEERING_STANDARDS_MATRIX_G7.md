@@ -127,10 +127,10 @@ All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exac
 
 | Product | Exact `main` SHA | Workflow files | Exact-head check-runs at observation |
 |---|---|---:|---|
-| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 8 | 6 success; 1 in progress; 7 queued; 3 cancelled |
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 8 | 10 success; 4 queued; 3 cancelled |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 4 | 8 success; 2 queued |
 | EL_AGENT | `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` | 4 | 6/6 success |
-| MR_SIAVASH_AI | `a0a859b92658c59dc11696cd2373f8636a5e5873` | 8 | 8 success; 1 queued |
+| MR_SIAVASH_AI | `cf85162c04a69ef70e70a1ca02a8a311e3441dfc` | 8 | 7 success; 1 queued |
 
 The recursive tree requests for these four SHAs returned `truncated=false`. HUB #679 passed 13/13 exact-head checks and HUB #683 passed 14/14; EL_AI #164 passed 3/3; EL_AGENT #35 passed 4/4 and #36 passed 6/6; Website #323 passed 3 checks with two deploy-related workflows skipped. Merged PR checks are not substitutes for the current main SHA checks shown above.
 
