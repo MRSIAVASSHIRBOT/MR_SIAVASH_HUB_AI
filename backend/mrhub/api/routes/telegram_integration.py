@@ -8,11 +8,12 @@ import hashlib
 import hmac
 import json
 import os
+import sqlite3
 import re
 import stat
 from datetime import UTC, datetime
 from typing import Annotated, Literal
-from uuid import UUID, uuid5
+from uuid import UUID, uuid4, uuid5
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
