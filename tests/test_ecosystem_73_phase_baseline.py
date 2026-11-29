@@ -191,7 +191,7 @@ def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundari
         "MR_SIAVASH_HUB_AI",
         "MR_SIAVASH_EL_AI",
         "MR_SIAVASH_EL_AGENT",
-        "MR_SIAVASSHIRBOT/MR_SIAVASH_AI",
+        "MRSIAVASSHIRBOT/MR_SIAVASH_AI",
     ):
         assert product in matrix
 
