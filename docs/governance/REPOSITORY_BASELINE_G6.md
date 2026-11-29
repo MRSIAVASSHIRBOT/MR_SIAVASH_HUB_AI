@@ -208,7 +208,7 @@ The following snapshot replaces the earlier pre-merge SHA/count snapshot for cur
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 8 | 190 | 160 | 0 | Python migration registry through version 61 | pyproject.toml | none found | 393 | .github/CODEOWNERS |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 4 | 43 | 26 | 2 | Cloudflare Telegram Edge SQL | pyproject.toml; cloudflare/telegram-edge/package.json | none found | 76 | .github/CODEOWNERS |
 | EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 91 | 4 | 22 | 12 | 0 | no SQL migration tree found | pyproject.toml; root/Android Gradle manifests and properties | none found | 62 | .github/CODEOWNERS |
-| MR_SIAVASH_AI | bcd5549c40b29f968ec73b657e8326cca28f2ae3 | 198 | 8 | 37 | 27 | 9 | Cloudflare Gateway SQL migrations 0001–0009 | cloudflare/gateway/package.json | none found | 139 | .github/CODEOWNERS |
+| MR_SIAVASH_AI | a0a859b92658c59dc11696cd2373f8636a5e5873 | 209 | 8 | 37 | 38 | 9 | Cloudflare Gateway SQL migrations 0001–0009 | cloudflare/gateway/package.json | none found | 139 | .github/CODEOWNERS |
 
 ### 9.1 Post-merge Actions evidence at exact current main SHAs
 
@@ -223,4 +223,4 @@ The G7 governance workflow set and CODEOWNERS files are now present on all four 
 
 ### 9.2 Current G6 closure status
 
-G6 remains PARTIAL. The recursive source/test/workflow/manifest/migration inventory is refreshed, but no recognized package lockfile was found in any product tree, reproducible clean-install evidence is not yet universal, two product mainline CI runs still have queued checks, and production/preview source parity, backup/restore drills, physical-device acceptance and live-service evidence remain separate gates. No runtime or production health is inferred from GitHub Actions.
+G6 remains PARTIAL. The recursive source/test/workflow/manifest/migration inventory is refreshed, but no recognized package lockfile was found in any product tree, reproducible clean-install evidence is not yet universal, HUB and EL_AI have outstanding/queued checks, while Website has four checks in progress following PR #333, and production/preview source parity, backup/restore drills, physical-device acceptance and live-service evidence remain separate gates. No runtime or production health is inferred from GitHub Actions.
