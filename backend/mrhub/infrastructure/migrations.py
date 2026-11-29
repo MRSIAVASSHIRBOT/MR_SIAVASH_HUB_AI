@@ -1775,7 +1775,7 @@ MIGRATIONS = (
                 dataset_id TEXT NOT NULL,
                 task_name TEXT NOT NULL CHECK (length(task_name) BETWEEN 1 AND 160),
                 metric_name TEXT NOT NULL CHECK (length(metric_name) BETWEEN 1 AND 100),
-                metric_value REAL NOT NULL CHECK (metric_value = metric_value),
+                metric_value REAL NOT NULL CHECK (metric_value = metric_value AND metric_value BETWEEN -1000000000000 AND 1000000000000),
                 metric_unit TEXT NOT NULL CHECK (length(metric_unit) BETWEEN 1 AND 40),
                 evaluator_version TEXT NOT NULL CHECK (length(evaluator_version) BETWEEN 1 AND 80),
                 config_sha256 TEXT NOT NULL CHECK (
