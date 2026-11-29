@@ -3,7 +3,7 @@
 - **Program ID:** INFRASTRUCTURE_PROGRAM
 - **Version:** 1.0.0
 - **Baseline inspected:** 2026-11-29
-- **Source baseline:** HUB main commit 317f7d8feb33f7628e003573b703bc1bc0bed78a
+- **Source baseline:** HUB main commit 479d5e26f4287638ddee349e2fff95c4bf0ad033
 - **Owner:** MR_SIAVASH_HUB_AI for shared control-plane infrastructure; each product retains ownership of its deployable runtime.
 - **Status:** Operational program definition; implementation and environment acceptance are tracked phase by phase.
 - **Authority:** Operational refinement of the INF horizontal workstream proposed in Ecosystem Blueprint V6.1. This document supplements, and does not silently replace, accepted ADRs, product boundaries, release policy, or the compact technical roadmap.
