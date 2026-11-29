@@ -359,6 +359,61 @@ class TaskRepository:
             for row in page
         ], has_more, cursor_after
 
+    def list_personal_todos_for_telegram_client(
+        self,
+        client_id: str,
+        limit: int = 20,
+        *,
+        status: TaskStatus | None = None,
+    ) -> list[TaskRecord]:
+        """List private Todo items submitted by one exact paired Telegram client."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 50:
+            raise ValueError("Todo list limit must be between 1 and 50")
+        with self._connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT t.*
+                FROM tasks AS t
+                WHERE t.task_type = 'personal.todo'
+                  AND EXISTS (
+                    SELECT 1
+                    FROM audit_events AS a
+                    WHERE a.subject_id = t.task_id
+                      AND a.event_type = 'task.submitted'
+                      AND a.subject_type = 'task'
+                      AND a.actor_type = 'telegram_client'
+                      AND a.actor_id = ?
+                  )
+                  AND (? OR t.status = ?)
+                ORDER BY
+                    CASE WHEN t.deadline_at IS NULL THEN 1 ELSE 0 END,
+                    t.deadline_at ASC,
+                    t.created_at DESC,
+                    t.task_id DESC
+                LIMIT ?
+                """,
+                (
+                    client_id,
+                    status is None,
+                    status.value if status is not None else None,
+                    limit,
+                ),
+            ).fetchall()
+        return [
+            TaskRecord(
+                task_id=UUID(row["task_id"]),
+                task_type=row["task_type"],
+                status=TaskStatus(row["status"]),
+                risk_class=RiskClass(row["risk_class"]),
+                created_at=row["created_at"],
+                updated_at=row["updated_at"],
+                description=row["description"],
+                priority=TaskPriority(row["priority"]),
+                deadline_at=row["deadline_at"],
+            )
+            for row in rows
+        ]
+
     def get_for_telegram_client(self, client_id: str, task_id: UUID) -> TaskRecord | None:
         """Return a task only when its submission audit belongs to this exact bot client."""
         with self._connection() as connection:
