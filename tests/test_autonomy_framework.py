@@ -51,3 +51,96 @@ def test_plan_readiness_is_not_execution_evidence():
     assert assessment.current_level == 1
     assert assessment.evidence.single_step_execution_verified is False
     assert assessment.evidence.bounded_workflow_verified is False
+
+
+def _workflow_snapshot(*, status="succeeded", tool_status="succeeded"):
+    return {
+        "workflow_id": "12345678-1234-4234-8234-123456789abc",
+        "status": status,
+        "steps": [
+            {
+                "step_key": "step-1",
+                "step_kind": "provider_selection",
+                "status": "succeeded",
+                "depends_on": [],
+                "input_digest": None,
+                "output_digest": "a" * 64,
+                "attempt_count": 1,
+            },
+            {
+                "step_key": "tool-1",
+                "step_kind": "safe_tool",
+                "status": tool_status,
+                "depends_on": ["step-1"],
+                "input_digest": "b" * 64,
+                "output_digest": "c" * 64 if tool_status == "succeeded" else None,
+                "attempt_count": 1,
+            },
+        ],
+    }
+
+
+def test_verified_single_tool_workflow_promotes_to_l3():
+    from mrhub.security.autonomy import (
+        autonomy_assessment_for_verified_workflow_snapshot,
+    )
+
+    assessment = autonomy_assessment_for_verified_workflow_snapshot(
+        _workflow_snapshot(),
+        expected_workflow_id="12345678-1234-4234-8234-123456789abc",
+        owner_user_id="owner-1",
+    )
+    assert assessment.current_level == 3
+    assert assessment.evidence.single_step_execution_verified is True
+    assert assessment.evidence.bounded_workflow_verified is True
+    assert assessment.evidence.multi_step_recovery_verified is False
+
+
+def test_verified_single_step_requires_terminal_success_and_digests():
+    from mrhub.security.autonomy import (
+        autonomy_assessment_for_verified_workflow_snapshot,
+    )
+
+    assessment = autonomy_assessment_for_verified_workflow_snapshot(
+        _workflow_snapshot(tool_status="failed"),
+        expected_workflow_id="12345678-1234-4234-8234-123456789abc",
+        owner_user_id="owner-1",
+    )
+    assert assessment.current_level == 1
+    assert assessment.evidence.single_step_execution_verified is False
+
+
+def test_workflow_assessment_rejects_wrong_owner_context_or_workflow_id():
+    from mrhub.security.autonomy import (
+        autonomy_assessment_for_verified_workflow_snapshot,
+    )
+
+    snapshot = _workflow_snapshot()
+    wrong_id = autonomy_assessment_for_verified_workflow_snapshot(
+        snapshot,
+        expected_workflow_id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        owner_user_id="owner-1",
+    )
+    missing_owner = autonomy_assessment_for_verified_workflow_snapshot(
+        snapshot,
+        expected_workflow_id=snapshot["workflow_id"],
+        owner_user_id="",
+    )
+    assert wrong_id.current_level == 0
+    assert missing_owner.current_level == 0
+
+
+def test_workflow_assessment_rejects_incomplete_dependency_closure():
+    from mrhub.security.autonomy import (
+        autonomy_assessment_for_verified_workflow_snapshot,
+    )
+
+    snapshot = _workflow_snapshot()
+    snapshot["steps"][1]["depends_on"] = ["missing-step"]
+    assessment = autonomy_assessment_for_verified_workflow_snapshot(
+        snapshot,
+        expected_workflow_id=snapshot["workflow_id"],
+        owner_user_id="owner-1",
+    )
+    assert assessment.current_level == 2
+    assert assessment.evidence.bounded_workflow_verified is False
