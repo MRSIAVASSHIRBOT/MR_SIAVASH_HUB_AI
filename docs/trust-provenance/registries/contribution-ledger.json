@@ -8,47 +8,59 @@
       "project": "MR_SIAVASH_HUB_AI",
       "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
       "default_branch": "main",
-      "commit_sha": "317f7d8feb33f7628e003573b703bc1bc0bed78a",
-      "latest_commit_author_declared": "MR_SIAVASH_IR_BOT",
+      "commit_sha": "a6f54c2ff403b7707da2f1cbe46ab3e6bf2cead9",
+      "latest_commit_author_declared": "✨MR_SIAVASH_IR_BOT✨",
       "github_commit_signature_verified": true,
       "verification_reason": "valid",
-      "observed_at": "2026-11-29T13:45:00+03:30",
-      "limitations": ["Only the observed head commit is recorded.", "No contributor agreement or copyright assignment is inferred."]
+      "observed_at": "2026-11-29T16:58:00+03:30",
+      "limitations": [
+        "Only the observed head commit is recorded.",
+        "No contributor agreement or copyright assignment is inferred."
+      ]
     },
     {
       "project": "MR_SIAVASH_EL_AI",
       "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
       "default_branch": "main",
-      "commit_sha": "e28c69f597dfa4a9ba3a080da16e187d0938c937",
-      "latest_commit_author_declared": "MR_SIAVASH_IR_BOT",
+      "commit_sha": "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
+      "latest_commit_author_declared": "dependabot[bot]",
       "github_commit_signature_verified": true,
       "verification_reason": "valid",
-      "observed_at": "2026-11-29T13:45:00+03:30",
-      "limitations": ["Only the observed head commit is recorded.", "No contributor agreement or copyright assignment is inferred."]
+      "observed_at": "2026-11-29T16:58:00+03:30",
+      "limitations": [
+        "Latest head is a verified dependency update; it does not replace product authorship records.",
+        "No contributor agreement or copyright assignment is inferred."
+      ]
     },
     {
       "project": "MR_SIAVASH_EL_AGENT",
       "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT",
       "default_branch": "main",
-      "commit_sha": "d98aaff9593b7ffac996e0841c1232bae1dee4df",
-      "latest_commit_author_declared": "MR_SIAVASH_IR_BOT",
+      "commit_sha": "8c196cff7b1c4b696b81a3c5d578272f477b6401",
+      "latest_commit_author_declared": "✨MR_SIAVASH_IR_BOT✨",
       "github_commit_signature_verified": true,
       "verification_reason": "valid",
-      "observed_at": "2026-11-29T13:45:00+03:30",
-      "limitations": ["Only the observed head commit is recorded.", "No contributor agreement or copyright assignment is inferred."]
+      "observed_at": "2026-11-29T16:58:00+03:30",
+      "limitations": [
+        "Only the observed head commit is recorded.",
+        "No contributor agreement or copyright assignment is inferred."
+      ]
     },
     {
       "project": "MR_SIAVASH_AI",
       "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
       "default_branch": "main",
-      "commit_sha": "1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0",
-      "latest_commit_author_declared": "MR_SIAVASH_IR_BOT",
+      "commit_sha": "bcd5549c40b29f968ec73b657e8326cca28f2ae3",
+      "latest_commit_author_declared": "✨MR_SIAVASSHIRBOT✨",
       "github_commit_signature_verified": true,
       "verification_reason": "valid",
-      "observed_at": "2026-11-29T13:45:00+03:30",
-      "limitations": ["Only the observed head commit is recorded.", "No contributor agreement or copyright assignment is inferred."]
+      "observed_at": "2026-11-29T16:58:00+03:30",
+      "limitations": [
+        "Only the observed head commit is recorded.",
+        "No contributor agreement or copyright assignment is inferred."
+      ]
     }
   ],
   "contributions": [],
-  "next_step": "Add reviewed contribution records with exact commit or artifact references, role, consent/permission evidence and reviewer; do not assume that an email or commit author string is proof of legal ownership."
+  "next_step": "Record individual contribution events with exact commits or artifact references, role, consent/permission evidence, reviewer and date. Do not infer legal ownership from Git metadata."
 }
