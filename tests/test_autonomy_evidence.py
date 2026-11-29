@@ -137,7 +137,7 @@ def test_l5_rejects_duplicate_producer_and_mismatched_lineage():
             (duplicate, EvidenceProducer.EL_AI),
         ],
         authenticated_owner_scope="owner-123",
-        expected_project_scope="project-alpha",
+        expected_project_scope="project-hub",
         cross_project_grants_verified=True,
         now=now,
     )
@@ -156,7 +156,7 @@ def test_l5_rejects_duplicate_producer_and_mismatched_lineage():
             (mismatched, EvidenceProducer.EL_AGENT),
         ],
         authenticated_owner_scope="owner-123",
-        expected_project_scope="project-alpha",
+        expected_project_scope="project-hub",
         cross_project_grants_verified=True,
         now=now,
     )
@@ -172,6 +172,7 @@ def test_l5_requires_server_verified_project_grants():
     first, now = _envelope(producer_product=EvidenceProducer.EL_AI)
     second, _ = _envelope(
         producer_product=EvidenceProducer.EL_AGENT,
+        project_scope="project-beta",
         source_ref="hub://evidence/456",
         sha256="b" * 64,
     )
@@ -188,7 +189,7 @@ def test_l5_requires_server_verified_project_grants():
             (second, EvidenceProducer.EL_AGENT),
         ],
         authenticated_owner_scope="owner-123",
-        expected_project_scope="project-alpha",
+        expected_project_scope="project-hub",
         cross_project_grants_verified=False,
         now=now,
     )
