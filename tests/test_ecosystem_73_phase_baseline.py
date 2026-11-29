@@ -74,7 +74,7 @@ def test_active_telegram_docs_do_not_reintroduce_the_legacy_bridge_scope() -> No
     assert "Consumer-side alignment in EL_AI and the public Website" in contract
     assert "EL_IR_BOT is outside the active portfolio and is not a contract consumer" in contract
     assert "Consumer-side alignment in EL_AI, Website, and EL_IR_BOT" not in contract
-    assert "Current Project Status — 2026-11-29" in status
+    assert "Project Status Snapshot — 2026-11-29 (pre-governance merge)" in status
     assert "four active products" in status
 
 
