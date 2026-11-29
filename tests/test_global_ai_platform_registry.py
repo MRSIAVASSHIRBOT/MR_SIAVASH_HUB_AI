@@ -41,3 +41,15 @@ def test_global_baseline_does_not_claim_legal_or_runtime_approval():
     assert "execution_authorized=false" in content
     assert "transfer_executed=false" in content
     assert "No jurisdiction, country, hosting region, provider, model, market" in content
+
+
+def test_global_program_uses_the_authoritative_g11_work_order_registry():
+    root = ROADMAP.parents[2]
+    registry = root / "docs" / "management" / "ECOSYSTEM_WORK_ORDERS.md"
+    roadmap_content = ROADMAP.read_text(encoding="utf-8")
+    registry_content = registry.read_text(encoding="utf-8")
+
+    assert "| WO-GOV-013 | G11 / W0–W15 |" in registry_content
+    assert "GT-001" in roadmap_content
+    assert "not formal G11 Work Orders" in roadmap_content
+    assert "WO-GLOBAL-" not in roadmap_content
