@@ -143,6 +143,123 @@ def _create_telegram_task(
     return task
 
 
+def test_execution_evidence_is_server_derived_and_does_not_expose_task_result(tmp_path, monkeypatch):
+    owner = "telegram-execution-evidence-owner"
+    client_id = str(uuid4())
+    repository = _database(tmp_path, owner, client_id)
+    monkeypatch.setattr(
+        telegram_routes,
+        "get_settings",
+        lambda: SimpleNamespace(database_path=repository.database_path),
+    )
+    monkeypatch.setattr(telegram_routes, "load_payload_key", lambda: KEY)
+    monkeypatch.setattr(telegram_routes, "preview_telegram_agent_plan", lambda *_args: _preview())
+    monkeypatch.setattr(telegram_routes, "_tasks_repository", lambda: repository)
+    identity = SimpleNamespace(owner_user_id=owner, client_id=client_id)
+    plan = telegram_routes.create_telegram_agent_plan(
+        telegram_routes.TelegramAgentPlanPersistRequest(goal="Prepare a bounded review plan"),
+        identity,
+        Response(),
+    )
+    task = _create_telegram_task(repository, client_id, STEP_ONE)
+    el_plan_id = uuid4()
+    telegram_routes.bind_telegram_agent_plan_task(
+        UUID(str(plan.hub_plan_id)),
+        telegram_routes.TelegramAgentPlanTaskBindingRequest(
+            el_ai_plan_id=el_plan_id,
+            step_id="collect",
+            task_id=task.task_id,
+        ),
+        identity,
+        Response(),
+    )
+    with repository._connection() as connection:
+        connection.execute(
+            "UPDATE tasks SET status = 'succeeded' WHERE task_id = ?",
+            (str(task.task_id),),
+        )
+
+    class FakeWorker:
+        def __init__(self, _repository):
+            pass
+
+        def get_result(self, _task_id):
+            return {
+                "result": {"private_payload": "must-not-leak"},
+                "error_code": None,
+                "attempt_count": 1,
+                "started_at": datetime.now(UTC).isoformat(),
+                "finished_at": datetime.now(UTC).isoformat(),
+                "recovered_at": None,
+                "next_attempt_at": None,
+            }
+
+    monkeypatch.setattr(telegram_routes, "WorkerEngine", FakeWorker)
+    result = telegram_routes.get_telegram_agent_plan_execution_evidence(
+        UUID(str(plan.hub_plan_id)),
+        el_plan_id,
+        identity,
+        Response(),
+    )
+
+    step = next(item for item in result["steps"] if item["step_id"] == "collect")
+    assert result["contract_version"] == "telegram_task_execution_evidence.v1"
+    assert result["goal_satisfaction"] == "not_evaluated"
+    assert step["status"] == "verified"
+    assert step["execution_status"] == "succeeded"
+    assert len(step["result_digest"]) == 64
+    assert "private_payload" not in str(result)
+    assert "must-not-leak" not in str(result)
+
+
+def test_execution_evidence_marks_task_description_drift_as_conflicting(tmp_path, monkeypatch):
+    owner = "telegram-execution-evidence-drift"
+    client_id = str(uuid4())
+    repository = _database(tmp_path, owner, client_id)
+    monkeypatch.setattr(
+        telegram_routes,
+        "get_settings",
+        lambda: SimpleNamespace(database_path=repository.database_path),
+    )
+    monkeypatch.setattr(telegram_routes, "load_payload_key", lambda: KEY)
+    monkeypatch.setattr(telegram_routes, "preview_telegram_agent_plan", lambda *_args: _preview())
+    monkeypatch.setattr(telegram_routes, "_tasks_repository", lambda: repository)
+    identity = SimpleNamespace(owner_user_id=owner, client_id=client_id)
+    plan = telegram_routes.create_telegram_agent_plan(
+        telegram_routes.TelegramAgentPlanPersistRequest(goal="Prepare a bounded review plan"),
+        identity,
+        Response(),
+    )
+    task = _create_telegram_task(repository, client_id, STEP_ONE)
+    el_plan_id = uuid4()
+    telegram_routes.bind_telegram_agent_plan_task(
+        UUID(str(plan.hub_plan_id)),
+        telegram_routes.TelegramAgentPlanTaskBindingRequest(
+            el_ai_plan_id=el_plan_id,
+            step_id="collect",
+            task_id=task.task_id,
+        ),
+        identity,
+        Response(),
+    )
+    with repository._connection() as connection:
+        connection.execute(
+            "UPDATE tasks SET description = ? WHERE task_id = ?",
+            ("description changed after binding", str(task.task_id)),
+        )
+
+    result = telegram_routes.get_telegram_agent_plan_execution_evidence(
+        UUID(str(plan.hub_plan_id)),
+        el_plan_id,
+        identity,
+        Response(),
+    )
+    step = next(item for item in result["steps"] if item["step_id"] == "collect")
+    assert step["status"] == "conflicting"
+    assert step["reason_code"] == "task_binding_integrity_mismatch"
+    assert step["execution_status"] == "not_trusted"
+
+
 def test_telegram_plan_is_encrypted_persisted_and_bound_to_exact_paired_client(tmp_path, monkeypatch):
     owner = "telegram-plan-owner"
     client_id = str(uuid4())
