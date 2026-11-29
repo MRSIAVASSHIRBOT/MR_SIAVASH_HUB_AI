@@ -214,8 +214,8 @@ The following snapshot replaces the earlier pre-merge SHA/count snapshot for cur
 
 | Product | Last observed exact-main check state | Interpretation |
 |---|---|---|
-| HUB | 1 completed success; 9 checks queued | Not yet a completed green mainline CI result; test, Windows backup/device regression, FFmpeg, security and supply-chain jobs were pending |
-| EL_AI | 7 completed success; Python 3.12 test queued (the separate Python 3.11/3.12 run at the preceding main commit completed 2/2 successfully) | Current main test matrix is not yet fully green until the queued Python 3.12 job completes |
+| HUB | 5 completed success; 3 cancelled; 4 queued; 1 in progress | Not yet a completed green mainline CI result; test, Windows backup/device regression, FFmpeg, security and supply-chain jobs were pending |
+| EL_AI | 8 completed success; 2 Python matrix jobs queued (the separate Python 3.11/3.12 run at the preceding main commit completed 2/2 successfully) | Current main test matrix is not yet fully green until the queued Python 3.12 job completes |
 | EL_AGENT | 6/6 completed success | Current main post-merge CI checks green, including Python/Android and added security gates |
 | MR_SIAVASH_AI | 8/8 completed success | Current main post-merge CI checks green; this is not live Cloudflare Worker/D1 evidence |
 
