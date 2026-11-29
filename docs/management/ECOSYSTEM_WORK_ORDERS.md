@@ -5,7 +5,7 @@
 - **Delivery policy:** [Delivery Management Standard](DELIVERY_MANAGEMENT_STANDARD.md)
 - **Reusable schema:** [Work Order Template](WORK_ORDER_TEMPLATE.md)
 - **Risk authority:** [G9 Risk & Dependency Register](../governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md)
-- **Status:** Initial governance backlog; statuses are evidence states, not estimates of effort
+- **Status:** Initial governance and technical backlog; statuses are evidence states, not estimates of effort
 
 ## 1. Active governance Work Orders
 
@@ -23,7 +23,7 @@
 | WO-GOV-011 | G7 | Align CI and engineering standards across Python, Android and Website stacks | HUB coordinates / product maintainers + Security Assurance | P1 | IN_PROGRESS | R-01, R-10, R-15 | [G7 standards matrix](../governance/ENGINEERING_STANDARDS_MATRIX_G7.md) reviewed; full workflow inventory, immutable action pins, lint/test/security gates and required-check evidence reconciled per exact main SHA |
 | WO-GOV-009 | G8 | Reconcile duplicate historical ADR identifiers with a backward-compatible alias/index plan | HUB / architecture owner + product maintainers | P2 | PROPOSED | R-14 | Complete inbound-link inventory; decide canonical namespace; preserve historical files and citations; provide aliases/redirect notes and merge a separately reviewed compatibility change |
 
-## 2. Work Order operating rules
+| WO-HUB-001 | H18 / EL_AI E10 | Bind EL_AI TaskPlan evidence to a persisted HUB WorkOrder plan revision/digest and trusted HUB-side verifier; evaluation remains read-only | HUB / HUB implementation owner; EL_AI is the linked consumer | P1 | PROPOSED | HUB persisted plan/revision/digest and trusted verifier path; versioned EL_AI TaskPlan contract; X1/X2/X8; R-03, R-04, R-06 | Version/owner/plan/revision/digest/step/capability/expiry validation; replay, stale, conflicting and missing evidence fail closed; no private payload leakage; no task execution, retry, permission change or WorkOrder mutation; exact-head HUB CI and EL_AI consumer contract tests; tracked by HUB issue #672 |\n\n## 2. Work Order operating rules
 
 1. The ID is stable for the lifetime of the item. If scope becomes materially different, supersede it and create a linked Work Order.
 2. Exactly one repository is the implementation owner. Cross-repository work is represented by linked consumer/provider Work Orders and a shared integration identifier.
@@ -37,7 +37,7 @@
 
 ## 3. Next sequencing
 
-1. WO-GOV-001 is ACCEPTED on 2026-11-27; retain the four-product boundary and ADR-0051 as current authority.
+1. WO-GOV-001 is ACCEPTED on 2026-11-27; retain the four-product boundary and ADR-0051 as current authority.\n2. WO-HUB-001 is PROPOSED and reuses existing HUB issue #672; do not create a duplicate tracking issue. Inspect dependencies and changed-file overlap before implementation.
 2. Keep WO-GOV-002 blocked until repository owner/admin applies and verifies the branch rules.
 3. Run WO-GOV-003 against fresh exact-main snapshots, then update G6 and the dependency pins from observed facts.
 4. Continue WO-GOV-004 and WO-GOV-010 against product requirements, sequence flows, APIs and tests; create consumer-side acceptance work where required.
@@ -53,4 +53,4 @@
 | 2026-11-27 | WO-GOV-001 | Existing four-product/G0–G12 baseline identified in PR #639; retained in review rather than duplicated | [PR #639](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/639) |
 | 2026-11-27 | WO-GOV-001 | Accepted: ADR-0051 and G0–G12 baseline merged to HUB main; EL_AI, EL_AGENT and Website ownership/roadmap alignment merged to each main | [HUB PR #639](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/639) · [EL_AI PR #147](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/147) · [EL_AGENT PR #32](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/32) · [Website PR #319](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/319) |
 | 2026-11-27 | WO-GOV-006/007 | Added canonical G9 register and G11 delivery controls/templates as reviewable artifacts | Current branch PR #639; exact Actions evidence pending |
-| 2026-11-27 | WO-GOV-003/004/010/011 | Added G6 baseline, G2/G3 traceability map, G3 logical sequence diagrams and G7 standards matrix; follow-up evidence reconciliation remains in progress | Current branch PR #639; exact-head checks pending |
+| 2026-11-27 | WO-GOV-003/004/010/011 | Added G6 baseline, G2/G3 traceability map, G3 logical sequence diagrams and G7 standards matrix; follow-up evidence reconciliation remains in progress | Current branch PR #639; exact-head checks pending |\n| 2026-11-29 | WO-HUB-001 | Registered the expanded H18 / EL_AI E10 evidence bridge from existing issue #672; status remains PROPOSED pending dependency and owner review | [HUB issue #672](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/issues/672) · Blueprint V6.1 audit PR #677 |
