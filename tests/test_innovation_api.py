@@ -101,6 +101,10 @@ def test_innovation_experiment_prototype_benchmark_and_adoption_lifecycle():
     assert record.status_code == 201
     assert len(record.json()["content_sha256"]) == 64
 
+    prior_art = client.patch(f"/innovation/ideas/{idea_id}/prior-art", json={"status": "reviewed"})
+    assert prior_art.status_code == 200
+    assert prior_art.json()["prior_art_status"] == "reviewed"
+
     listed = client.get("/innovation/ideas")
     assert listed.status_code == 200
     assert listed.json()["items"][0]["lifecycle_status"] == "adopted"
