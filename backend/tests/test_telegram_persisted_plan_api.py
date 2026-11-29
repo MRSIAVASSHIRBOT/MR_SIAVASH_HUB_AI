@@ -143,7 +143,7 @@ def _create_telegram_task(
     return task
 
 
-def test_execution_evidence_is_server_derived_and_does_not_expose_task_result(tmp_path, monkeypatch):
+def test_execution_evidence_is_server_derived_and_private(tmp_path, monkeypatch):
     owner = "telegram-execution-evidence-owner"
     client_id = str(uuid4())
     repository = _database(tmp_path, owner, client_id)
@@ -260,7 +260,7 @@ def test_execution_evidence_marks_task_description_drift_as_conflicting(tmp_path
     assert step["execution_status"] == "not_trusted"
 
 
-def test_execution_evidence_keeps_succeeded_task_unknown_without_worker_result(tmp_path, monkeypatch):
+def test_execution_evidence_requires_a_persisted_worker_result(tmp_path, monkeypatch):
     owner = "telegram-execution-evidence-missing-result"
     client_id = str(uuid4())
     repository = _database(tmp_path, owner, client_id)
