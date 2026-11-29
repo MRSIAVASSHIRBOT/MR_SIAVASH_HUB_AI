@@ -13,10 +13,11 @@ import hashlib
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from collections.abc import Iterable
+from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
@@ -211,7 +212,7 @@ def verify_artifact(artifact: Path, envelope_path: Path, public_key_path: Path) 
         if not isinstance(value, str) or len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
             raise ProvenanceError(f"Provenance field '{field}' must be a 64-character lowercase SHA-256 digest")
     try:
-        created_at = datetime.fromisoformat(str(payload["created_at"]).replace("Z", "+00:00"))
+        created_at = datetime.fromisoformat(str(payload["created_at"]))
     except ValueError as exc:
         raise ProvenanceError("Provenance created_at must be an ISO-8601 timestamp") from exc
     if created_at.tzinfo is None:
