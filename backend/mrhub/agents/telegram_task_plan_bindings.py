@@ -206,6 +206,9 @@ class TelegramTaskPlanBindingRepository:
         now_text = now.isoformat()
 
         with self._connection() as connection:
+            # Serialize plan-to-TaskPlan binding checks before any insert so
+            # concurrent step submissions cannot claim one HUB plan twice.
+            connection.execute("BEGIN IMMEDIATE")
             plan = connection.execute(
                 """
                 SELECT owner_user_id, status, created_at, expires_at
@@ -225,7 +228,9 @@ class TelegramTaskPlanBindingRepository:
                 raise TelegramTaskPlanBindingError("WorkOrder plan timestamps are invalid") from exc
             if (
                 plan_created.tzinfo is None
+                or plan_created.utcoffset() is None
                 or plan_expires.tzinfo is None
+                or plan_expires.utcoffset() is None
                 or now >= plan_expires.astimezone(UTC)
             ):
                 raise TelegramTaskPlanBindingError("WorkOrder plan has expired or has invalid timestamps")
@@ -244,6 +249,23 @@ class TelegramTaskPlanBindingRepository:
                 or client["status"] != "active"
             ):
                 raise TelegramTaskPlanBindingError("Telegram client is not active for this owner")
+
+            existing_plan_binding = connection.execute(
+                """
+                SELECT telegram_client_id, el_ai_plan_id
+                FROM telegram_task_plan_bindings
+                WHERE hub_plan_id = ?
+                LIMIT 1
+                """,
+                (plan_id,),
+            ).fetchone()
+            if existing_plan_binding is not None and (
+                existing_plan_binding["telegram_client_id"] != client_id
+                or existing_plan_binding["el_ai_plan_id"] != local_plan_id
+            ):
+                raise TelegramTaskPlanBindingConflict(
+                    "WorkOrder plan is already bound to a different EL_AI TaskPlan or Telegram client"
+                )
 
             task = connection.execute(
                 """
@@ -363,14 +385,28 @@ class TelegramTaskPlanBindingRepository:
         plan_id = self._canonical_uuid(hub_plan_id, "HUB WorkOrder plan identifier")
         local_plan_id = self._canonical_uuid(el_ai_plan_id, "EL_AI TaskPlan identifier")
         with self._connection() as connection:
+            now_text = self._now().isoformat()
             rows = connection.execute(
                 """
-                SELECT * FROM telegram_task_plan_bindings
-                WHERE owner_user_id = ? AND telegram_client_id = ?
-                  AND hub_plan_id = ? AND el_ai_plan_id = ?
-                ORDER BY created_at, step_id
+                SELECT binding.*
+                FROM telegram_task_plan_bindings AS binding
+                INNER JOIN telegram_clients AS client
+                    ON client.client_id = binding.telegram_client_id
+                INNER JOIN agent_work_order_plans AS plan
+                    ON plan.plan_id = binding.hub_plan_id
+                WHERE binding.owner_user_id = ?
+                  AND binding.telegram_client_id = ?
+                  AND binding.hub_plan_id = ?
+                  AND binding.el_ai_plan_id = ?
+                  AND binding.expires_at > ?
+                  AND client.owner_user_id = binding.owner_user_id
+                  AND client.status = 'active'
+                  AND plan.owner_user_id = binding.owner_user_id
+                  AND plan.status = 'active'
+                  AND plan.expires_at > ?
+                ORDER BY binding.created_at, binding.step_id
                 LIMIT ?
                 """,
-                (owner_user_id, client_id, plan_id, local_plan_id, limit),
+                (owner_user_id, client_id, plan_id, local_plan_id, now_text, now_text, limit),
             ).fetchall()
         return tuple(self._row_to_binding(row) for row in rows)
