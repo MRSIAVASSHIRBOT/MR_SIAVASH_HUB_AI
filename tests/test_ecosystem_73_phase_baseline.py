@@ -172,3 +172,45 @@ def test_g2_g3_traceability_uses_root_relative_source_and_test_paths() -> None:
     assert "be5eb388cfca7da5ef0ada0b3177cd51e7fac406" in section
     assert "8c196cff7b1c4b696b81a3c5d578272f477b6401" in section
     assert "a0a859b92658c59dc11696cd2373f8636a5e5873" in section
+
+
+def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundaries() -> None:
+    """Record actual platform differences; do not promote proposed relays to live integrations."""
+    docs = ROADMAP.parents[1]
+    matrix = (docs / "architecture" / "FOUR_PRODUCT_INTEGRATION_MATRIX_G4.md").read_text(
+        encoding="utf-8"
+    )
+    work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(
+        encoding="utf-8"
+    )
+    use_cases = (docs / "architecture" / "USE_CASE_SEQUENCE_DIAGRAMS.md").read_text(
+        encoding="utf-8"
+    )
+
+    for product in (
+        "MR_SIAVASH_HUB_AI",
+        "MR_SIAVASH_EL_AI",
+        "MR_SIAVASH_EL_AGENT",
+        "MR_SIAVASSHIRBOT/MR_SIAVASH_AI",
+    ):
+        assert product in matrix
+
+    assert "HUB ↔ EL_AGENT Windows companion" in matrix
+    assert "PARTIAL — HEARTBEAT ONLY" in matrix
+    assert "HUB ↔ EL_AGENT Android companion" in matrix
+    assert "LIMITED CONSUMER IMPLEMENTED; PREVIEW" in matrix
+    assert "HubClient.claimTask()" in matrix
+    assert "HubClient.completeTask()" in matrix
+    assert "foreground-only" in matrix
+    assert "screen.capture" in matrix
+    assert "Website private-HUB relay" in matrix
+    assert "NOT IMPLEMENTED" in matrix
+    assert "1.0.0" in matrix and "1.1.0" in matrix
+    assert "Approved baseline" in matrix and "proposed" in matrix
+    assert "does **not** choose which version/status is authoritative" in matrix
+    assert "WO-GOV-014" in matrix
+    assert "WO-GOV-014" in work_orders
+    assert "EL_AGENT PR #25" in matrix
+    assert "physical Android acceptance" in matrix
+    assert "Windows" in use_cases and "Android" in use_cases
+    assert "does not prove" in matrix or "does not claim" in matrix
