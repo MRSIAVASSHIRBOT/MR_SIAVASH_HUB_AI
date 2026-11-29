@@ -152,3 +152,27 @@ def test_g6_post_merge_snapshot_records_current_exact_main_heads() -> None:
         assert sha in baseline
     assert "1 success; 9 queued; 2 cancelled duplicate scans" in baseline
     assert "7 success; 1 queued" in baseline
+
+def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
+    """Guard the G5-G12 evidence refresh and keep proposals separate from accepted scope."""
+    docs = ROADMAP.parents[1]
+    audit = (docs / "governance" / "G0_G12_AUDIT_2026-11-29.md").read_text(encoding="utf-8")
+    raci = (docs / "governance" / "OWNERSHIP_RACI.md").read_text(encoding="utf-8")
+    g6 = (docs / "governance" / "REPOSITORY_BASELINE_G6.md").read_text(encoding="utf-8")
+    g7 = (docs / "governance" / "ENGINEERING_STANDARDS_MATRIX_G7.md").read_text(encoding="utf-8")
+    risks = (docs / "governance" / "ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md").read_text(encoding="utf-8")
+    g10 = (docs / "product" / "PRODUCT_PORTFOLIO_CATALOG_G10.md").read_text(encoding="utf-8")
+    g11 = (docs / "management" / "PORTFOLIO_MILESTONE_REGISTER_G11.md").read_text(encoding="utf-8")
+
+    assert "1 success; 9 queued; 2 cancelled duplicate scans" in audit
+    assert "| HUB |" in audit and "| EL_AGENT |" in audit
+    assert "62282a88ba8c772482d272621296815c01d6587e" in raci
+    assert "fb230fe9746167dfe27540d92ca0ac7506221e15" in raci
+    assert "9 queued checks and 2 cancelled duplicate scans" in g6
+    assert "HUB #683 passed 14/14" in g7
+    assert "PR #36 merged" in g7
+    assert "PR #670 on HOLD" in risks
+    assert "Default accountable owner:" in g10
+    assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
+    assert "X0–X23 registry PR #696 is proposed only" in g11
+
