@@ -1420,7 +1420,7 @@ class WorkflowRecoveryRepository:
                 return None
             steps = connection.execute(
                 """
-                SELECT step_number, step_key, depends_on_json, dependency_state,
+                SELECT step_id, step_number, step_key, depends_on_json, dependency_state,
                        step_kind, step_name, status, input_digest,
                        output_digest, error_code, attempt_count, started_at, finished_at
                 FROM workflow_steps WHERE workflow_id = ? ORDER BY step_number
@@ -1438,7 +1438,7 @@ class WorkflowRecoveryRepository:
             ).fetchall()
             attempts = connection.execute(
                 """
-                SELECT a.attempt_id, s.step_key, a.attempt_number, a.status,
+                SELECT a.attempt_id, s.step_id, s.step_key, a.attempt_number, a.status,
                        a.error_code, a.started_at, a.finished_at
                 FROM workflow_step_attempts AS a
                 JOIN workflow_steps AS s ON s.step_id = a.step_id
