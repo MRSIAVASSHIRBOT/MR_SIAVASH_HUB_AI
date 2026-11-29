@@ -157,14 +157,14 @@ A phase advances only when its deliverables are linked to source-of-truth artifa
 
 The technical inventory contains 21 HUB phases (H0–H20), 15 EL_AI phases (E0–E14), 15 EL_AGENT phases (D0–D14), 15 Website phases (A0–A14) and 10 shared phases (X1–X10). Governance phases G0–G12 are separately tracked. The inventory deliberately declares no phase globally DONE until its specific acceptance criteria and exact-mainline evidence are reconciled.
 
-## 6. Repository and CI baseline — observed 2026-11-29
+## 6. Pre-merge repository and CI baseline — observed 2026-11-29
 
-This is a fresh GitHub source/tree/Actions metadata snapshot for the four canonical products. It does not establish live service, Telegram, Cloudflare Worker/D1, paid infrastructure or physical-device acceptance.
+This is the exact-mainline source/tree/Actions snapshot for the four canonical products, collected before this governance audit PR merges. The subsequent governance merge will advance HUB `main` to a new SHA; post-merge CI for that new SHA must be read separately. This snapshot does not establish live service, Telegram, Cloudflare Worker/D1, paid infrastructure or physical-device acceptance.
 
 | Repository | Exact `main` SHA | Recursive tree blobs | Exact-head Actions |
 |---|---|---:|---:|
-| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 3 success; 3 in progress; 8 queued |
-| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 118 | 4 queued; no failure observed |
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 17 success; 1 duplicate scan cancelled |
+| EL_AI | `e28c69f597dfa4a9ba3a080da16e187d0938c937` | 119 | 4/4 completed successfully |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 5/5 completed successfully |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8/8 completed successfully |
 
