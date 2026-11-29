@@ -26,8 +26,8 @@ This document records the engineering and CI practices observed in the four prod
 | HUB | `.github/workflows/ci.yml` | `dc9e899dd80c5a04478a3c65a81334fe6694b919` |
 | HUB | `.github/workflows/backend-ci.yml` | `9fa0f27967e31d4b50406714746115fb12f205bd` |
 | EL_AI | `.github/workflows/ci.yml` | `8245a10535eecf04438a3fee3e9b0cbe0a69e0d6` |
-| EL_AGENT | `.github/workflows/ci.yml` | `5b45b2ec32b65acea86ad6fe25a1c7539cd0ea82` |
-| EL_AGENT | `.github/workflows/android.yml` | `1ba45b9c849e52f5e5876f13601fa52b4b05d980` |
+| EL_AGENT | `.github/workflows/ci.yml` | `a0e85613912f64eadab06bc97248ce4b7c6526e1` |
+| EL_AGENT | `.github/workflows/android.yml` | `d7e4c45d31fa2e866b33b0000b4810524e904cae` |
 | MR_SIAVASH_AI | `.github/workflows/ci.yml` (Gateway CI) | `1ceb0538463bf8f773fbdceb089097f90641805a` |
 
 A blob SHA identifies the fetched workflow file content; it is not the commit SHA on which an Actions run executed.
