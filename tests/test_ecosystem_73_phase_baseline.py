@@ -214,3 +214,7 @@ def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundari
     assert "physical Android acceptance" in matrix
     assert "Windows" in use_cases and "Android" in use_cases
     assert "does not prove" in matrix or "does not claim" in matrix
+    assert "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86" in matrix
+    assert "cf85162c04a69ef70e70a1ca02a8a311e3441dfc" in matrix
+    assert "PR #39" in matrix and "scheduler-log redaction tests" in matrix
+    assert "PR #337" in matrix and "Design System" in matrix
