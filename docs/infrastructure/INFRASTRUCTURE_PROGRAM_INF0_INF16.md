@@ -233,9 +233,9 @@ The machine-readable companion registry is the file INFRASTRUCTURE_ACCEPTANCE_MA
 
 **Purpose:** recover a coherent application state after data corruption, host loss, key loss, or deployment failure.
 
-**Existing foundation:** explicit SQLite backup/restore, checksum and quick-check verification, separate registered-media backup/restore, and documented separation of database, media, and secret/key material.
+**Existing foundation:** explicit SQLite backup/restore, checksum and quick-check verification, separate registered-media backup/restore, and documented separation of database, media, and secret/key material. A disposable end-to-end regression exercises the SQLite and media backup/restore helpers together, then verifies application startup, owner login, asset listing, and byte-for-byte authenticated download.
 
-**Remaining work:** define recovery point and recovery time objectives; schedule protected and isolated copies; verify the full recovery set including database, media, workflow key, and required configuration; run periodic restore exercises on a clean disposable host; define incident ownership and recovery evidence.
+**Remaining work:** define recovery point and recovery time objectives; schedule protected and isolated copies; verify workflow-key decryption and required configuration during recovery; verify worker readiness and measure recovery time; run the drill on the target host; define incident ownership and recovery evidence.
 
 **Exit criteria:** a documented drill restores a consistent database and media snapshot, decrypts an expected queued workflow payload with the restored key, starts API and worker, passes integrity/readiness checks, and records measured recovery time. A backup that has not been restored is not an accepted recovery capability.
 
