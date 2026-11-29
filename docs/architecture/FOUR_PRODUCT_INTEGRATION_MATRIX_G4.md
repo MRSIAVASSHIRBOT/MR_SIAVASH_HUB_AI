@@ -8,12 +8,12 @@
 
 ## 1. Current source identities
 
-| Product | Exact \`main\` SHA audited | Recursive tree |
+| Product | Exact `main` SHA audited | Recursive tree |
 |---|---|---|
-| MR_SIAVASH_HUB_AI | \`479d5e26f4287638ddee349e2fff95c4bf0ad033\` | Complete |
-| MR_SIAVASH_EL_AI | \`be5eb388cfca7da5ef0ada0b3177cd51e7fac406\` | Complete |
-| MR_SIAVASH_EL_AGENT | \`2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86\` | Complete |
-| MRSIAVASSHIRBOT/MR_SIAVASH_AI | \`cf85162c04a69ef70e70a1ca02a8a311e3441dfc\` | Complete |
+| MR_SIAVASH_HUB_AI | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | Complete |
+| MR_SIAVASH_EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | Complete |
+| MR_SIAVASH_EL_AGENT | `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` | Complete |
+| MRSIAVASSHIRBOT/MR_SIAVASH_AI | `cf85162c04a69ef70e70a1ca02a8a311e3441dfc` | Complete |
 
 | Product | Post-merge Actions at last read | Additional mainline change since prior snapshot |
 |---|---|---|
@@ -37,10 +37,10 @@
 
 | Integration | Provider implementation | Consumer implementation | Status | Remaining acceptance |
 |---|---|---|---|---|
-| HUB ↔ EL_AI Telegram client | HUB \`backend/mrhub/integrations/telegram_pairing.py\` and Telegram API routes under \`backend/mrhub/api/routes/telegram_integration.py\`; owner-scoped credentials and task/memory/tool/video operations | EL_AI \`src/el_ai/integrations/hub.py\`, request context, identity/access and Telegram routes | **IMPLEMENTED IN SOURCE** | Exact contract-version compatibility on both sides, live test-bot pair/revoke, update/delivery round-trip, failure injection and operator disable/rollback remain separate gates |
-| HUB ↔ EL_AGENT Windows companion | HUB \`backend/mrhub/api/routes/devices.py\`, \`backend/mrhub/devices/contracts.py\`, \`backend/mrhub/devices/pairing.py\`, \`backend/mrhub/devices/tasks.py\` | Windows \`src/el_agent/hub.py\` pairs, refreshes and sends bounded heartbeat metadata; its accepted credential scope is exactly \`device.heartbeat\` | **PARTIAL — HEARTBEAT ONLY** | No Windows consumer calls \`/devices/tasks/claim\` or \`/devices/tasks/{task_id}/complete\`; task-relay consumer, Windows staging round-trip and physical Windows acceptance are not implemented/accepted |
-| HUB ↔ EL_AGENT Android companion | Same HUB device registry, scope, task queue, lease and outcome API | Android \`android/src/main/java/ir/mrsiavash/elagent/HubClient.kt\` implements pair/refresh/heartbeat, manual \`claimTask()\` and \`completeTask()\`; \`MainActivity.kt\` provides foreground **Check Hub tasks** and a separate approve/reject dialog | **LIMITED CONSUMER IMPLEMENTED; PREVIEW** | Only \`app.launch\` for \`chatgpt\` and \`browser\` aliases is supported; manual foreground claim and explicit owner approval are required. \`screen.capture\`, background task execution and unrestricted interaction are not supported. Live Hub Staging, revocation/expiry and physical-device acceptance remain open |
-| MR_SIAVASH_AI ↔ HUB private relay | HUB does not expose a Website-specific private-session relay as a production contract | Website \`cloudflare/gateway/src/index.js\` is a public Gateway; no private-HUB client/credential path is part of the active public route contract | **NOT IMPLEMENTED** | \`docs/integrations/website-hub-relay-v1.md\` is explicitly proposed/not implemented. Any future private relay requires a separate owner-approved ADR/Work Order, authenticated server-to-server boundary, narrow public-safe response schema, consent/privacy review and Preview E2E tests. No Hub bearer credential may reach browser code or the public Gateway |
+| HUB ↔ EL_AI Telegram client | HUB `backend/mrhub/integrations/telegram_pairing.py` and Telegram API routes under `backend/mrhub/api/routes/telegram_integration.py`; owner-scoped credentials and task/memory/tool/video operations | EL_AI `src/el_ai/integrations/hub.py`, request context, identity/access and Telegram routes | **IMPLEMENTED IN SOURCE** | Exact contract-version compatibility on both sides, live test-bot pair/revoke, update/delivery round-trip, failure injection and operator disable/rollback remain separate gates |
+| HUB ↔ EL_AGENT Windows companion | HUB `backend/mrhub/api/routes/devices.py`, `backend/mrhub/devices/contracts.py`, `backend/mrhub/devices/pairing.py`, `backend/mrhub/devices/tasks.py` | Windows `src/el_agent/hub.py` pairs, refreshes and sends bounded heartbeat metadata; its accepted credential scope is exactly `device.heartbeat` | **PARTIAL — HEARTBEAT ONLY** | No Windows consumer calls `/devices/tasks/claim` or `/devices/tasks/{task_id}/complete`; task-relay consumer, Windows staging round-trip and physical Windows acceptance are not implemented/accepted |
+| HUB ↔ EL_AGENT Android companion | Same HUB device registry, scope, task queue, lease and outcome API | Android `android/src/main/java/ir/mrsiavash/elagent/HubClient.kt` implements pair/refresh/heartbeat, manual `claimTask()` and `completeTask()`; `MainActivity.kt` provides foreground **Check Hub tasks** and a separate approve/reject dialog | **LIMITED CONSUMER IMPLEMENTED; PREVIEW** | Only `app.launch` for `chatgpt` and `browser` aliases is supported; manual foreground claim and explicit owner approval are required. `screen.capture`, background task execution and unrestricted interaction are not supported. Live Hub Staging, revocation/expiry and physical-device acceptance remain open |
+| MR_SIAVASH_AI ↔ HUB private relay | HUB does not expose a Website-specific private-session relay as a production contract | Website `cloudflare/gateway/src/index.js` is a public Gateway; no private-HUB client/credential path is part of the active public route contract | **NOT IMPLEMENTED** | `docs/integrations/website-hub-relay-v1.md` is explicitly proposed/not implemented. Any future private relay requires a separate owner-approved ADR/Work Order, authenticated server-to-server boundary, narrow public-safe response schema, consent/privacy review and Preview E2E tests. No Hub bearer credential may reach browser code or the public Gateway |
 | EL_AI ↔ EL_AGENT direct control | No direct peer control contract is accepted | No direct EL_AI-to-device control client is accepted | **NOT AN AUTHORITY PATH** | Telegram commands must go through Hub-owned identity, policy and task APIs; never let a Telegram actor call a device directly |
 | MR_SIAVASH_AI ↔ EL_AGENT direct control | No public device-control endpoint is accepted | Public Website is limited to public content and browser-local workspace | **NOT AN AUTHORITY PATH** | No public Gateway route may pair, schedule or execute a private device action |
 
@@ -50,34 +50,34 @@
 
 The current HUB device API exposes:
 
-- Owner session: \`POST /devices/pairing-challenges\`, \`GET /devices\`, \`DELETE /devices/{device_id}\`.
-- Pairing lifecycle: \`POST /devices/pair\`, \`POST /devices/refresh\`, \`POST /devices/heartbeat\`.
-- Owner task lifecycle: \`POST /devices/{device_id}/tasks\`, \`GET /devices/{device_id}/tasks\`, \`GET /devices/{device_id}/tasks/{task_id}\`, \`DELETE /devices/{device_id}/tasks/{task_id}\`.
-- Device claim/result: \`POST /devices/tasks/claim\`, \`POST /devices/tasks/{task_id}/complete\`.
+- Owner session: `POST /devices/pairing-challenges`, `GET /devices`, `DELETE /devices/{device_id}`.
+- Pairing lifecycle: `POST /devices/pair`, `POST /devices/refresh`, `POST /devices/heartbeat`.
+- Owner task lifecycle: `POST /devices/{device_id}/tasks`, `GET /devices/{device_id}/tasks`, `GET /devices/{device_id}/tasks/{task_id}`, `DELETE /devices/{device_id}/tasks/{task_id}`.
+- Device claim/result: `POST /devices/tasks/claim`, `POST /devices/tasks/{task_id}/complete`.
 
-The task repository in \`backend/mrhub/devices/tasks.py\` enforces owner/device binding, a narrow action allowlist, idempotency-key conflict detection, bounded expiry/timeouts, scoped claims, short leases and hashed lease tokens. Expired claimed work becomes \`unknown_outcome\`; it is not blindly replayed. A reported device outcome is not treated as independent verification of the real-world side effect.
+The task repository in `backend/mrhub/devices/tasks.py` enforces owner/device binding, a narrow action allowlist, idempotency-key conflict detection, bounded expiry/timeouts, scoped claims, short leases and hashed lease tokens. Expired claimed work becomes `unknown_outcome`; it is not blindly replayed. A reported device outcome is not treated as independent verification of the real-world side effect.
 
 ### EL_AGENT Windows
 
-The Python client in \`src/el_agent/hub.py\` currently:
-- requests and stores only \`device.heartbeat\` scope;
+The Python client in `src/el_agent/hub.py` currently:
+- requests and stores only `device.heartbeat` scope;
 - performs owner-initiated pairing and refresh;
 - sends bounded heartbeat metadata;
 - does not claim or complete Hub-issued device tasks.
 
-The Windows local scheduler in \`src/el_agent/service.py\` is a separate device-local task system. It is not evidence of a Windows Hub task consumer.
+The Windows local scheduler in `src/el_agent/service.py` is a separate device-local task system. It is not evidence of a Windows Hub task consumer.
 
 ### EL_AGENT Android
 
 The Android consumer is present on current main and originated in [EL_AGENT PR #25](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/25), merged 2026-11-23.
 
-- \`HubClient.claimTask()\` checks the granted scopes, calls \`POST /devices/tasks/claim\`, binds the response to the exact paired device ID and validates the task ID, lease, deadline and timeout.
-- \`AndroidTaskPolicy\` only allows \`app.launch\` with the \`app.launch\` grant and the fixed \`chatgpt\` / \`browser\` aliases.
-- \`MainActivity\` exposes a manual foreground-only **Check Hub tasks** action and a separate owner approve/reject dialog before opening an app.
-- \`HubClient.completeTask()\` submits the lease-bound outcome and validates that HUB recorded the matching task as \`reported_succeeded\` or \`reported_failed\`, with \`outcome_verified=false\`.
-- Android explicitly rejects \`screen.capture\`; it does not perform background UI execution, arbitrary shell execution or hidden monitoring.
+- `HubClient.claimTask()` checks the granted scopes, calls `POST /devices/tasks/claim`, binds the response to the exact paired device ID and validates the task ID, lease, deadline and timeout.
+- `AndroidTaskPolicy` only allows `app.launch` with the `app.launch` grant and the fixed `chatgpt` / `browser` aliases.
+- `MainActivity` exposes a manual foreground-only **Check Hub tasks** action and a separate owner approve/reject dialog before opening an app.
+- `HubClient.completeTask()` submits the lease-bound outcome and validates that HUB recorded the matching task as `reported_succeeded` or `reported_failed`, with `outcome_verified=false`.
+- Android explicitly rejects `screen.capture`; it does not perform background UI execution, arbitrary shell execution or hidden monitoring.
 
-Unit evidence includes \`android/src/test/java/ir/mrsiavash/elagent/AndroidTaskPolicyTest.kt\`, \`android/src/test/java/ir/mrsiavash/elagent/HubClientTransportTest.kt\` and \`android/src/test/java/ir/mrsiavash/elagent/HubCredentialLockTest.kt\`. These tests do not replace a live Hub Staging round-trip or physical Android acceptance. The current EL_AGENT main SHA `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` includes PR #39 scheduler-log redaction tests and has 6/6 completed successful Actions checks; no claim of physical-device acceptance is made.
+Unit evidence includes `android/src/test/java/ir/mrsiavash/elagent/AndroidTaskPolicyTest.kt`, `android/src/test/java/ir/mrsiavash/elagent/HubClientTransportTest.kt` and `android/src/test/java/ir/mrsiavash/elagent/HubCredentialLockTest.kt`. These tests do not replace a live Hub Staging round-trip or physical Android acceptance. The current EL_AGENT main SHA `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` includes PR #39 scheduler-log redaction tests and has 6/6 completed successful Actions checks; no claim of physical-device acceptance is made.
 
 ## 5. Contract version/status inconsistency
 
@@ -85,8 +85,8 @@ Two current HUB artifacts disagree:
 
 | Artifact | Declared version | Declared status |
 |---|---|---|
-| \`docs/integrations/hybrid-integration-contract-v1.md\` | \`1.0.0\` | “Approved baseline; describes implemented interfaces only” |
-| \`contracts/hybrid/v1/manifest.json\` | \`1.1.0\` | \`proposed\` |
+| `docs/integrations/hybrid-integration-contract-v1.md` | `1.0.0` | “Approved baseline; describes implemented interfaces only” |
+| `contracts/hybrid/v1/manifest.json` | `1.1.0` | `proposed` |
 
 The human-readable contract also lists only HUB, EL_AI and the public Website Gateway as owners; the machine manifest does the same and has no device-integration section, despite accepted ADR-0011 and current HUB device APIs/Android consumer.
 
@@ -106,7 +106,7 @@ G4 remains **IN_PROGRESS**. Closure requires all of the following evidence, not 
 
 ## 7. Audit interpretation
 
-- **Implemented in source** means source paths and unit/regression tests exist in the exact audited \`main\`; it does not prove a live service or physical device passed.
+- **Implemented in source** means source paths and unit/regression tests exist in the exact audited `main`; it does not prove a live service or physical device passed.
 - **Limited consumer implemented** means only the explicitly listed operations and scopes are supported. It must not be represented as full remote control or unrestricted task execution.
 - **Proposed / not implemented** is not an available feature, endpoint or deployment.
 - A device-reported success remains an unverified report until an independent evidence/verifier policy evaluates it.
