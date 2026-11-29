@@ -2266,7 +2266,7 @@ def list_telegram_agent_plan_bindings(
     if not plan_id or not el_ai_plan_id:
         raise HTTPException(status_code=422, detail="Plan identifiers are required")
     # A binding read must not make an expired or revoked WorkOrder appear executable.
-    _load_verified_telegram_plan(plan_id, identity)
+    record, _work_order, _plan = _load_verified_telegram_plan(plan_id, identity)
     bindings = TelegramTaskPlanBindingRepository(get_settings().database_path).list_for_plan(
         owner_user_id=identity.owner_user_id,
         telegram_client_id=identity.client_id,
@@ -2277,7 +2277,7 @@ def list_telegram_agent_plan_bindings(
     return {
         "contract_version": "telegram_task_plan_bindings.v1",
         "hub_plan_id": str(plan_id),
-        "hub_plan_digest": _record.plan_digest,
+        "hub_plan_digest": record.plan_digest,
         "el_ai_plan_id": str(el_ai_plan_id),
         "bindings": [
             {
