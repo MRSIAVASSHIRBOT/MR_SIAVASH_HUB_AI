@@ -230,4 +230,8 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     work_order_ids = [line.split("|")[1].strip() for line in work_orders.splitlines() if line.startswith("| WO-GOV-")]
     assert len(work_order_ids) == len(set(work_order_ids))
     assert len([line for line in audit.splitlines() if line.startswith("| G") and " — " in line]) == 13
+    use_case_rows = [line for line in sequences.splitlines() if line.startswith("| UC-")]
+    assert len(use_case_rows) == 11 and any("UC-05/UC-07" in line for line in use_case_rows)
+    canonical_phase_rows = [line for line in phase_crosswalk.splitlines() if line.startswith("| A") and " | " in line]
+    assert len(canonical_phase_rows) == 15
 
