@@ -78,3 +78,32 @@ Security Assurance may block or require remediation for an evidenced trust-bound
 ## 5. Completion and review
 
 This RACI becomes operational after the owner reviews the role assignments and identifies named maintainers/release operators. Repository names are capability owners; they do not imply that the same individual has approved every legal, paid or production action.
+
+
+## 6. Account-level assignment record — 2026-11-29
+
+The repository owner account used for the four canonical GitHub repositories is explicitly recorded as the primary accountable account for portfolio and repository-maintainer duties:
+
+| Role | Account-level assignment | Scope and limitation |
+|---|---|---|
+| Ecosystem Owner | @MRSIAVASSHIRBOT | Accountable for portfolio scope, strategy decisions, legal/IP/privacy decisions, cost approval and high-impact operational authorization |
+| HUB Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for MR_SIAVASH_HUB_AI source and governance artifacts |
+| EL_AI Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for MR_SIAVASH_EL_AI source and Telegram implementation |
+| EL_AGENT Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for MR_SIAVASH_EL_AGENT source and local/device runtime |
+| Website Product Maintainer | @MRSIAVASSHIRBOT | Primary maintainer for MR_SIAVASH_AI source, public Gateway and website |
+| Primary Release Operator | @MRSIAVASSHIRBOT | Designated to prepare/operate owner-authorized releases only when the relevant provider/environment permission and current release approval are verified |
+| Independent Security Assurance | NOT ASSIGNED | Must be a reviewer/function independent from the implementation author; the ecosystem owner must not self-approve independent security findings |
+| Deputy Maintainers / Deputy Release Operators | NOT ASSIGNED | No second GitHub account or environment operator was verified during this audit |
+
+This records the repository-owner identity as the accountable maintainer account; it does **not** prove that every production provider, cloud environment, mobile signing key, live Telegram credential, billing account or device is accessible to that account. Environment-specific access and release authorization remain separately verified per release.
+
+### 6.1 Repository review-control mapping
+
+- CODEOWNERS proposals exist in the open trust-provenance integration PRs for EL_AI, EL_AGENT and MR_SIAVASH_AI; they are not yet mainline controls until their PRs merge.
+- HUB review ownership and all four CODEOWNERS paths must be read back after the integration changes.
+- All four default branches returned unprotected in the 2026-11-29 GitHub metadata snapshot. CODEOWNERS alone does not enforce review or prevent direct pushes; the repository owner/admin must configure and read back branch rulesets and required checks.
+- Until an independent reviewer is assigned and a ruleset is effective, high-risk security changes remain review-gated and cannot self-approve.
+
+### 6.2 G5 remaining acceptance
+
+G5 advances only when the owner confirms any deputy assignments, independent assurance arrangement and environment-specific release operators, and when repository review controls are effective and read back. The primary account assignment above closes the account-identity ambiguity only; G5 remains IN_PROGRESS.
