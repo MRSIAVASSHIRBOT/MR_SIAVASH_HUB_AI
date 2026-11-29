@@ -108,8 +108,8 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
     for sha in (
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
-        "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
-        "cf85162c04a69ef70e70a1ca02a8a311e3441dfc",
+        "d3262894ce51e52d34c04b18090a2e3c3e1c9dd2",
+        "1b91c6737565d9b83f1905e0fbfb0bbebc0631db",
     ):
         assert sha in section
 
@@ -148,12 +148,12 @@ def test_g6_post_merge_snapshot_records_current_exact_main_heads() -> None:
     for sha in (
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
-        "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
-        "cf85162c04a69ef70e70a1ca02a8a311e3441dfc",
+        "d3262894ce51e52d34c04b18090a2e3c3e1c9dd2",
+        "1b91c6737565d9b83f1905e0fbfb0bbebc0631db",
     ):
         assert sha in baseline
     assert "10 success; 4 queued; 3 cancelled" in baseline
-    assert "6/6 success" in baseline
+    assert "7/7 success" in baseline
     assert "8 success; 1 queued" in baseline
     assert "8 success; 2 queued" in baseline
 
@@ -173,8 +173,8 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
 
     assert "10 success; 4 queued; 3 cancelled" in audit
-    assert "6/6 success" in audit
-    assert "7 success; 1 queued" in audit
+    assert "7/7 success" in audit
+    assert "9/9 success" in audit
     assert "| HUB |" in audit and "| EL_AGENT |" in audit
     assert "EL_AGENT PR #37" in audit and "1 commit behind/diverged" in audit
     assert "62282a88ba8c772482d272621296815c01d6587e" in raci
@@ -192,8 +192,8 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "Draft PR #37" in g10 and "1 commit behind current main" in g10
     assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
     assert "X0–X23 registry PR #696 is proposed only" in g11
-    assert "EL_AGENT PR #37" in g11 and "6/6 checks on its current head" in g11
-    assert "cf85162c04a69ef70e70a1ca02a8a311e3441dfc" in g11
+    assert "EL_AGENT PR #37" in g11 and "6/6 checks on its stale head" in g11
+    assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in g11
     assert "Website `main` includes A11 agent/task dashboard readiness PR #333" in g11
     assert "PR #3" in adr_index and "PR #15" in adr_index and "PR #4" in adr_index
     assert "PR #627" in adr_index and "PR #634" in adr_index
