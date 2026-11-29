@@ -1,16 +1,16 @@
 # Ecosystem Governance & Product Strategy — G0–G12
 
-- **Baseline date:** 2026-11-27
+- **Baseline date:** 2026-11-29
 - **Portfolio:** four canonical products
 - **Canonical home:** `MR_SIAVASH_HUB_AI`
-- **Status:** Initial evidence-based governance baseline; G0–G12 are not collectively complete
+- **Status:** Maintained evidence-based governance baseline; G0–G12 are not collectively complete
 - **Decision reference:** [ADR-0051 — Four-product ecosystem scope and Telegram ownership](architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
 
 ## 1. Purpose and authority
 
 This document establishes the governance and product-strategy layer that must precede scalable execution across the MR_SIAVASH ecosystem. It consolidates the owner's current product model, the G0–G12 governance phases, repository evidence, cross-project risks and the next acceptance gates.
 
-This is a living governance baseline, not a claim that every product requirement, legal condition, runtime integration or release gate is already satisfied. Repository source, exact-commit CI, contract tests, live operational evidence and owner decisions remain separate sources of truth. A plan, branch, open PR or green CI run is not proof of production readiness.
+This is a living governance baseline, not a claim that every product requirement, legal condition, runtime integration or release gate is already satisfied. The dated [G0–G12 implementation and integration audit](governance/G0_G12_AUDIT_2026-11-29.md) records the phase-by-phase assessment. Repository source, exact-commit CI, contract tests, live operational evidence and owner decisions remain separate sources of truth. A plan, branch, open PR or green CI run is not proof of production readiness.
 
 The active portfolio and Telegram ownership are governed by ADR-0051. ADR-0046 is retained as historical evidence and is superseded for current and future portfolio scope.
 
@@ -121,13 +121,13 @@ Status values:
 | G2 | Requirements Engineering | IN_PROGRESS | FR/NFR catalogue plus [requirement-to-phase/use-case traceability map](traceability/REQUIREMENT_USECASE_TRACEABILITY.md) covering all listed functional and non-functional IDs | Link each requirement to exact implementation paths, tests/test IDs, owner Work Orders and current exact-SHA results; resolve unmapped/ambiguous rows |
 | G3 | Use Case Architecture | IN_PROGRESS | Eight logical trust-boundary sequence diagrams in [USE_CASE_SEQUENCE_DIAGRAMS.md](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md), linked to the 12-use-case catalogue and G2 traceability map | Reconcile every logical sequence with actual API/adapter names, schemas, state transitions and product-level executable acceptance tests |
 | G4 | Ecosystem Architecture | IN_PROGRESS | PAIOS target architecture, logical module boundaries and integration contracts exist; ADR-0051 and this layer model update the portfolio boundary | Reconcile the target architecture and active roadmap with the four-product model; approve contract and data-flow diagrams |
-| G5 | Project Ownership | IN_PROGRESS | Product capability owners and reserved owner decisions in [OWNERSHIP_RACI.md](governance/OWNERSHIP_RACI.md) | Owner validates named maintainers and release operators; mirror ownership into repo issue/PR templates |
-| G6 | Repository Baseline | PARTIAL | Initial source-backed four-repository runtime/manifest/CI/deployment inventory in [REPOSITORY_BASELINE_G6.md](governance/REPOSITORY_BASELINE_G6.md), alongside repository/PR snapshots | Complete recursive module/config/lockfile inventories, capture exact default-branch SHAs and checks, and freshly reconcile staging/production/device evidence |
-| G7 | Engineering Standards | PARTIAL | [Four-product engineering standards matrix](governance/ENGINEERING_STANDARDS_MATRIX_G7.md) records Python/Android/Node CI, test/lint differences, action pinning and governance gaps | Inventory all workflows and enforce a reviewed minimum for test, security, immutable action pinning, dependency reproducibility and required branch checks across all four products |
-| G8 | Architecture Decisions | IN_PROGRESS | ADR-0051 and the G0–G12 baseline are merged on HUB main; the shared [ADR template](architecture/decisions/ADR_TEMPLATE.md) and [ADR index](architecture/ADR_INDEX.md) record current decisions and historical ID collisions | Reconcile legacy duplicate ADR references through WO-GOV-009; add cross-product security/data-flow decisions and retain path-qualified citations until compatibility aliases are accepted |
+| G5 | Project Ownership | IN_PROGRESS | [Ownership RACI](governance/OWNERSHIP_RACI.md) now records @MRSIAVASSHIRBOT as primary ecosystem owner and maintainer account for all four repositories | Verify deputies, independent Security Assurance, environment-specific release operators, CODEOWNERS on all four mains and effective branch rules; WO-GOV-013 tracks closure |
+| G6 | Repository Baseline | PARTIAL | Complete recursive trees, exact main SHAs, workflow/test/manifest/migration counts and recognized-lockfile scan are recorded in [REPOSITORY_BASELINE_G6.md](governance/REPOSITORY_BASELINE_G6.md) | Adopt product-appropriate dependency locks/constraints, review module/config/source internals, and refresh live deployment, backup/restore and device evidence |
+| G7 | Engineering Standards | PARTIAL | [Four-product engineering standards matrix](governance/ENGINEERING_STANDARDS_MATRIX_G7.md) records exact workflow inventory and pinning state; the EL_AGENT action-pin/security-gate proposal is open as PR #36 | Verify PR #36 end-to-end on Python 3.11/3.12 Windows/Linux and Android; align dependency reproducibility, then have repository admin enforce required checks/rulesets |
+| G8 | Architecture Decisions | IN_PROGRESS | ADR-0051 is accepted on HUB main; [ADR index](architecture/ADR_INDEX.md) now includes a 2026-11-29 four-repository inbound-source scan and path-qualified records for true duplicates 0042/0046 | Complete PR/issue/external citation inventory and a backward-compatible alias/link plan under WO-GOV-009; preserve all historical decision files |
 | G9 | Risk & Dependency Register | IN_PROGRESS | Initial actionable register with stable risk/dependency IDs, likelihood, impact, accountable roles, mitigations and closure evidence in [ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md](governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md) | Reconcile owners and ratings against fresh evidence; maintain P0/P1 review and record explicit accept/close decisions |
 | G10 | Product Portfolio | IN_PROGRESS | 76-phase four-product technical inventory in [FOUR_PRODUCT_TECHNICAL_PHASES.md](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | Audit each technical phase against exact mainline code/tests and publish prioritized Work Orders |
-| G11 | Delivery Management | IN_PROGRESS | [Delivery lifecycle and release gates](management/DELIVERY_MANAGEMENT_STANDARD.md), [Work Order template](management/WORK_ORDER_TEMPLATE.md), and [initial governance Work Order registry](management/ECOSYSTEM_WORK_ORDERS.md), alongside the technical phase DoD | Adopt the lifecycle across repositories; assign named maintainers; create repository-level milestones and link exact-SHA evidence/release checkpoints |
+| G11 | Delivery Management | IN_PROGRESS | [Delivery lifecycle](management/DELIVERY_MANAGEMENT_STANDARD.md), Work Order template/registry and milestone register are integrated; WO-GOV-013 now tracks G5 account/deputy/release-role verification | Adopt per-repository issue/milestone links, maintain exact-SHA evidence after every merge, and record release/post-release evidence under named operators |
 | G12 | Legal & Operational Readiness | OWNER ACTION REQUIRED | [G12 legal/operational readiness checklist](governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md), HUB copyright notice and operational runbooks are available; several deployment/live-acceptance gates remain separate from CI | Appropriate owner/legal review of IP, licenses, privacy/terms and data handling; confirm named operators, backup/incident plans, provider costs and live acceptance before production use |
 
 ### G-phase exit rule
@@ -142,50 +142,48 @@ A phase advances only when its deliverables are linked to source-of-truth artifa
 | G2 | [Requirements Catalogue](requirements/ECOSYSTEM_REQUIREMENTS.md) and [Traceability Map](traceability/REQUIREMENT_USECASE_TRACEABILITY.md) | Cross-product FR/NFR IDs linked to technical phases, use cases and verification methods |
 | G6 | [Repository Baseline](governance/REPOSITORY_BASELINE_G6.md) | Four-product source, manifest, workflow and release-boundary inventory with exact-head refresh |
 | G7 | [Engineering Standards Matrix](governance/ENGINEERING_STANDARDS_MATRIX_G7.md) | Cross-repository coding, testing, review, CI, dependency, documentation and release standards |
-| G3 | [Use-Case Sequence Diagrams](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) | Eight logical actor/trust-boundary sequences; operation names and executable acceptance remain to be reconciled |
+| G3 | [Use-Case Sequence Diagrams](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) | Twelve logical actor/trust-boundary sequences now include verified route/adapter anchors; exact test and environment acceptance remains separate |
 | G6 | [Repository Baseline](governance/REPOSITORY_BASELINE_G6.md) | Four-product runtime, manifest, CI and deployment inventory with explicit evidence gaps |
 | G7 | [Engineering Standards Matrix](governance/ENGINEERING_STANDARDS_MATRIX_G7.md) | Cross-product CI, test/lint, dependency, supply-chain, review and release standards |
 | G8 | [ADR Template](architecture/decisions/ADR_TEMPLATE.md) | Consistent architecture-decision context, options, owner approval, security/data-flow impact and verification record |
 | G8 | [ADR Index](architecture/ADR_INDEX.md) | Cross-product decision register, status/supersession and documented historical identifier collisions |
 | G3 | [Use-Case Catalogue](architecture/USE_CASE_CATALOG.md) and [Sequence Diagrams](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) | Actors, primary/exception flows, trust-boundary sequences and acceptance invariants |
-| G5 | [Ownership RACI](governance/OWNERSHIP_RACI.md) | Product capability ownership, reserved owner decisions and independent assurance |
+| G5 | [Ownership RACI](governance/OWNERSHIP_RACI.md) | Product capability ownership, primary GitHub account assignments, reserved owner decisions, unassigned deputies and independent assurance gates |
 | G9 | [Risk & Dependency Register](governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md) | Stable risk/dependency IDs, ratings, accountable roles, mitigations and closure gates |
-| G10/G11 | [Four-Product Technical Phase Inventory](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | 76 technical phases, dependencies, evidence posture and global Definition of Done |
-| G11 | [Delivery Management Standard](management/DELIVERY_MANAGEMENT_STANDARD.md) | Work Order lifecycle, priority, milestone model, release gates and progress evidence |
-| G11 | [Work Order Template](management/WORK_ORDER_TEMPLATE.md) and [Work Order Registry](management/ECOSYSTEM_WORK_ORDERS.md) | Reusable Work Order schema and initial owned governance backlog |
+| G10 | [Product Portfolio Catalogue](product/PRODUCT_PORTFOLIO_CATALOG_G10.md) and [Four-Product Technical Phase Inventory](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | Product promises, capability ownership, priorities and technical phase traceability |
+| G11 | [Delivery Management Standard](management/DELIVERY_MANAGEMENT_STANDARD.md) and [Portfolio Milestone Register](management/PORTFOLIO_MILESTONE_REGISTER_G11.md) | Work Orders, milestones, acceptance gates, release lifecycle and evidence tracking |
+| G11 | [Work Order Template](management/WORK_ORDER_TEMPLATE.md) and [Work Order Registry](management/ECOSYSTEM_WORK_ORDERS.md) | Reusable Work Order schema, active G0–G12 delivery backlog and named governance gates WO-GOV-001–013 |
 | G12 | [Legal & Operational Readiness Checklist](governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) | Track IP/licensing, privacy/data handling, operations, backup/recovery, cost and live acceptance owner gates |
 
 The technical inventory contains 21 HUB phases (H0–H20), 15 EL_AI phases (E0–E14), 15 EL_AGENT phases (D0–D14), 15 Website phases (A0–A14) and 10 shared phases (X1–X10). Governance phases G0–G12 are separately tracked. The inventory deliberately declares no phase globally DONE until its specific acceptance criteria and exact-mainline evidence are reconciled.
 
-## 6. Repository and CI baseline — observed 2026-11-27
+## 6. Pre-merge repository and CI baseline — observed 2026-11-29
 
-This is a GitHub source/CI snapshot. It does not establish live service, physical-device or production acceptance.
+This is the exact-mainline source/tree/Actions snapshot for the four canonical products, collected before this governance audit PR merges. The subsequent governance merge will advance HUB `main` to a new SHA; post-merge CI for that new SHA must be read separately. This snapshot does not establish live service, Telegram, Cloudflare Worker/D1, paid infrastructure or physical-device acceptance.
 
-| Repository | Current `main` SHA | Open PRs observed | Exact-head Actions evidence |
-|---|---|---:|---|
-| HUB | `4f684b8a8494ffe263db6769b312f884cd6df311` | #637 PromptForge, #636 portfolio status, #618 Draft Render isolation | Post-merge exact-main snapshot: 5/10 checks succeeded, 3 in progress and 2 queued; no failures observed at snapshot time |
-| EL_AI | `368cbdf808f9bde672edee4f8fef6ad3fe8e8577` | 0 | 4/4 checks succeeded |
-| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 0 | 5/5 checks succeeded |
-| MR_SIAVASH_AI | `2a37c00d06b34a29c78c8b6b3aa9da3f0dd6d00a` | #318 Dependabot workflow-action update | 8/8 checks succeeded |
+| Repository | Exact `main` SHA | Recursive tree blobs | Exact-head Actions |
+|---|---|---:|---:|
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 17 success; 1 duplicate scan cancelled |
+| EL_AI | `e28c69f597dfa4a9ba3a080da16e187d0938c937` | 119 | 4/4 completed successfully |
+| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 5/5 completed successfully |
+| MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8/8 completed successfully |
 
-All four `main` branches still report `protected=false`; passing CI does not replace owner/admin branch governance.
+All four recursive trees were returned with `truncated=false`. Blob counts are repository file entries, not a line-by-line source audit. The observed workflow inventory is HUB 7 workflows, EL_AI 4, EL_AGENT 2 and Website 8.
 
-Exact workflow run pages:
-- [HUB mainline checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/actions)
-- [EL_AI mainline checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/actions)
-- [EL_AGENT mainline checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/actions)
-- [MR_SIAVASH_AI mainline checks](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions)
+- **HUB:** Python `pyproject.toml`; CI, backend CI, Bandit, Scorecard, workflow security, Windows launcher validation and video-render integration workflows. Exact-head test matrix, Windows wheel smoke, runtime/startup smoke, FFmpeg integration and security/supply-chain checks all passed.
+- **EL_AI:** Python `pyproject.toml` and `cloudflare/telegram-edge/package.json`; CI, Telegram Edge workflow, Workflow Security and Scorecard checks all passed. Green CI is not live Telegram test-bot acceptance.
+- **EL_AGENT:** Python `pyproject.toml`, root/Android Gradle build files; Linux/Windows Python matrix and Android debug build/unit tests all passed. No physical Windows or Android device acceptance was performed.
+- **MR_SIAVASH_AI:** `cloudflare/gateway/package.json`; static-site/Pages, Gateway tests, Preview smoke, workflow security and supply-chain checks all passed. This does not prove current Cloudflare Production Worker or D1 state.
 
-### Repository governance finding
+The complete recursive trees contained no common dependency lockfiles at the inspected names/locations (`uv.lock`, `poetry.lock`, `Pipfile.lock`, `requirements*.txt`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, or `gradle.lockfile`). This does not select a dependency manager; each product needs a reproducible-install decision and clean-install evidence.
 
-All four current `main` branches report `protected=false`. Existing owner/admin tracking issues are:
+All four current `main` branches returned `protected=false`. Existing repository-owner/admin actions remain open: [HUB #304](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/issues/304), [EL_AI #5](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/issues/5), [EL_AGENT #27](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/issues/27), and [Website #70](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/issues/70). No branch-protection or ruleset settings were changed.
 
-- [HUB #304](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/issues/304)
-- [EL_AI #5](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/issues/5)
-- [EL_AGENT #27](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/issues/27)
-- [MR_SIAVASH_AI #70](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/issues/70)
+Exact workflow evidence is available from the [HUB](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/actions), [EL_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/actions), [EL_AGENT](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/actions), and [Website](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions) Actions pages. Individual checks were read against the exact `main` SHAs listed above.
 
-No branch protection was changed by this baseline. The owner/admin must configure and independently verify required checks, PR review policy, force-push/deletion restrictions and any appropriate bypass rules. CI success does not compensate for unprotected main branches.
+### Historical exact-main source/CI checkpoint — 2026-11-27
+
+The earlier table below is retained as a dated historical record. It is not the current repository baseline and must not be used for release decisions.
 
 ## 7. G9 risk summary — detailed register is authoritative
 
@@ -194,7 +192,7 @@ The canonical G9 record is the [Ecosystem Risk & Dependency Register](governance
 | ID | Risk summary | Priority / status | Next control |
 |---|---|---|---|
 | R-01 | Main-branch governance is not enforced across the four repositories | P1 / OWNER GATE | Owner/admin configures and independently verifies rulesets and exact required checks |
-| R-02 | Four-product scope correction is not yet canonical on main | P1 / MITIGATING | Review and merge ADR-0051/G0–G12 and align current entry points |
+| R-02 | Historical Telegram Bridge language remains in downstream documents and unmerged proposal PR #670 | P1 / MITIGATING | Align operations, contracts and EL_AI catalogue with ADR-0051; keep #670 on HOLD |
 | R-03 | CI evidence can be mistaken for live/runtime/production acceptance | P1 / OPEN | Keep source, CI, integration, device, external provider and deployment evidence distinct |
 | R-04 | Cross-product identity, authorization or private-data boundaries can drift | P1 / OPEN | Maintain versioned least-privilege contracts and negative security tests |
 | R-05 | Paid infrastructure may be provisioned before cost approval | P1 / OWNER GATE | Keep paid infrastructure draft/unprovisioned until explicit billing-owner approval |
@@ -224,17 +222,17 @@ The executable delivery workflow, milestone/release gates and Work Order fields 
 
 ## 9. Immediate execution queue
 
-1. **Merge the scope correction:** review ADR-0051 and this G0–G12 baseline; then make the four-product boundary the canonical portfolio source.
-2. **Reconcile architecture docs:** apply the logical-layer model and ensure the PAIOS target architecture no longer treats EL_IR_BOT as an active component.
-3. **Retire stale active-roadmap assumptions:** preserve the old 73-phase/legacy roadmap as historical evidence, but do not execute its B0–B11 or legacy migration tasks.
-4. **Complete G0–G3:** approve measurable vision/product outcomes, requirements and actor-based use cases.
-5. **Complete G6–G8:** deepen per-repository inventories, align and verify engineering standards, and review/record architecture decisions before dependent implementation.
-6. **Operate G9–G11:** maintain the canonical risk register, reconcile the 76 technical phases against exact mainline evidence, and adopt the Work Order/milestone/release lifecycle across the four repositories.
-7. **Close G12 owner actions:** legal/privacy/cost/operational review and real environment/device acceptance before any production-impacting release.
+1. **Resolve the remaining portfolio-scope drift:** align the EL_AI Telegram catalogue with accepted ADR-0051 and keep conflicting, unaccepted scope proposals on hold.
+2. **Close G2/G3 traceability:** reconcile every requirement and use case to its owning product, concrete API/schema, Work Order, executable positive/negative test and current exact-SHA evidence.
+3. **Complete G0/G1 and G5 owner review:** approve measurable outcome targets and portfolio priorities when representative baseline data exists; name accountable maintainers and release operators.
+4. **Advance G6/G7:** finish module/config/dependency inventories, clean-install reproducibility, required-check mapping, immutable action pinning and branch-governance enforcement.
+5. **Finish G8/G9 governance:** preserve historical ADR identities while completing backward-compatible aliases; refresh risk owners, ratings and dated closure decisions.
+6. **Operate G10/G11:** review the capability catalogue and milestone exit gates, then link each active increment to a bounded Work Order and acceptance evidence.
+7. **Close G12 only through owner/operator/legal evidence:** licensing, privacy, cost, backup/restore, incident/rollback and live/device acceptance remain explicit gates.
 
 ## 10. Evidence limitations
 
-- The repository snapshot and workflow conclusions above are based on GitHub metadata and Actions results observed on 2026-11-27.
+- The current repository snapshot and exact-head workflow conclusions above are based on GitHub metadata and Actions results observed on 2026-11-29; older snapshots are historical.
 - No private environment values, credentials or secret contents were inspected.
 - A successful workflow is evidence only for the checks that workflow performed.
 - No live Telegram message flow, physical Windows/Android acceptance, remote database mutation, paid infrastructure provisioning or production deployment is claimed by this document.

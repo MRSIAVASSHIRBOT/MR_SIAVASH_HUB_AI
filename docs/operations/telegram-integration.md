@@ -1,5 +1,7 @@
 # Telegram Integration Operations
 
+> **Scope notice — 2026-11-29:** The separate Cloudflare Edge + Local Bridge transport and its rollout instructions below are historical only, superseded by accepted [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md). The active Telegram bot and transport belong inside EL_AI. Do not follow legacy Bridge provisioning, Worker, D1 or webhook instructions as an active deployment path. This page's local EL_AI ↔ HUB pairing and least-privilege notes remain the relevant documented integration model.
+
 ## Local topology and trust boundary
 
 Keep MR_SIAVASH_HUB_AI bound to loopback (default 127.0.0.1). A Telegram client, if intentionally enabled, must use an outbound connection to the local Hub. Do not expose the Hub port publicly, create a public tunnel, or route private Hub credentials through the public MR_SIAVASH_AI Gateway.
@@ -49,7 +51,7 @@ The Hub API defaults to status-only access when the scopes field is omitted. Cli
 
 No Agent execution, task approval decisions, content publishing or arbitrary tool invocation are exposed through this integration. The new tools:read scope exposes catalog metadata only; it cannot call ToolRegistry.invoke or grant tasks:create, tool permissions or action approvals. The only write capability is the separately scoped, explicit approval marker on one active memory entry; it cannot edit or delete memory. Local render cancellation is limited to the paired owner's bounded FFmpeg job; external provider generation remains non-cancellable once active or ambiguous. Existing paired clients do not gain new memory or video scopes automatically; the owner must update the existing client scopes or issue a new pairing challenge with the exact scopes.
 
-## Separate Cloudflare Edge + Local Bridge transport
+## Historical only — separate Cloudflare Edge + Local Bridge transport (inactive)
 
 The dedicated `MR_SIAVASH_EL_IR_BOT` repository is developing a second transport path in [PR #2](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_IR_BOT/pull/2). Do not confuse this repository/transport with the older EL_AI client described above.
 
@@ -63,7 +65,7 @@ The proposed path is:
 
 The Worker must never call the local Hub directly. Do not create a public tunnel, expose the Hub port, or place Hub bearer credentials in D1, Worker variables, browser storage or Telegram messages. The initial transport does not authorize shell execution, arbitrary tools, Agent execution, task approval decisions, publishing or destructive operations. Memory review is limited to read-only inspection unless the owner separately grants memory:write for one explicit approval marker.
 
-### Provisioning and rollout gates
+### Historical provisioning notes — not an active rollout plan
 
 - PR #2 is a separate, unmerged implementation under review; its CI status must be checked on the current head before merge.
 - The Worker and D1 resources have been provisioned, but the absence of configured Worker secrets means the webhook path must fail closed.
@@ -76,7 +78,7 @@ The Worker must never call the local Hub directly. Do not create a public tunnel
 
 EL_AI calls only the public MR_SIAVASH_AI assistant route. It sends the current public message only; it never forwards private Hub context, memory, task details, Telegram identifiers or Hub credentials. Public mode is disabled by default. The production Gateway currently has no Workers AI binding, so its assistant returns verified knowledge fallback rather than live model inference.
 
-## Current verification status — 2026-11-11
+## Historical verification status — 2026-11-11 (superseded for portfolio scope by ADR-0051)
 
 - Hub pairing API, owner-facing pairing/revocation controls, scoped authentication, task/memory routes and per-client task isolation are implemented on Hub main.
 - Hub CI, Windows launcher validation, video integration and defensive scan passed on the commits associated with the pairing and task-isolation changes.
