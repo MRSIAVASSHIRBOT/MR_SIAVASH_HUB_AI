@@ -1046,11 +1046,13 @@ class AgentWorkflowRunner:
                         trace_id=trace_id,
                         event_type=f"agent.workflow.tool.{event.stage.value}",
                         outcome=event.stage.value,
-                        step_id=attempt.step_key,
+                        step_id=attempt.step_id,
                         attempt_id=attempt.attempt_id,
                         attempt_number=attempt.attempt_number,
                         tool_name=event.tool_name,
                         reason_code=event.reason_code,
+                        input_digest=event.input_digest,
+                        output_digest=event.output_digest,
                     )
 
                 execution = self.core.execute(
