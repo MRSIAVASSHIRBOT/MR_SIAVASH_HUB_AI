@@ -129,6 +129,14 @@ class TaskCreateRequest(BaseModel):
     deadline_at: AwareDatetime | None = None
 
 
+class TelegramTodoCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: str = Field(min_length=1, max_length=500)
+    priority: TaskPriority = TaskPriority.NORMAL
+    deadline_at: AwareDatetime | None = None
+
+
 class TelegramAgentPlanPreviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -1373,6 +1381,162 @@ def cancel_telegram_task(
         metadata={"client_id": identity.client_id, "previous_status": task.status.value},
     )
     return cancelled.model_dump(mode="json")
+
+
+@router.post("/todos", status_code=201)
+def create_telegram_todo(
+    payload: TelegramTodoCreateRequest,
+    identity: Annotated[TelegramClientIdentity, Depends(require_telegram_scope("tasks:create"))],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key", min_length=8, max_length=255)],
+    response: Response,
+) -> dict[str, object]:
+    """Create a personal Todo in the canonical task table without worker dispatch."""
+    title = payload.title.strip()
+    if not title:
+        raise HTTPException(status_code=422, detail="Todo title must not be blank")
+    todo = TaskRecord(
+        task_type="personal.todo",
+        description=title,
+        risk_class=RiskClass.LOW,
+        priority=payload.priority,
+        deadline_at=payload.deadline_at,
+        status=TaskStatus.QUEUED,
+    )
+    canonical = json.dumps(
+        {
+            "task_type": todo.task_type,
+            "description": todo.description,
+            "risk_class": todo.risk_class.value,
+            "status": todo.status.value,
+            "priority": todo.priority.value,
+            **({"deadline_at": todo.deadline_at.isoformat()} if todo.deadline_at else {}),
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    digest = hashlib.sha256(canonical).hexdigest()
+    repository = _tasks_repository()
+    try:
+        reservation = IdempotencyRepository(repository.database_path).reserve_task(
+            f"telegram:{identity.client_id}:todos",
+            idempotency_key,
+            digest,
+            todo,
+        )
+    except IdempotencyConflict as exc:
+        raise HTTPException(status_code=409, detail="Todo idempotency key conflicts with another request") from exc
+    except IdempotencyError as exc:
+        raise HTTPException(status_code=422, detail="Invalid Todo idempotency request") from exc
+
+    if reservation.record.task_id is None:
+        raise HTTPException(status_code=409, detail="Todo reservation is incomplete")
+    if not reservation.created:
+        response.status_code = 200
+    saved = repository.get(UUID(reservation.record.task_id))
+    if saved is None:
+        raise HTTPException(status_code=409, detail="Reserved Todo is unavailable")
+    if reservation.created or repository.get_for_telegram_client(identity.client_id, saved.task_id) is None:
+        AuditLogger(repository).record(
+            event_type="task.submitted",
+            outcome="queued",
+            subject_id=str(saved.task_id),
+            actor_type="telegram_client",
+            actor_id=identity.client_id,
+            metadata={
+                "task_type": "personal.todo",
+                "risk_class": "low",
+                "todo": True,
+                "correlation_id": idempotency_key,
+            },
+        )
+    return saved.model_dump(mode="json")
+
+
+@router.get("/todos")
+def list_telegram_todos(
+    identity: Annotated[TelegramClientIdentity, Depends(require_telegram_scope("tasks:read"))],
+    limit: int = Query(default=20, ge=1, le=50),
+    status: TaskStatus | None = None,
+) -> dict[str, object]:
+    """List only Todo entries created by this exact paired Telegram client."""
+    todos = _tasks_repository().list_personal_todos_for_telegram_client(
+        identity.client_id,
+        limit=limit,
+        status=status,
+    )
+    return {
+        "todos": [todo.model_dump(mode="json") for todo in todos],
+        "count": len(todos),
+        "limit": limit,
+    }
+
+
+def _transition_telegram_todo(
+    todo_id: UUID,
+    identity: TelegramClientIdentity,
+    *,
+    target: TaskStatus,
+    event_type: str,
+) -> dict[str, object]:
+    repository = _tasks_repository()
+    current = repository.get_for_telegram_client(identity.client_id, todo_id)
+    if current is None or current.task_type != "personal.todo":
+        raise HTTPException(status_code=404, detail="Todo not found")
+    if current.status is target:
+        return {
+            "todo": current.model_dump(mode="json"),
+            "changed": False,
+        }
+    if current.status is not TaskStatus.QUEUED:
+        raise HTTPException(status_code=409, detail="Todo is no longer open")
+    updated = current.model_copy(
+        update={"status": target, "updated_at": datetime.now(UTC)}
+    )
+    try:
+        repository.update_status(todo_id, TaskStatus.QUEUED, updated)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail="Todo changed concurrently; reload the list") from exc
+    AuditLogger(repository).record(
+        event_type=event_type,
+        outcome="success",
+        subject_id=str(todo_id),
+        actor_type="telegram_client",
+        actor_id=identity.client_id,
+        metadata={"task_type": "personal.todo", "new_status": target.value},
+    )
+    return {
+        "todo": updated.model_dump(mode="json"),
+        "changed": True,
+    }
+
+
+@router.post("/todos/{todo_id}/complete")
+def complete_telegram_todo(
+    todo_id: UUID,
+    identity: Annotated[TelegramClientIdentity, Depends(require_telegram_scope("tasks:manage"))],
+) -> dict[str, object]:
+    """Mark one owned open Todo as completed without submitting it to the Worker."""
+    return _transition_telegram_todo(
+        todo_id,
+        identity,
+        target=TaskStatus.SUCCEEDED,
+        event_type="todo.completed",
+    )
+
+
+@router.post("/todos/{todo_id}/cancel")
+def cancel_telegram_todo(
+    todo_id: UUID,
+    identity: Annotated[TelegramClientIdentity, Depends(require_telegram_scope("tasks:manage"))],
+) -> dict[str, object]:
+    """Cancel one owned open Todo without invoking an executable task handler."""
+    return _transition_telegram_todo(
+        todo_id,
+        identity,
+        target=TaskStatus.CANCELLED,
+        event_type="todo.cancelled",
+    )
 
 
 @router.post("/tasks", status_code=201)
