@@ -25,6 +25,7 @@
 | WO-GOV-011 | G7 | Align CI and engineering standards across Python, Android and Website stacks | HUB coordinates / product maintainers + Security Assurance | P1 | IN_PROGRESS | R-01, R-10, R-15 | [G7 standards matrix](../governance/ENGINEERING_STANDARDS_MATRIX_G7.md) reviewed; full workflow inventory, immutable action pins, lint/test/security gates and required-check evidence reconciled per exact main SHA |
 | WO-GOV-009 | G8 | Reconcile duplicate historical ADR identifiers with a backward-compatible alias/index plan | HUB / architecture owner + product maintainers | P2 | IN_PROGRESS | R-14 | Initial four-repository inbound-source scan is indexed; complete PR/issue/external citation inventory, decide canonical namespace, preserve historical files, and prepare a separately reviewed alias/link migration with regression coverage |
 | WO-GOV-012 | G10 | Maintain the owner-reviewed product and capability portfolio | HUB coordinates / ecosystem owner + product maintainers | P1 | IN_PROGRESS | R-03, R-12; D-01, D-09 | [G10 catalogue](../product/PRODUCT_PORTFOLIO_CATALOG_G10.md) is integrated; each capability needs an accountable owner, approved priority, requirement/phase mapping, bounded Work Order and exact acceptance evidence |
+| WO-GOV-013 | G5 | Verify maintainer, deputy, independent-assurance and release-operator assignments | HUB coordinates / ecosystem owner + product maintainers | P1 | IN_PROGRESS | R-01, R-12, R-15; D-02 | RACI records @MRSIAVASSHIRBOT as primary repository owner/maintainer for all four products; verify deputies, independent reviewer, environment-specific release operator access, CODEOWNERS and effective branch rules before acceptance |
 
 ## 2. Work Order operating rules
 
@@ -48,6 +49,7 @@
 6. Continue WO-GOV-011 for G7 workflow and standards parity.
 7. Maintain WO-GOV-006/007 as ongoing controls; reconcile G9 risks and G11 milestones on every checkpoint.
 8. Keep WO-GOV-008 behind the owner/legal/operations gate; complete the [G12 checklist](../governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) with accountable reviewers and do not invent legal or production acceptance.
+9. Continue WO-GOV-013 until named deputies, an independent security reviewer, environment-specific release operators and enforced repository review controls are verified.
 
 ## 4. Status change log
 
