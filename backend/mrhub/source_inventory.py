@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
+import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -49,18 +49,18 @@ def _sha256(path: Path) -> str:
 
 
 def _walk(root: Path):
-    for path in sorted(root.rglob("*")):
-        try:
-            relative = path.relative_to(root)
-        except ValueError:
-            continue
-        if any(part in SKIP_DIRS for part in relative.parts):
-            continue
-        if path.is_symlink():
-            continue
-        if path.is_file():
-            yield path
-
+    # Prune excluded directories before descent; filtering yielded paths alone
+    # would still traverse huge node_modules, .git and build trees.
+    for current, directories, filenames in os.walk(root, topdown=True, followlinks=False):
+        current_path = Path(current)
+        directories[:] = sorted(
+            name for name in directories
+            if name not in SKIP_DIRS and not (current_path / name).is_symlink()
+        )
+        for filename in sorted(filenames):
+            path = current_path / filename
+            if not path.is_symlink() and path.is_file():
+                yield path
 
 def _package_lock(path: Path) -> list[dict[str, Any]]:
     try:
