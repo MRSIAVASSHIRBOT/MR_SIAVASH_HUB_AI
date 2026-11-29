@@ -54,6 +54,16 @@ def test_unpinned_contract_revision_is_rejected():
     else:
         raise AssertionError("mutable branch reference was accepted")
 
+def test_contract_source_must_belong_to_accountable_owner():
+    catalog = load_registry("contracts/registry/v1/contract-catalog.json")
+    catalog["contracts"][0]["canonical_source"]["repository"] = "MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI"
+    try:
+        MODULE.validate_catalog(catalog)
+    except MODULE.RegistryValidationError as exc:
+        assert "accountable owner's repository" in str(exc)
+    else:
+        raise AssertionError("contract source outside its accountable owner's repository was accepted")
+
 def test_duplicate_contract_id_is_rejected():
     catalog = load_registry("contracts/registry/v1/contract-catalog.json")
     catalog["contracts"].append(copy.deepcopy(catalog["contracts"][0]))
