@@ -12,7 +12,6 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-
 RegionId = Annotated[
     str, Field(min_length=2, max_length=32, pattern=r"^[a-z][a-z0-9-]*$", strict=True)
 ]
