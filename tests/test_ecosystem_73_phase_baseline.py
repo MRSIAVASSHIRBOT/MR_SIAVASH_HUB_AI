@@ -199,13 +199,15 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "PR #627" in adr_index and "PR #634" in adr_index
     assert "PR #639" in adr_index and "Issue #512" in adr_index
     assert "Complete comment/external-citation inventory" in work_orders
-    assert "WO-GOV-013" in work_orders
+    assert "WO-GOV-014" in work_orders and "WO-GOV-015" in work_orders
     assert "canonical technical phase" in phase_crosswalk
     assert "Learning/knowledge center" in phase_crosswalk
     assert "Secure public Gateway" in phase_crosswalk
     assert "A11" in phase_crosswalk and "A13" in phase_crosswalk and "A14" in phase_crosswalk
-    assert "R-16" in risks
+    assert "R-16" in risks and "R-17" in risks
     assert "IP0–IP12 Trust & Provenance Audit" in g12
+    assert "CLOUDFLARE_LIVE_READBACK_2026-11-29.md" in g12
+    assert "query-string redaction **disabled**" in g12
     assert "HubClient.preview_agent_plan()" in sequences
     assert "tests/test_telegram_pairing.py" in sequences
     assert "backend/tests/test_gpi_awi_api.py" in sequences
