@@ -1913,10 +1913,37 @@ MIGRATIONS = (
             "CREATE INDEX idx_innovation_records_owner_idea ON innovation_invention_records(owner_user_id, idea_id, created_at)"
         ),
     ),
+    Migration.build(
+        63,
+        "owner_scoped_innovation_portfolio_reviews",
+        (
+            """CREATE TABLE innovation_portfolio_reviews (
+                review_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL,
+                idea_id TEXT NOT NULL,
+                strategic_fit INTEGER NOT NULL CHECK(strategic_fit BETWEEN 0 AND 5),
+                expected_impact INTEGER NOT NULL CHECK(expected_impact BETWEEN 0 AND 5),
+                feasibility INTEGER NOT NULL CHECK(feasibility BETWEEN 0 AND 5),
+                confidence INTEGER NOT NULL CHECK(confidence BETWEEN 0 AND 5),
+                urgency INTEGER NOT NULL CHECK(urgency BETWEEN 0 AND 5),
+                effort_points INTEGER NOT NULL CHECK(effort_points BETWEEN 0 AND 100),
+                risk_points INTEGER NOT NULL CHECK(risk_points BETWEEN 0 AND 5),
+                priority_score REAL NOT NULL CHECK(priority_score >= 0 AND priority_score <= 100),
+                rationale TEXT NOT NULL CHECK(length(rationale) BETWEEN 1 AND 3000),
+                dependencies_json TEXT NOT NULL DEFAULT '[]',
+                reviewer_user_id TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY(idea_id, owner_user_id)
+                    REFERENCES innovation_ideas(idea_id, owner_user_id) ON DELETE CASCADE
+            )""",
+            "CREATE INDEX idx_innovation_portfolio_owner_score ON innovation_portfolio_reviews(owner_user_id, priority_score DESC, created_at DESC)",
+            "CREATE INDEX idx_innovation_portfolio_idea_history ON innovation_portfolio_reviews(owner_user_id, idea_id, created_at DESC)"
+        ),
+    ),
 
 )
 
-
+ 
 class SchemaMigrator:
     """Applies immutable schema versions and detects migration-history drift."""
 
