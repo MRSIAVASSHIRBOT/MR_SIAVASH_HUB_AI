@@ -1613,7 +1613,9 @@ def test_v60_adds_task_priority_and_deadline_without_changing_legacy_rows(
 
 
 
-def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_path, monkeypatch):
+def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(
+    tmp_path, monkeypatch
+):
     from mrhub.infrastructure import migrations as migrations_module
 
     complete_migrations = migrations_module.MIGRATIONS
@@ -1659,4 +1661,160 @@ def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_p
     }
     assert {"ml_experiments", "ml_datasets"} <= experiment_fk_targets
 
+    connection.close()
+
+
+
+def test_v63_creates_owner_scoped_jurisdiction_policy_store(tmp_path):
+    from mrhub.infrastructure.database import TaskRepository
+
+    database_path = tmp_path / "regional-policy-v62.sqlite3"
+    connection = connect(database_path)
+    applied = SchemaMigrator(connection).migrate()
+
+    assert applied[-1] == 63
+    assert connection.execute(
+        "SELECT MAX(version) FROM schema_migrations"
+    ).fetchone()[0] == 64
+
+    tables = {
+        row["name"]
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        )
+    }
+    assert {
+        "regional_policy_profiles",
+        "regional_jurisdiction_controls",
+        "regional_policy_review_events",
+    } <= tables
+
+    profile_columns = {
+        row["name"] for row in connection.execute(
+            "PRAGMA table_info(regional_policy_profiles)"
+        )
+    }
+    assert {
+        "owner_user_id", "region_id", "policy_version", "status",
+        "policy_fingerprint", "created_at", "updated_at",
+    } <= profile_columns
+
+    control_fk_targets = {
+        row["table"]
+        for row in connection.execute(
+            "PRAGMA foreign_key_list(regional_jurisdiction_controls)"
+        )
+    }
+    assert "regional_policy_profiles" in control_fk_targets
+
+    review_fk_targets = {
+        row["table"]
+        for row in connection.execute(
+            "PRAGMA foreign_key_list(regional_policy_review_events)"
+        )
+    }
+    assert {"regional_policy_profiles", "auth_users"} <= review_fk_targets
+    connection.close()
+
+    repository = TaskRepository(database_path)
+    repository.create_auth_user("owner-1", "owner-one", "salt", "hash")
+    repository.create_auth_user("reviewer-1", "reviewer-one", "salt", "hash")
+    with repository._connection() as conn:
+        conn.execute(
+            """INSERT INTO regional_policy_profiles (
+                profile_id, owner_user_id, region_id, policy_version,
+                status, policy_fingerprint, created_at, updated_at
+            ) VALUES ('profile-1', 'owner-1', 'region-west', 'v1',
+                      'draft', ?, '2026-11-29T00:00:00+00:00',
+                      '2026-11-29T00:00:00+00:00')""",
+            ("a" * 64,),
+        )
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                """INSERT INTO regional_policy_review_events (
+                    review_id, profile_id, owner_user_id, reviewer_user_id,
+                    policy_fingerprint, decision, evidence_ref, created_at
+                ) VALUES (
+                    'review-self', 'profile-1', 'owner-1', 'owner-1',
+                    ?, 'approved', 'evidence:review-1', '2026-11-29T00:00:00+00:00'
+                )""",
+                ("a" * 64,),
+            )
+        conn.execute(
+            """INSERT INTO regional_policy_review_events (
+                review_id, profile_id, owner_user_id, reviewer_user_id,
+                policy_fingerprint, decision, evidence_ref, created_at
+            ) VALUES (
+                'review-independent', 'profile-1', 'owner-1', 'reviewer-1',
+                ?, 'approved', 'evidence:review-1', '2026-11-29T00:00:00+00:00'
+            )""",
+            ("a" * 64,),
+        )
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                """INSERT INTO regional_policy_review_events (
+                    review_id, profile_id, owner_user_id, reviewer_user_id,
+                    policy_fingerprint, decision, evidence_ref, created_at
+                ) VALUES (
+                    'review-duplicate', 'profile-1', 'owner-1', 'reviewer-1',
+                    ?, 'rejected', 'evidence:review-2', '2026-11-29T00:00:00+00:00'
+                )""",
+                ("a" * 64,),
+            )
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                """INSERT INTO regional_policy_review_events (
+                    review_id, profile_id, owner_user_id, reviewer_user_id,
+                    policy_fingerprint, decision, evidence_ref, created_at
+                ) VALUES (
+                    'review-stale', 'profile-1', 'owner-1', 'reviewer-1',
+                    ?, 'approved', 'evidence:review-3', '2026-11-29T00:00:00+00:00'
+                )""",
+                ("c" * 64,),
+            )
+
+
+
+def test_v64_upgrades_v61_database_without_changing_existing_ml_records(
+    tmp_path, monkeypatch
+):
+    from mrhub.infrastructure import migrations as migrations_module
+
+    database_path = tmp_path / "regional-policy-upgrade.sqlite3"
+    connection = connect(database_path)
+    complete_migrations = migrations_module.MIGRATIONS
+    migrations_v61 = tuple(item for item in complete_migrations if item.version <= 61)
+    monkeypatch.setattr(migrations_module, "MIGRATIONS", migrations_v61)
+    assert SchemaMigrator(connection).migrate()[-1] == 61
+
+    connection.execute(
+        """INSERT INTO auth_users (
+            user_id, username, salt, password_hash, created_at
+        ) VALUES ('owner-1', 'owner-one', 'salt', 'hash',
+                  '2026-11-29T00:00:00+00:00')"""
+    )
+    connection.execute(
+        """INSERT INTO ml_datasets (
+            dataset_id, owner_user_id, name, version, source_kind,
+            license_id, provenance_note, content_sha256, record_count,
+            created_at, updated_at
+        ) VALUES (
+            'dataset-1', 'owner-1', 'legacy-dataset', 'v1', 'synthetic',
+            'license:synthetic', 'legacy record preserved', ?, 1,
+            '2026-11-29T00:00:00+00:00', '2026-11-29T00:00:00+00:00'
+        )""",
+        ("b" * 64,),
+    )
+    connection.commit()
+
+    monkeypatch.setattr(migrations_module, "MIGRATIONS", complete_migrations)
+    assert SchemaMigrator(connection).migrate() == [62, 63, 64]
+    preserved = connection.execute(
+        """SELECT owner_user_id, name, version, content_sha256
+           FROM ml_datasets WHERE dataset_id = 'dataset-1'"""
+    ).fetchone()
+    assert tuple(preserved) == ("owner-1", "legacy-dataset", "v1", "b" * 64)
+    assert connection.execute(
+        "SELECT MAX(version) FROM schema_migrations"
+    ).fetchone()[0] == 63
     connection.close()
