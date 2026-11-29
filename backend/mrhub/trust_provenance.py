@@ -189,6 +189,12 @@ def verify_artifact(artifact: Path, envelope_path: Path, public_key_path: Path) 
         raise ProvenanceError(f"Cannot read signature envelope: {exc}") from exc
     if not isinstance(envelope, dict) or not isinstance(envelope.get("payload"), dict):
         raise ProvenanceError("Malformed provenance envelope")
+    allowed_envelope_fields = {"schema", "payload", "signature"}
+    unexpected_envelope_fields = sorted(set(envelope).difference(allowed_envelope_fields))
+    if unexpected_envelope_fields:
+        raise ProvenanceError(
+            f"Unsupported provenance envelope fields: {', '.join(unexpected_envelope_fields)}"
+        )
     payload = envelope["payload"]
     signature_info = envelope.get("signature")
     if envelope.get("schema") != ENVELOPE_SCHEMA:
@@ -201,6 +207,11 @@ def verify_artifact(artifact: Path, envelope_path: Path, public_key_path: Path) 
     missing = sorted(required_fields.difference(payload))
     if missing:
         raise ProvenanceError(f"Provenance payload is missing required fields: {', '.join(missing)}")
+    unexpected_payload_fields = sorted(set(payload).difference(required_fields))
+    if unexpected_payload_fields:
+        raise ProvenanceError(
+            f"Unsupported provenance payload fields: {', '.join(unexpected_payload_fields)}"
+        )
     for field in required_fields.difference({
         "artifact_sha256", "signing_key_id", "hash_algorithm", "signature_algorithm", "created_at",
     }):
@@ -229,6 +240,11 @@ def verify_artifact(artifact: Path, envelope_path: Path, public_key_path: Path) 
         raise ProvenanceError("Artifact SHA-256 mismatch: content may have changed")
     if not isinstance(signature_info, dict) or signature_info.get("encoding") != "base64":
         raise ProvenanceError("Malformed signature field")
+    unexpected_signature_fields = sorted(set(signature_info).difference({"encoding", "value"}))
+    if unexpected_signature_fields:
+        raise ProvenanceError(
+            f"Unsupported signature fields: {', '.join(unexpected_signature_fields)}"
+        )
     try:
         signature = base64.b64decode(signature_info.get("value", ""), validate=True)
         key.verify(signature, _canonical_json(payload))
