@@ -1447,7 +1447,7 @@ class WorkflowRecoveryRepository:
                 """,
                 (str(workflow_id),),
             ).fetchall()
-        return {
+        snapshot: dict[str, object] = {
             "workflow_id": run["workflow_id"],
             "task_id": run["task_id"],
             "status": run["status"],
@@ -1468,3 +1468,15 @@ class WorkflowRecoveryRepository:
             "stored_step_payloads": False,
             "stored_step_outputs": False,
         }
+        if owner_user_id is not None:
+            from mrhub.security.autonomy import (
+                autonomy_assessment_for_verified_workflow_snapshot,
+            )
+
+            assessment = autonomy_assessment_for_verified_workflow_snapshot(
+                snapshot,
+                expected_workflow_id=str(workflow_id),
+                owner_user_id=owner_user_id,
+            )
+            snapshot["autonomy"] = assessment.model_dump(mode="json")
+        return snapshot
