@@ -454,12 +454,14 @@ def test_persisted_telegram_plan_endpoints_publish_separate_versioned_contracts(
     create_operation = paths["/integrations/telegram/agent/plans"]["post"]
     bind_operation = paths["/integrations/telegram/agent/plans/{plan_id}/bindings"]["post"]
     list_operation = paths["/integrations/telegram/agent/plans/{plan_id}/bindings"]["get"]
+    evidence_operation = paths["/integrations/telegram/agent/plans/{plan_id}/evidence"]["get"]
 
     create_response = create_operation["responses"]["201"]["content"]["application/json"]["schema"]
     bind_response = bind_operation["responses"]["201"]["content"]["application/json"]["schema"]
     assert create_response["$ref"].endswith("/TelegramAgentPersistedPlanResponse")
     assert bind_response["$ref"].endswith("/TelegramAgentPlanTaskBindingResponse")
     assert list_operation["responses"]["200"]["content"]["application/json"]["schema"]["type"] == "object"
+    assert evidence_operation["responses"]["200"]["content"]["application/json"]["schema"]["type"] == "object"
     components = schema["components"]["schemas"]
     assert (
         components["TelegramAgentPersistedPlanResponse"]["properties"]["contract_version"]["const"]
