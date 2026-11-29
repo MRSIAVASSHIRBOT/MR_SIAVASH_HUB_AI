@@ -158,6 +158,12 @@ A phase advances only when its deliverables are linked to source-of-truth artifa
 
 The technical inventory contains 21 HUB phases (H0–H20), 15 EL_AI phases (E0–E14), 15 EL_AGENT phases (D0–D14), 15 Website phases (A0–A14) and 10 shared phases (X1–X10). Governance phases G0–G12 are separately tracked. The inventory deliberately declares no phase globally DONE until its specific acceptance criteria and exact-mainline evidence are reconciled.
 
+
+
+## 5.2 Current implementation and integration audit
+
+The phase-by-phase 2026-11-29 assessment, exact current repository heads, documented corrections and remaining owner/environment gates are maintained in the [G0–G12 Implementation & Integration Audit](governance/G0_G12_AUDIT_2026-11-29.md). That audit intentionally declares no G phase DONE.
+
 ## 6. Repository and CI baseline — observed 2026-11-27
 
 > The table below is a dated historical checkpoint. For the latest source identities fetched on 2026-11-29, use the [G6 Repository Baseline](governance/REPOSITORY_BASELINE_G6.md) and [G0–G12 Audit](governance/G0_G12_AUDIT_2026-11-29.md). Historical workflow results are not reused as current-head CI evidence.
@@ -242,7 +248,3 @@ The executable delivery workflow, milestone/release gates and Work Order fields 
 - A successful workflow is evidence only for the checks that workflow performed.
 - No live Telegram message flow, physical Windows/Android acceptance, remote database mutation, paid infrastructure provisioning or production deployment is claimed by this document.
 - Legal ownership, license compatibility, privacy compliance and terms-of-service sufficiency have not been independently certified.
-
-## 5.2 Current implementation and integration audit
-
-The phase-by-phase 2026-11-29 assessment, exact current repository heads, documented corrections and remaining owner/environment gates are maintained in the [G0–G12 Implementation & Integration Audit](governance/G0_G12_AUDIT_2026-11-29.md). That audit intentionally declares no G phase DONE.
