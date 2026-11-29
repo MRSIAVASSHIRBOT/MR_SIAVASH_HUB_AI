@@ -12,14 +12,14 @@
 |---|---|---|
 | MR_SIAVASH_HUB_AI | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | Complete |
 | MR_SIAVASH_EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | Complete |
-| MR_SIAVASH_EL_AGENT | `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` | Complete |
+| MR_SIAVASH_EL_AGENT | `d3262894ce51e52d34c04b18090a2e3c3e1c9dd2` | Complete |
 | MRSIAVASSHIRBOT/MR_SIAVASH_AI | `1b91c6737565d9b83f1905e0fbfb0bbebc0631db` | Complete |
 
 | Product | Post-merge Actions at last read | Additional mainline change since prior snapshot |
 |---|---|---|
 | HUB | 10 success, 3 duplicate cancellations, 4 queued | PR #682 governed ML metadata registry merged; metadata only, not a training runtime. Direct autonomy-evidence prototype was reverted from main. |
 | EL_AI | 8 success, 2 Python checks queued | PR #164 consumer boundary merged; live Telegram activation remains unaccepted. |
-| EL_AGENT | 6/6 success | PR #39 added scheduler-log redaction regression coverage. |
+| EL_AGENT | 2 completed success, 4 queued, 1 in progress | PR #39 scheduler-log redaction and PR #40 Android/Windows documentation reconciliation merged; exact-main CI on the new SHA is still running. |
 | MR_SIAVASSHIRBOT/MR_SIAVASH_AI | 9/9 success | PR #337 added semantic design tokens; PR #338 merged read-only Cloudflare A0 runtime evidence; Pages, Gateway health and Preview API checks passed, but the evidence has explicit provenance/D1/privacy gaps. |
 
 ## 2. Product ownership and data boundaries
