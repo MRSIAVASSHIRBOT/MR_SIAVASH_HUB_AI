@@ -38,6 +38,7 @@ class AutonomyEvidenceEnvelope(BaseModel):
     producer_product: EvidenceProducer
     owner_scope: str = Field(min_length=1, max_length=128)
     project_scope: str = Field(min_length=1, max_length=96)
+    related_project_scope: str = Field(min_length=1, max_length=96)
     correlation_id: str = Field(min_length=1, max_length=128)
     work_order_id: str = Field(min_length=1, max_length=128)
     workflow_id: str | None = Field(default=None, max_length=36)
@@ -54,7 +55,7 @@ class AutonomyEvidenceEnvelope(BaseModel):
             raise ValueError("Unsupported autonomy evidence contract version")
         return value
 
-    @field_validator("owner_scope", "project_scope", "correlation_id", "work_order_id", "source_ref", "verifier_id")
+    @field_validator("owner_scope", "project_scope", "related_project_scope", "correlation_id", "work_order_id", "source_ref", "verifier_id")
     @classmethod
     def reject_control_characters(cls, value: str) -> str:
         if any(ord(char) < 32 for char in value):
