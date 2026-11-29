@@ -1652,3 +1652,102 @@ def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_p
     assert {"ml_experiments", "ml_datasets"} <= experiment_fk_targets
 
     connection.close()
+
+
+
+def test_v62_creates_owner_scoped_jurisdiction_policy_store(tmp_path):
+    from mrhub.infrastructure.database import TaskRepository
+
+    database_path = tmp_path / "regional-policy-v62.sqlite3"
+    connection = connect(database_path)
+    applied = SchemaMigrator(connection).migrate()
+
+    assert applied[-1] == 62
+    assert connection.execute(
+        "SELECT MAX(version) FROM schema_migrations"
+    ).fetchone()[0] == 62
+
+    tables = {
+        row["name"]
+        for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type = 'table'"
+        )
+    }
+    assert {
+        "regional_policy_profiles",
+        "regional_jurisdiction_controls",
+        "regional_policy_review_events",
+    } <= tables
+
+    profile_columns = {
+        row["name"] for row in connection.execute(
+            "PRAGMA table_info(regional_policy_profiles)"
+        )
+    }
+    assert {
+        "owner_user_id", "region_id", "policy_version", "status",
+        "policy_fingerprint", "created_at", "updated_at",
+    } <= profile_columns
+
+    control_fk_targets = {
+        row["table"]
+        for row in connection.execute(
+            "PRAGMA foreign_key_list(regional_jurisdiction_controls)"
+        )
+    }
+    assert "regional_policy_profiles" in control_fk_targets
+
+    review_fk_targets = {
+        row["table"]
+        for row in connection.execute(
+            "PRAGMA foreign_key_list(regional_policy_review_events)"
+        )
+    }
+    assert {"regional_policy_profiles", "auth_users"} <= review_fk_targets
+    connection.close()
+
+    repository = TaskRepository(database_path)
+    repository.create_auth_user("owner-1", "owner-one", "salt", "hash")
+    repository.create_auth_user("reviewer-1", "reviewer-one", "salt", "hash")
+    with repository._connection() as conn:
+        conn.execute(
+            """INSERT INTO regional_policy_profiles (
+                profile_id, owner_user_id, region_id, policy_version,
+                status, policy_fingerprint, created_at, updated_at
+            ) VALUES ('profile-1', 'owner-1', 'region-west', 'v1',
+                      'draft', ?, '2026-11-29T00:00:00+00:00',
+                      '2026-11-29T00:00:00+00:00')""",
+            ("a" * 64,),
+        )
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                """INSERT INTO regional_policy_review_events (
+                    review_id, profile_id, owner_user_id, reviewer_user_id,
+                    policy_fingerprint, decision, evidence_ref, created_at
+                ) VALUES (
+                    'review-self', 'profile-1', 'owner-1', 'owner-1',
+                    ?, 'approved', 'evidence:review-1', '2026-11-29T00:00:00+00:00'
+                )""",
+                ("a" * 64,),
+            )
+        conn.execute(
+            """INSERT INTO regional_policy_review_events (
+                review_id, profile_id, owner_user_id, reviewer_user_id,
+                policy_fingerprint, decision, evidence_ref, created_at
+            ) VALUES (
+                'review-independent', 'profile-1', 'owner-1', 'reviewer-1',
+                ?, 'approved', 'evidence:review-1', '2026-11-29T00:00:00+00:00'
+            )""",
+            ("a" * 64,),
+        )
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute(
+                """INSERT INTO regional_policy_review_events (
+                    review_id, profile_id, owner_user_id, reviewer_user_id,
+                    policy_fingerprint, decision, evidence_ref, created_at
+                ) VALUES (
+                    'review-duplicate', 'profile-1', 'owner-1', 'reviewer-1',
+                    ?, 'rejected', 'evidence:review-2', '2026-11-29T00:00:00+00:00'
+                )""",
+                ("a" * 64,),
+            )
