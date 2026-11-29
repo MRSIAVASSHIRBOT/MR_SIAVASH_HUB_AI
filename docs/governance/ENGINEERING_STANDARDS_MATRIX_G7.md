@@ -93,7 +93,7 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 |---|---|---|---|
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 5 success; 3 cancelled; 4 queued; 1 in progress | G0–G12 and Trust & Provenance PRs merged; main CI is not yet complete until every queued check finishes |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 8 success; 2 queued | Trust & Provenance consumer PR #164 merged; current Python 3.12 job still pending |
-| EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 6/6 success | PR #36 and consumer PR #35 merged; current mainline CI green |
+| EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 6/6 success | PR #36 and consumer PR #35 merged; current post-merge CI has 2 successes and 4 in-progress checks |
 | Website | a0a859b92658c59dc11696cd2373f8636a5e5873 | 2 success; 4 in progress | Four-product dashboard, CODEOWNERS and Trust & Provenance PR #323 merged; current mainline CI green |
 
 CODEOWNERS read-back exists on all four main branches. A separate post-merge repository metadata read still returned protected=false for all four main branches; branch protection and required-check enforcement remain an owner/admin action. Skipped manual deployment workflows are not live release evidence.
