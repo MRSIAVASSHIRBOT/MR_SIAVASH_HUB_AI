@@ -1,7 +1,7 @@
 # Innovation Engine I0–I15: implementation and acceptance record
 
 **Implementation branch:** `feat/innovation-engine-i0-i15-20261129`  
-**Schema:** migration 62, `owner_scoped_innovation_engine`  
+**Schema:** migration 63, `owner_scoped_innovation_engine`  
 **Runtime owner:** MR_SIAVASH_HUB_AI  
 **Status:** first integrated vertical slice; not a claim that all I0–I15 acceptance gates are closed.
 
@@ -19,7 +19,7 @@ Prototype acceptance requires a verified benchmark linked to that prototype. Ado
 
 | Phase | Current status | Implemented evidence | Remaining acceptance |
 |---|---|---|---|
-| I0 Governance | PARTIAL | Authenticated routes, owner scope, immutable migration 62, explicit lifecycle and adoption gates | Named phase owner, risk/cost/legal/privacy review, policy approval and operating metrics |
+| I0 Governance | PARTIAL | Authenticated routes, owner scope, immutable migration 63, explicit lifecycle and adoption gates | Named phase owner, risk/cost/legal/privacy review, policy approval and operating metrics |
 | I1 Opportunity discovery | PARTIAL | Reuses `/research/opportunities`, evidence and feedback lifecycle; innovation idea records can link to an owned opportunity | Automated opportunity discovery, deduplication, source quality scoring and triage workflow |
 | I2 Research/prior art | PARTIAL | Evidence-gated prior-art status requires a typed review record with an evidence reference before closure | Source search, citations, publication dates, license/IP review and independently reviewed search protocol |
 | I3 Idea generation | PARTIAL | Structured owner-authored ideas capture problem, concept, domain tags and explicitly unverified novelty claim | Controlled AI-assisted generation, diversity scoring, provenance and evaluation against constraints |
@@ -52,7 +52,7 @@ Prototype acceptance requires a verified benchmark linked to that prototype. Ado
 
 ## Verification plan
 
-The branch adds API tests for the complete experiment → prototype → benchmark → acceptance → adoption flow, rejection of unsafe artifact paths, rejection of adoption without verified evidence, authentication and schema migration 62. CI must execute these tests against the branch before the work can be considered merge-ready.
+The branch adds API tests for the complete experiment → prototype → benchmark → acceptance → adoption flow, rejection of unsafe artifact paths, rejection of adoption without verified evidence, authentication and schema migration 63. CI must execute these tests against the branch before the work can be considered merge-ready.
 
 ## Explicit non-claims
 
