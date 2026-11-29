@@ -172,17 +172,64 @@ def autonomy_assessment_for_verified_workflow_snapshot(
         step for step in valid_steps
         if step.get("step_kind") in {"safe_tool", "external_tool", "non_replayable_tool"}
     ]
-    single_step_verified = any(
-        step.get("status") == "succeeded"
-        and isinstance(step.get("input_digest"), str)
-        and len(step["input_digest"]) == 64
-        and isinstance(step.get("output_digest"), str)
-        and len(step["output_digest"]) == 64
-        and isinstance(step.get("attempt_count"), int)
-        and not isinstance(step.get("attempt_count"), bool)
-        and step["attempt_count"] >= 1
-        for step in tool_steps
-    )
+    raw_attempts = workflow.get("step_attempts")
+    raw_lifecycle = workflow.get("tool_lifecycle_events")
+    verified_tool_keys: set[str] = set()
+    if isinstance(raw_attempts, list) and isinstance(raw_lifecycle, list):
+        for step in tool_steps:
+            step_id = step.get("step_id")
+            step_key = step.get("step_key")
+            tool_name = step.get("step_name")
+            output_digest = step.get("output_digest")
+            if (
+                step.get("status") != "succeeded"
+                or not isinstance(step_id, str)
+                or not isinstance(step_key, str)
+                or not isinstance(tool_name, str)
+                or not isinstance(output_digest, str)
+                or len(output_digest) != 64
+            ):
+                continue
+            successful_attempts = [
+                attempt for attempt in raw_attempts
+                if isinstance(attempt, dict)
+                and attempt.get("step_id") == step_id
+                and attempt.get("step_key") == step_key
+                and attempt.get("status") == "succeeded"
+                and isinstance(attempt.get("attempt_id"), str)
+            ]
+            for attempt in successful_attempts:
+                attempt_id = attempt["attempt_id"]
+                attempt_number = attempt.get("attempt_number")
+                matching_events = [
+                    event for event in raw_lifecycle
+                    if isinstance(event, dict)
+                    and isinstance(event.get("metadata"), dict)
+                    and event["metadata"].get("step_id") == step_id
+                    and event["metadata"].get("attempt_id") == attempt_id
+                    and event["metadata"].get("attempt_number") == attempt_number
+                    and event["metadata"].get("tool_name") == tool_name
+                ]
+                authorization_events = [
+                    event for event in matching_events
+                    if event.get("event_type") == "agent.workflow.tool.authorization_granted"
+                    and event.get("outcome") == "authorization_granted"
+                    and isinstance(event["metadata"].get("input_digest"), str)
+                    and len(event["metadata"]["input_digest"]) == 64
+                ]
+                success_events = [
+                    event for event in matching_events
+                    if event.get("event_type") == "agent.workflow.tool.succeeded"
+                    and event.get("outcome") == "succeeded"
+                    and isinstance(event["metadata"].get("input_digest"), str)
+                    and len(event["metadata"]["input_digest"]) == 64
+                    and event["metadata"].get("output_digest") == output_digest
+                ]
+                if authorization_events and success_events:
+                    verified_tool_keys.add(step_key)
+                    break
+
+    single_step_verified = bool(verified_tool_keys)
 
     all_steps_succeeded = all(step.get("status") == "succeeded" for step in valid_steps)
     dependency_closed = True
@@ -204,6 +251,7 @@ def autonomy_assessment_for_verified_workflow_snapshot(
 
     bounded_workflow_verified = (
         single_step_verified
+        and len(verified_tool_keys) == len(tool_steps)
         and len(valid_steps) >= 2
         and all_steps_succeeded
         and dependency_closed
