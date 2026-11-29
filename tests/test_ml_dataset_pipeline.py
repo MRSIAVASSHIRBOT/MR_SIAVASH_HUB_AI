@@ -90,6 +90,23 @@ def test_inspector_rejects_symlink_sources(tmp_path):
         inspect_jsonl(link)
 
 
+def test_inspector_enforces_unique_field_schema_limit(tmp_path):
+    source = tmp_path / "too_many_fields.jsonl"
+    record = {f"field_{index}": index for index in range(4097)}
+    source.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+
+    with pytest.raises(DatasetInspectionError, match="field schema limit"):
+        inspect_jsonl(source)
+
+
+def test_inspector_limits_required_field_configuration(tmp_path):
+    source = tmp_path / "required_fields.jsonl"
+    source.write_text('{"x":1}\\n', encoding="utf-8")
+
+    with pytest.raises(DatasetInspectionError, match="required field count"):
+        inspect_jsonl(source, required_fields=tuple(f"field_{i}" for i in range(257)))
+
+
 def test_inspector_rejects_mixed_field_types(tmp_path):
     source = tmp_path / "mixed.jsonl"
     source.write_text('{"score":1}\n{"score":"one"}\n', encoding="utf-8")
