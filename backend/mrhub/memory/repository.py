@@ -12,6 +12,10 @@ from uuid import UUID, uuid4
 from mrhub.infrastructure.database import TaskRepository
 
 
+class MemoryIdempotencyConflict(ValueError):
+    """Raised when one idempotency identity is reused with different note data."""
+
+
 class MemoryRepository:
     """Store explicit memory records and search only the authenticated owner's data."""
 
@@ -166,6 +170,99 @@ class MemoryRepository:
             ).fetchone()
         assert row is not None
         return self._record(row)
+
+    def create_idempotent(
+        self,
+        owner_user_id: str,
+        values: dict[str, object],
+        memory_id: UUID,
+    ) -> tuple[dict[str, object], bool]:
+        """Create one private memory entry under a stable caller-supplied UUID.
+
+        A matching replay returns the original record. Reusing the same UUID for
+        different content is a conflict, never an overwrite.
+        """
+        self.validate_memory_text(values.get("content"))
+        self.validate_memory_text(values.get("provenance"))
+        memory_type = values.get("memory_type", "unspecified")
+        if not isinstance(memory_type, str) or memory_type not in self.MEMORY_TYPES:
+            raise ValueError("Unsupported memory type")
+        memory_stage = values.get("memory_stage", "retained")
+        confidence = self._validate_confidence(values.get("confidence", 0.7))
+        if not isinstance(memory_id, UUID):
+            raise TypeError("Idempotent memory ID must be a UUID")
+        now = self._now()
+        expires_at = self._validate_lifecycle_expiry(memory_stage, values.get("expires_at"))
+        provenance = values.get("provenance", "telegram-owner-authored")
+        verification_status = values.get("verification_status", "user_authored")
+        category = values.get("category")
+        content = values.get("content")
+        if not isinstance(category, str) or not category.strip() or len(category) > 80:
+            raise ValueError("Memory category must contain 1 to 80 characters")
+        if not isinstance(content, str) or not content.strip() or len(content) > 2000:
+            raise ValueError("Memory content must contain 1 to 2000 characters")
+        if not isinstance(provenance, str) or not provenance.strip() or len(provenance) > 300:
+            raise ValueError("Memory provenance must contain 1 to 300 characters")
+        if verification_status != "user_authored":
+            raise ValueError("Telegram-created memory must remain user_authored")
+
+        self.delete_expired(owner_user_id, limit=100)
+        canonical_id = str(memory_id)
+        with self.tasks._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            existing_row = connection.execute(
+                "SELECT * FROM memory_entries WHERE memory_id = ?",
+                (canonical_id,),
+            ).fetchone()
+            if existing_row is not None:
+                existing = self._record(existing_row)
+                same_request = (
+                    existing["owner_user_id"] == owner_user_id
+                    and existing["scope"] == "private"
+                    and existing["memory_type"] == memory_type
+                    and existing["memory_stage"] == memory_stage
+                    and existing["category"] == category
+                    and existing["content"] == content
+                    and existing["provenance"] == provenance
+                    and existing["confidence"] == confidence
+                    and existing["verification_status"] == verification_status
+                    and existing["expires_at"] == expires_at
+                )
+                if not same_request:
+                    raise MemoryIdempotencyConflict(
+                        "Idempotency key was already used for a different memory request"
+                    )
+                return existing, False
+
+            connection.execute(
+                """
+                INSERT INTO memory_entries (
+                    memory_id, owner_user_id, scope, memory_type, memory_stage,
+                    category, content, provenance, confidence, verification_status,
+                    created_at, updated_at, expires_at
+                ) VALUES (?, ?, 'private', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    canonical_id,
+                    owner_user_id,
+                    memory_type,
+                    memory_stage,
+                    category,
+                    content,
+                    provenance,
+                    confidence,
+                    verification_status,
+                    now,
+                    now,
+                    expires_at,
+                ),
+            )
+            row = connection.execute(
+                "SELECT * FROM memory_entries WHERE memory_id = ? AND owner_user_id = ?",
+                (canonical_id, owner_user_id),
+            ).fetchone()
+        assert row is not None
+        return self._record(row), True
 
     def get(self, owner_user_id: str, memory_id: UUID, *, include_expired: bool = False):
         query = "SELECT * FROM memory_entries WHERE memory_id = ? AND owner_user_id = ?"
