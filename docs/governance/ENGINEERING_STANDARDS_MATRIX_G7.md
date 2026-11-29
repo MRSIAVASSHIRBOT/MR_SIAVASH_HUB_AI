@@ -16,7 +16,7 @@ This document records the engineering and CI practices observed in the four prod
 |---|---|---|---|---|
 | HUB | Python 3.11+ / setuptools; FastAPI; Node checks for bundled Worker gateway | pytest with coverage, Ruff, pip-audit in Backend CI, Node syntax and contract tests, wheel/package smoke | Python 3.11/3.12; Linux and Windows wheel smoke | Make required-check policy explicit; preserve immutable action pinning; establish exact-main evidence and reproducible dependency install |
 | EL_AI | Python 3.11+ / setuptools | pytest, Ruff selective lint rules | Python 3.11/3.12 | Verify format/type/security gates and coverage policy; map Telegram delivery requirements to exact tests |
-| EL_AGENT | Python 3.11+ / setuptools; Android Gradle/Kotlin | pytest, PowerShell syntax parser, Android unit tests and debug APK build | Ubuntu + Windows × Python 3.11/3.12; Android build on Ubuntu with Java 17 / SDK 35 / Gradle 8.9 | CI currently references several actions by version tags (e.g. checkout/setup-python v4/v5) rather than immutable commit SHA; align supply-chain pinning and document Android toolchain reproducibility |
+| EL_AGENT | Python 3.11+ / setuptools; Android Gradle/Kotlin | Candidate PR #36 adds pytest, pip-audit, Ruff, PowerShell syntax parser, zizmor workflow-security, OpenSSF Scorecard, Android unit tests and debug APK build | Ubuntu + Windows × Python 3.11/3.12; Android Java 17 / SDK 35 / Gradle 8.9 / NDK 27.2 | PR #36 pins all actions to immutable SHAs; exact-head Python matrix is green after correcting workflow-policy assertions; Android debug build remains in progress at last read |
 | MR_SIAVASH_AI | Static website; Cloudflare Worker Gateway (Node.js) | Gateway JS syntax checks and Node test runner; separate site Quality/Pages workflow is documented | Node.js 22 for Gateway CI; browser/Pages workflow is separate | Map full static build/accessibility/E2E workflow and exact artifact provenance; verify deployment configuration and lock strategy |
 
 ### Source files inspected
@@ -79,13 +79,13 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 
 ## 4. Current portfolio-level gaps
 
-1. **Branch governance:** the G0–G12 baseline records all four default branches as `protected=false` on 2026-11-27 and links the existing owner/admin issues. The effective rules must be freshly configured and read back by repository administration.
-2. **Action pinning parity:** HUB, EL_AI and Website workflow examples inspected here pin major actions by commit SHA; the EL_AGENT workflows inspected here use version tags such as `@v4`/`@v5`. Align the remaining actions after verifying the exact action revisions and update process.
+1. **Branch governance:** all four default branches returned `protected=false` in the 2026-11-29 metadata read. Existing owner/admin issues remain open; effective rules must be configured and read back by repository administration.
+2. **Action pinning parity:** the audited mainline workflows of HUB, EL_AI, EL_AGENT and Website use full action commit SHAs. PR #36 adds an immutable-SHA regression test plus workflow-security/Scorecard gates for EL_AGENT; it remains a candidate until all its exact-head checks finish.
 3. **Dependency reproducibility:** root-level lock/constraints paths have not been exhaustively inventoried. Select a repository-appropriate reproducible install strategy only after complete tree inspection.
-4. **Python lint parity:** Ruff is visible in HUB and EL_AI CI; the inspected EL_AGENT CI does not invoke Ruff. Determine whether that is intentional and align a minimal shared baseline.
+4. **Python lint parity:** HUB and EL_AI mainline CI already invoke Ruff; EL_AGENT PR #36 adds an explicit narrow correctness baseline (`E4`, `E7`, `E9`, `F`, `B`) and dependency audit. Linux/Windows Python matrix is green on its candidate; Android remains a separate pending gate.
 5. **Website quality parity:** Gateway CI is explicit; the complete static site quality/accessibility/browser workflow still needs a separate file-level and exact-run inventory.
 6. **Required check policy:** workflow existence does not make a check mandatory. Admin read-back of protected-branch rules and exact required check names remains outstanding.
-7. **Named maintainers:** role-level RACI exists, but the ecosystem owner must still confirm named maintainers, security reviewers and release operators.
+7. **Named maintainers:** RACI records `@MRSIAVASSHIRBOT` as primary owner/maintainer account across all four products. Deputies, an independent security reviewer and environment-specific release operators remain unassigned or unverified.
 
 ## 5. Work required to advance G7
 
@@ -96,7 +96,18 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 - Link each mandatory standard to a workflow file and exact run evidence on the current candidate.
 - Re-review the matrix after material CI/toolchain changes.
 
-Until those controls are enforced and independently verified, G7 remains PARTIAL.
+## 5.1 Candidate PR verification snapshot — 2026-11-29
+
+| Repository / control | Candidate PR | Last observed exact-head checks | Remaining merge gate |
+|---|---|---|---|
+| HUB G0–G12 governance, G2/G3 traceability and checkout policy | [#679](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/679) | 9/13 success; 4 running at `e4e86af` | Python 3.11/3.12 coverage and Windows backup/device regression must finish green |
+| HUB Trust & Provenance core | [#683](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/683) | 9/10 success; one Python coverage job running at `1e89e82` | Full tests/coverage and Windows backup/device checks must finish green |
+| EL_AGENT immutable Action pins and security gates | [#36](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/36) | 5/6 success; Android debug build running at `4c3a323` | Android debug build must finish successfully; Linux/Windows Python matrix is green |
+| EL_AI Trust & Provenance consumer docs | [#164](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/164) | 3/3 success | Wait for HUB core #683; consumer docs do not replace shared-core acceptance |
+| EL_AGENT Trust & Provenance consumer docs | [#35](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/35) | 4/4 success | Wait for HUB core #683 and keep the same provider contract revision |
+| Website Trust & Provenance and checkout credential regression | [#323](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/323) | 3 successful, 2 skipped on the latest observed run | Test passed on exact head; skipped deploy workflows are not release evidence |
+
+Until effective branch rules, independent review and applicable exact-head checks are enforced and verified, G7 remains PARTIAL.
 
 
 ## 6. Pre-governance-merge exact-main evidence refresh — 2026-11-29
@@ -110,4 +121,4 @@ Until those controls are enforced and independently verified, G7 remains PARTIAL
 
 All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exact-head CI was complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. The governance merge will advance HUB `main`; that new SHA requires its own post-merge CI read. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
 
-Previously recorded standards gaps remain active: EL_AGENT workflow action references require immutable-SHA review; Python lint/format policy is not yet demonstrably consistent; Website static-site quality/accessibility coverage needs a complete workflow-to-requirement map; dependency installation must be reproducible; and repository administrators must configure and read back effective branch rules.
+Previously recorded standards gaps remain active: owner/admin rulesets and required-check read-back are unavailable; independent security assurance and deputies are not assigned; dependency lock/reproducibility strategy remains open; Website's full accessibility/E2E inventory still needs exact path/test mapping; and physical-device acceptance remains separate from hosted Android CI.
