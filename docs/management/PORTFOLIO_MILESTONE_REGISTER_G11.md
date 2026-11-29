@@ -37,7 +37,7 @@ This checkpoint is retained as a historical pre-merge record of the original pro
 | Product | Exact main SHA | Repository blobs | Exact-head Actions |
 |---|---|---:|---:|
 | HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 3 success; 3 in progress; 8 queued |
-| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 118 | 4 queued; no failure observed |
+| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 118 | 8 success; 2 queued; no failure observed |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 5/5 successful |
 | Website | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8/8 successful |
 
@@ -83,8 +83,8 @@ The following six governance/security/consumer integration PRs are merged to the
 
 | Product | Exact main SHA | Recursive blobs | Exact-head Actions at last read |
 |---|---|---:|---|
-| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 5 success, 3 cancelled, 4 queued, 1 in progress; incomplete |
-| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 8 success, 2 queued; rerun in progress |
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 5 success, 3 cancelled, 8 queued, 1 in progress; incomplete |
+| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 8 success, 2 queued; Python matrix rerun in progress |
 | EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 91 | 6/6 success |
 | MR_SIAVASH_AI | a0a859b92658c59dc11696cd2373f8636a5e5873 | 209 | 8/8 success |
 
