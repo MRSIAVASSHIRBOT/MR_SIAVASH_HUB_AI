@@ -106,8 +106,8 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
     for sha in (
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
-        "8c196cff7b1c4b696b81a3c5d578272f477b6401",
-        "a0a859b92658c59dc11696cd2373f8636a5e5873",
+        "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
+        "cf85162c04a69ef70e70a1ca02a8a311e3441dfc",
     ):
         assert sha in section
 
@@ -170,8 +170,8 @@ def test_g2_g3_traceability_uses_root_relative_source_and_test_paths() -> None:
     assert all("/" in path or path in root_level_files for path in file_refs)
     assert "479d5e26f4287638ddee349e2fff95c4bf0ad033" in section
     assert "be5eb388cfca7da5ef0ada0b3177cd51e7fac406" in section
-    assert "8c196cff7b1c4b696b81a3c5d578272f477b6401" in section
-    assert "a0a859b92658c59dc11696cd2373f8636a5e5873" in section
+    assert "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86" in section
+    assert "cf85162c04a69ef70e70a1ca02a8a311e3441dfc" in section
 
 
 def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundaries() -> None:
