@@ -160,7 +160,7 @@ def test_g2_g3_traceability_uses_root_relative_source_and_test_paths() -> None:
     )
     file_refs = []
     for line in section.splitlines():
-        if not (line.startswith("| FR-") or line.startswith("| NFR-")):
+        if not line.startswith(("| FR-", "| NFR-")):
             continue
         columns = line.split("|")
         for column_index in (2, 3):
