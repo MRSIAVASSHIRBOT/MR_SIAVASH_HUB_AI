@@ -1447,6 +1447,26 @@ class WorkflowRecoveryRepository:
                 """,
                 (str(workflow_id),),
             ).fetchall()
+            lifecycle_events = connection.execute(
+                """
+                SELECT event.event_type, event.outcome, event.created_at,
+                       event.metadata_json
+                FROM audit_events AS event
+                WHERE event.subject_type = 'task'
+                  AND event.subject_id = ?
+                  AND event.event_type LIKE 'agent.workflow.tool.%'
+                  AND EXISTS (
+                    SELECT 1 FROM audit_events AS owner_event
+                    WHERE owner_event.event_type = 'task.submitted'
+                      AND owner_event.subject_type = 'task'
+                      AND owner_event.subject_id = event.subject_id
+                      AND owner_event.actor_type = 'user'
+                      AND owner_event.actor_id = ?
+                  )
+                ORDER BY event.created_at, event.event_id
+                """,
+                (run["task_id"], owner_user_id),
+            ).fetchall() if owner_user_id is not None and run["task_id"] is not None else []
         snapshot: dict[str, object] = {
             "workflow_id": run["workflow_id"],
             "task_id": run["task_id"],
@@ -1464,6 +1484,15 @@ class WorkflowRecoveryRepository:
             ],
             "checkpoints": [dict(row) for row in checkpoints],
             "step_attempts": [dict(row) for row in attempts],
+            "tool_lifecycle_events": [
+                {
+                    "event_type": row["event_type"],
+                    "outcome": row["outcome"],
+                    "created_at": row["created_at"],
+                    "metadata": json.loads(row["metadata_json"]),
+                }
+                for row in lifecycle_events
+            ],
             "stored_request": False,
             "stored_step_payloads": False,
             "stored_step_outputs": False,
