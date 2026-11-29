@@ -402,7 +402,11 @@ The following operation names and paths were read from the current product sourc
 | UC-11 capability review and tool control | POST /capabilities/candidates; POST /capabilities/discover; GET /capabilities/candidates; POST /capabilities/candidates/{candidate_id}/transition; GET /tools; GET/PUT/DELETE /tools/grants; POST /tools/{tool_name}/approvals; POST /tools/{tool_name}/invoke | HUB |
 | UC-12 workflow/evidence inspection | GET /agent/workflows; GET /agent/traces/{trace_id}; GET /agent/work-orders/plans/{plan_id}; POST /agent/work-orders/plans/{plan_id}/evidence/evaluate; GitHub status adapter | HUB |
 
-EL_AGENT's current Hub pairing client calls POST /devices/pair, /devices/refresh and /devices/heartbeat. Hub-side owner creation of the pairing challenge is a distinct step. Do not collapse local unpairing with Hub-side revocation.
+Implementation status differs by EL_AGENT platform and must not be generalized:
+- **Android:** current main contains the foreground-only Hub app-launch consumer. `HubClient.claimTask()` calls `POST /devices/tasks/claim`; `completeTask()` calls `POST /devices/tasks/{task_id}/complete`. Only `app.launch` for `chatgpt` or `browser` is allowed, the owner must approve each action, and lease/deadline expiry is never replayed. `screen.capture` and background execution are not supported. Consumer source: `android/src/main/java/ir/mrsiavash/elagent/HubClient.kt`.
+- **Windows:** current Python Hub client `src/el_agent/hub.py` calls only `/devices/pair`, `/devices/refresh` and `/devices/heartbeat`; its credential scope is heartbeat-only. It does not consume `/devices/tasks/claim` or `/devices/tasks/{task_id}/complete`. Its local scheduler is a separate local-only task store.
+- Hub-side owner creation of the pairing challenge is a distinct step. Do not collapse local unpairing with Hub-side revocation.
+- Android's task consumer merged in [EL_AGENT PR #25](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/25) on 2026-11-23; live Hub Staging and physical-device acceptance remain open. See the [G4 integration matrix](FOUR_PRODUCT_INTEGRATION_MATRIX_G4.md) for the contract/status mismatch and Website relay boundary.
 
 ## 3. Implementation reconciliation checklist
 
