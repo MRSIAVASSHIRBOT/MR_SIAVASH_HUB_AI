@@ -131,7 +131,7 @@ This section adds concrete source and test paths to the G2/G3 traceability basel
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | backend/mrhub/agents, backend/mrhub/security, backend/mrhub/api, backend/mrhub/memory, backend/mrhub/devices, backend/mrhub/jobs |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | src/el_ai/telegram, src/el_ai/integrations, src/el_ai/observability.py |
 | EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | src/el_agent and android/src/main/java/ir/mrsiavash/elagent |
-| MR_SIAVASH_AI | bcd5549c40b29f968ec73b657e8326cca28f2ae3 | app.js, cloudflare/gateway/src, schemas, modules.json |
+| MR_SIAVASH_AI | a0a859b92658c59dc11696cd2373f8636a5e5873 | app.js, cloudflare/gateway/src, schemas, modules.json |
 
 Post-merge refresh completed on 2026-11-29: all four recursive Git trees returned truncated=false. Every source/test file token in the functional and non-functional implementation rows was resolved to exactly one existing repository path after product ownership context was applied; basename-only references were expanded to root-relative paths. These are the exact main SHAs used for the path audit.
 
@@ -205,7 +205,7 @@ Post-merge refresh completed on 2026-11-29: all four recursive Git trees returne
 | HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 blobs; truncated=false |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 blobs; truncated=false |
 | EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | 91 blobs; truncated=false |
-| MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | 198 blobs; truncated=false |
+| MR_SIAVASH_AI | `a0a859b92658c59dc11696cd2373f8636a5e5873` | 209 blobs; truncated=false |
 
 **Path audit result:** 303 implementation/test file references across the 44 FR/NFR rows were compared with all four exact main trees. Every file reference resolved to an existing path in its designated product tree. Android/Kotlin references, Gateway paths, shared producer/consumer boundaries and similarly named files in different repositories are now root-relative and product-qualified where ambiguity existed. This proves path existence only, not that each referenced test was executed or passed.
 
