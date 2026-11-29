@@ -81,7 +81,7 @@ This snapshot supersedes the historical source identities above for current-main
 
 Merged PR-head validation is recorded separately: HUB #679 13/13 and #683 14/14; EL_AI #164 3/3; EL_AGENT #35 4/4 and #36 6/6; Website #323 3 successful checks and 2 deploy-related skips. These PR-head results do not replace current-main check states.
 
-HUB `main` includes the governance audit and portfolio controls from #679 and the Trust & Provenance implementation from #683. Its latest commit is an unsigned revert that removed an accidentally committed, unreviewed autonomy-evidence module; that module is absent from current `main` and is not treated as an accepted implementation. At this observation, HUB and EL_AI had queued checks, and Website had queued/in-progress checks.
+HUB `main` includes the governance audit and portfolio controls from #679 and the Trust & Provenance implementation from #683. Website `main` includes A11 agent/task dashboard readiness PR #333. Its latest commit is an unsigned revert that removed an accidentally committed, unreviewed autonomy-evidence module; that module is absent from current `main` and is not treated as an accepted implementation. At this observation, HUB and EL_AI had queued checks, and Website had queued/in-progress checks.
 
 The last successful branch metadata snapshot recorded all four default branches as `protected=false`. A fresh admin-only branch-protection read was unavailable to this integration (403); repository owner/admin read-back remains required. No live Telegram, physical-device, cloud control-plane, production, legal or cost acceptance is inferred from CI.
 
