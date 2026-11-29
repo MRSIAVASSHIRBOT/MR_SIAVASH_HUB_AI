@@ -27,6 +27,19 @@ Python installed-distribution inventory remains separate:
 mrhub-provenance licenses --policy docs/trust-provenance/registries/dependency-license-review.json --output python-license-inventory.json
 ```
 
+## Observed product-repository baseline (2026-11-29)
+
+A read-only recursive Git tree inspection of the four current `main` revisions found the following dependency manifests/lockfiles matching the supported formats and Python project metadata:
+
+| Product | Inspected main revision | Observed files |
+|---|---|---|
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | `pyproject.toml`; no npm or Gradle lockfile detected |
+| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | `pyproject.toml`; no npm or Gradle lockfile detected |
+| EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | `pyproject.toml`; no npm or Gradle lockfile detected |
+| MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | No matching dependency lockfile detected by the filename inventory |
+
+This is a filename-based source-tree observation, not proof that no third-party code, remote dependency, embedded asset or external service exists. Python dependency declarations are present in the three `pyproject.toml` files, but the installed-environment Python inventory must still run in each exact build environment. The new npm/Gradle parsers are forward-looking coverage; no current npm/Gradle dependency set is asserted for these revisions.
+
 ## Current limits
 
 - Yarn and pnpm lockfile parsing is not implemented.
