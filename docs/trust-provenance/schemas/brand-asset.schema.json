@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/blob/main/docs/trust-provenance/schemas/brand-asset.schema.json",
+  "title": "MR_SIAVASH Brand Asset Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_id",
+    "name",
+    "asset_type",
+    "sha256",
+    "source_reference",
+    "creator_or_contributor",
+    "creation_date",
+    "rights_basis",
+    "license_or_permission_evidence",
+    "approved_uses",
+    "reviewer",
+    "review_date",
+    "status"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asset_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_reference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "creator_or_contributor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "creation_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "rights_basis": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license_or_permission_evidence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approved_uses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "APPROVED",
+        "PENDING",
+        "REJECTED",
+        "REVOKED"
+      ]
+    }
+  }
+}
