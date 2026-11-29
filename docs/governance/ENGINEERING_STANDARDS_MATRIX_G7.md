@@ -14,7 +14,7 @@ This document records the engineering and CI practices observed in the four prod
 
 | Repository | Language/build | Automated checks observed in workflow definition | Platform matrix | Notable gap / follow-up |
 |---|---|---|---|---|
-| HUB | Python 3.11+ / setuptools; FastAPI; Node checks for bundled Worker gateway | pytest with coverage, Ruff, pip-audit in Backend CI, Bandit, workflow-security/zizmor, Scorecard, Node syntax/contracts, Windows wheel and FFmpeg smoke | Python 3.11/3.12; Linux and Windows wheel smoke | 8 mainline workflows include immutable action SHAs and CODEOWNERS; main post-merge CI still has 9 queued checks at SHA 479d5e2 |
+| HUB | Python 3.11+ / setuptools; FastAPI; Node checks for bundled Worker gateway | pytest with coverage, Ruff, pip-audit in Backend CI, Bandit, workflow-security/zizmor, Scorecard, Node syntax/contracts, Windows wheel and FFmpeg smoke | Python 3.11/3.12; Linux and Windows wheel smoke | 8 mainline workflows include immutable action SHAs and CODEOWNERS; main post-merge CI has 8 queued and 1 in-progress checks at SHA 479d5e2 |
 | EL_AI | Python 3.11+ / setuptools | pytest, Ruff, workflow-security/zizmor, OpenSSF Scorecard and Telegram Edge Worker checks | Python 3.11/3.12 | 4 mainline workflows; main SHA be5eb38 had 7 successful checks and one Python 3.12 job queued at last read; live bot acceptance remains separate |
 | EL_AGENT | Python 3.11+ / setuptools; Android Gradle/Kotlin | Mainline pytest, pip-audit, Ruff, PowerShell syntax parser, workflow-security/zizmor, OpenSSF Scorecard, Android unit tests and debug APK build | Ubuntu + Windows × Python 3.11/3.12; Android Java 17 / SDK 35 / Gradle 8.9 / NDK 27.2 | PR #36 merged; current main SHA 8c196cff has 6/6 completed successful post-merge checks; physical device acceptance remains separate |
 | MR_SIAVASH_AI | Static website; Cloudflare Worker Gateway (Node.js) | Gateway JS syntax/Node tests, static-site quality/accessibility, Pages, Preview/Production Gateway, runtime smoke, workflow-security/zizmor and Scorecard | Node.js 22 for Gateway CI; browser/Pages workflow is separate | Current main SHA a0a859b includes PR #323 and A11 audit PR #333; latest Actions snapshot has 8/8 successes; live Cloudflare Worker/D1 read-back remains separate |
@@ -91,7 +91,7 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 
 | Repository | Current main SHA | Exact-main Actions state | Merge / acceptance status |
 |---|---|---|---|
-| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 5 success; 3 cancelled; 4 queued; 1 in progress | G0–G12 and Trust & Provenance PRs merged; main CI is not yet complete until every queued check finishes |
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 5 success; 3 cancelled; 8 queued; 1 in progress | G0–G12 and Trust & Provenance PRs merged; main CI is not yet complete until every queued check finishes |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 8 success; 2 queued | Trust & Provenance consumer PR #164 merged; current Python 3.12 job still pending |
 | EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 6/6 success | PR #36 and consumer PR #35 merged; current post-merge CI has 8/8 successful checks |
 | Website | a0a859b92658c59dc11696cd2373f8636a5e5873 | 8/8 success | Four-product dashboard, CODEOWNERS and Trust & Provenance PR #323 merged; current mainline CI green |
