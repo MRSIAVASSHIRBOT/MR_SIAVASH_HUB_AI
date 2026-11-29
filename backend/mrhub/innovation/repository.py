@@ -198,7 +198,7 @@ class InnovationRepository:
         name = _text(name, "Prototype name", 160)
         version = _text(version, "Prototype version", 80)
         artifact = _text(artifact_ref, "Artifact reference", 500)
-        if artifact.startswith("/") or artifact.startswith(chr(92)) or ".." in artifact.replace(chr(92), "/").split("/"):
+        if artifact.startswith("/") or artifact.startswith(chr(92)) or (len(artifact) > 1 and artifact[1] == ":") or "://" in artifact or ".." in artifact.replace(chr(92), "/").split("/"):
             raise InnovationValidationError("Artifact reference must be a relative, non-traversing reference")
         digest = _digest(artifact_sha256, "Artifact digest")
         notes = _text(isolation_notes, "Isolation notes", 2000)
