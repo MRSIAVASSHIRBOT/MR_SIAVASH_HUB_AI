@@ -17,22 +17,23 @@ sequenceDiagram
     participant HUB as HUB API
     participant WO as WorkOrder Service
     participant Policy as HUB Policy
+    participant Model as Selected Model Provider
 
     Owner->>EL: State goal and constraints
-    EL->>EL: Resolve intent and actor context
-    EL->>HUB: Submit bounded request + identity + request ID
-    HUB->>Policy: Authorize request and allowed context
-    Policy-->>HUB: Allow / deny / request clarification
-    alt Allowed
-        HUB->>WO: Create draft Work Order
-        WO->>WO: Validate schema, scope, dependencies and criteria
-        WO-->>HUB: Draft + revision + digest
-        HUB-->>EL: Preview + assumptions + risks
-        EL-->>Owner: Request review
+    EL->>EL: Resolve intent and Telegram actor context
+    EL->>HUB: POST /integrations/telegram/agent/plan-preview + request/correlation IDs
+    HUB->>Policy: Enforce tasks:create scope and deterministic risk policy
+    Policy-->>HUB: Permit / deny
+    alt Permitted
+        HUB->>Model: Generate WorkOrder and bounded execution-plan proposal
+        Model-->>HUB: WorkOrder + plan output
+        HUB->>HUB: Validate criteria, dependencies and TelegramAgentPlanContract
+        HUB-->>EL: planning_only contract; execution_started=false; tasks_created=0
+        EL-->>Owner: Preview + assumptions + risks; request review
         Owner->>EL: Accept, edit or reject preview
-    else Denied or incomplete
-        HUB-->>EL: Denial or clarification result
-        EL-->>Owner: Explain safely; no execution
+    else Denied, unavailable or invalid
+        HUB-->>EL: Safe denial / provider-unavailable / validation error
+        EL-->>Owner: Explain safely; no task or tool execution
     end
 ```
 
@@ -392,7 +393,7 @@ The following operation names and paths were read from the current product sourc
 
 | Use case | Verified operation / adapter | Owning product |
 |---|---|---|
-| UC-01 goal analysis and planning | POST /agent/work-orders/analyze; POST /agent/work-orders/plan; POST /agent/work-orders/plans; GET /agent/work-orders/plans/{plan_id} | HUB |
+| UC-01 goal analysis and planning | EL_AI `HubClient.preview_agent_plan()` calls POST `/integrations/telegram/agent/plan-preview` (HUB `preview_telegram_agent_plan`, requires `tasks:create`, returns a non-persisted `telegram_agent_plan.v1` planning-only contract); direct HUB WorkOrder API: POST `/agent/work-orders/analyze`, POST `/agent/work-orders/plan`, POST `/agent/work-orders/plans`, GET `/agent/work-orders/plans/{plan_id}`; HUB tests `tests/test_telegram_pairing.py` cover owner scope, non-execution, remote-provider denial and invalid provider output | EL_AI + HUB |
 | UC-02 durable workflow | POST /agent/workflows; GET /agent/workflows/{workflow_id}; POST /agent/workflows/{workflow_id}/cancel; POST /agent/workflows/{workflow_id}/reconciliation; POST /agent/workflows/{workflow_id}/resume-check; POST /agent/workflows/{workflow_id}/resume | HUB |
 | UC-03 Telegram pairing and owner-scoped requests | POST /integrations/telegram/exchange; POST /integrations/telegram/refresh; GET /integrations/telegram/status; scoped tools, tasks, todos and memory routes through EL_AI HubClient | EL_AI + HUB |
 | UC-04 delivery recovery | EL_AI Telegram delivery state machine and update cursor; ambiguous non-idempotent sends remain UNKNOWN absent trusted evidence | EL_AI |
