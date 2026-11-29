@@ -130,7 +130,7 @@ This section adds concrete source and test paths to the G2/G3 traceability basel
 |---|---|---|
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | backend/mrhub/agents, backend/mrhub/security, backend/mrhub/api, backend/mrhub/memory, backend/mrhub/devices, backend/mrhub/jobs |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | src/el_ai/telegram, src/el_ai/integrations, src/el_ai/observability.py |
-| EL_AGENT | d3262894ce51e52d34c04b18090a2e3c3e1c9dd2 | src/el_agent and android/src/main/java/ir/mrsiavash/elagent |
+| EL_AGENT | 2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86 | src/el_agent, android/src/main/java/ir/mrsiavash/elagent, app/src/main/java/com/mrsiavash/elagent |
 | MR_SIAVASH_AI | 1b91c6737565d9b83f1905e0fbfb0bbebc0631db | app.js, cloudflare/gateway/src, schemas, modules.json |
 
 Post-merge refresh completed on 2026-11-29: all four recursive Git trees returned truncated=false. Every source/test file token in the functional and non-functional implementation rows was resolved to exactly one existing repository path after product ownership context was applied; basename-only references were expanded to root-relative paths. These are the exact main SHAs used for the path audit.
@@ -204,7 +204,7 @@ Post-merge refresh completed on 2026-11-29: all four recursive Git trees returne
 |---|---|---|
 | HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 blobs; truncated=false |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 blobs; truncated=false |
-| EL_AGENT | `d3262894ce51e52d34c04b18090a2e3c3e1c9dd2` | 93 blobs; truncated=false |
+| EL_AGENT | `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` | 92 blobs; truncated=false |
 | MR_SIAVASH_AI | `1b91c6737565d9b83f1905e0fbfb0bbebc0631db` | 216 blobs; truncated=false |
 
 **Path audit result:** 303 implementation/test file references across the 44 FR/NFR rows were compared with all four exact main trees. Every file reference resolved to an existing path in its designated product tree. Android/Kotlin references, Gateway paths, shared producer/consumer boundaries and similarly named files in different repositories are now root-relative and product-qualified where ambiguity existed. This proves path existence only, not that each referenced test was executed or passed.
