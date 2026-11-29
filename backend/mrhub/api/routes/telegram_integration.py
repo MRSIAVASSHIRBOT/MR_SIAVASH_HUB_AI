@@ -2343,7 +2343,7 @@ def get_telegram_agent_plan_execution_evidence(
             if binding is None:
                 steps.append({
                     "step_id": step.step_id,
-                    "status": "unknown",
+                    "binding_status": "unknown",
                     "reason_code": "task_binding_missing",
                     "execution_status": "not_observed",
                 })
@@ -2376,7 +2376,7 @@ def get_telegram_agent_plan_execution_evidence(
                     "step_id": step.step_id,
                     "binding_id": binding.binding_id,
                     "task_id": binding.task_id,
-                    "status": "conflicting",
+                    "binding_status": "conflicting",
                     "reason_code": "task_binding_integrity_mismatch",
                     "execution_status": "not_trusted",
                 })
@@ -2387,7 +2387,7 @@ def get_telegram_agent_plan_execution_evidence(
                     "step_id": step.step_id,
                     "binding_id": binding.binding_id,
                     "task_id": binding.task_id,
-                    "status": "unknown",
+                    "binding_status": "unknown",
                     "reason_code": "worker_result_unavailable",
                     "execution_status": "unknown",
                     "task_status": task.status.value,
@@ -2448,7 +2448,7 @@ def get_telegram_agent_plan_execution_evidence(
                 "step_id": step.step_id,
                 "binding_id": binding.binding_id,
                 "task_id": binding.task_id,
-                "status": "verified",
+                "binding_status": "verified",
                 "reason_code": reason_code,
                 "execution_status": execution_status,
                 "task_status": task.status.value,
