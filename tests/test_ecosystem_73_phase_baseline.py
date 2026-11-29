@@ -60,3 +60,19 @@ def test_current_governance_contains_all_thirteen_phases_and_g10_g11_registers()
     assert (ROADMAP.parents[1] / "product" / "PRODUCT_PORTFOLIO_CATALOG_G10.md").is_file()
     assert (ROADMAP.parents[1] / "management" / "PORTFOLIO_MILESTONE_REGISTER_G11.md").is_file()
     assert "G0–G12 are not collectively complete" in content
+
+
+def test_active_telegram_docs_do_not_reintroduce_the_legacy_bridge_scope() -> None:
+    """Keep operational and hybrid-contract docs aligned with ADR-0051."""
+    docs = ROADMAP.parents[1]
+    operations = (docs / "operations" / "telegram-integration.md").read_text(encoding="utf-8")
+    contract = (docs / "integrations" / "hybrid-integration-contract-v1.md").read_text(encoding="utf-8")
+    status = (docs / "PROJECT_STATUS.md").read_text(encoding="utf-8")
+
+    assert "historical only" in operations.lower()
+    assert "Historical only — separate Cloudflare Edge + Local Bridge transport" in operations
+    assert "Consumer-side alignment in EL_AI and the public Website" in contract
+    assert "EL_IR_BOT is outside the active portfolio and is not a contract consumer" in contract
+    assert "Consumer-side alignment in EL_AI, Website, and EL_IR_BOT" not in contract
+    assert "Current Project Status — 2026-11-29" in status
+    assert "four active products" in status

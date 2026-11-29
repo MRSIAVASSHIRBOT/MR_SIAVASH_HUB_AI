@@ -1,4 +1,47 @@
-## Coordinated source, CI and dependency checkpoint — 2026-11-25
+# Current Project Status — 2026-11-29
+
+**Canonical portfolio:** four active products governed by [ADR-0051](../docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) and [G0–G12](../docs/GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md).
+
+This checkpoint supersedes older repository-head, product-scope and open-PR statements in the historical snapshots below. It records GitHub metadata and Actions evidence only.
+
+## Active product scope
+
+| Product | Active responsibility |
+|---|---|
+| `MR_SIAVASH_HUB_AI` | Central intelligence, planning, workflows, private memory, policy, approvals, evidence and portfolio governance |
+| `MR_SIAVASH_EL_AI` | Personal conversational agent and complete Telegram implementation/transport boundary |
+| `MR_SIAVASH_EL_AGENT` | Independent local-first Windows/Android agent and bounded device execution |
+| `MR_SIAVASH_AI` | Public digital identity, website, learning workspace and public Gateway |
+
+`MR_SIAVASH_EL_IR_BOT` is excluded from active repository work, runtime dependencies and technical phases by ADR-0051. Historical references below must not be interpreted as permission to inspect, migrate, deploy or integrate it. The separate 73-phase baseline and former Bridge instructions are historical.
+
+## Exact-main source and CI checkpoint
+
+All four recursive Git trees were complete (`truncated=false`). File counts are Git tree blob entries, not a line-by-line audit.
+
+| Repository | Exact `main` SHA | Blob entries | Exact-head Actions |
+|---|---|---:|---:|
+| HUB | `cd166db6188385cffc5b811e8281836364206797` | 555 | 14/14 successful |
+| EL_AI | `1de68a03b9e598c3140a4dda064f2e2207b979bf` | 117 | 5/5 successful |
+| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 5/5 successful |
+| Website | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8/8 successful |
+
+All four `main` branches returned `protected=false`; repository-owner/admin branch-rule and required-check configuration remains open. CI does not establish live Telegram, Cloudflare Production/D1, Render, backup/restore or physical-device acceptance.
+
+- HUB merged the owner-scoped, idempotent private Notes API (PR #671).
+- EL_AI merged the HUB-backed Telegram private Notes commands (PR #158). Telegram test-bot acceptance remains unverified.
+- EL_AGENT hosted Windows/Linux tests and Android debug build passed; physical-device acceptance remains open.
+- Website static/Pages and Gateway CI checks passed; no fresh Cloudflare Production/Preview/D1 control-plane readback was performed.
+- HUB PR #670 remains an unaccepted proposal that conflicts with ADR-0051; it does not change the four-product scope. V6.1 PRs #675–#677 remain proposals, not accepted scope or phase completion.
+
+No production deployment, live Telegram message, external provider activation, Cloudflare Worker/D1 mutation, Render provisioning, secret/access-policy change or physical-device operation is claimed by this checkpoint.
+
+[HUB Actions](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/actions) · [EL_AI Actions](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/actions) · [EL_AGENT Actions](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/actions) · [Website Actions](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/actions)
+
+---
+
+## Historical coordinated source, CI and dependency checkpoint — 2026-11-25 (superseded)
+
 
 This addendum supersedes older repository-head and open-PR statements below where they conflict. It records GitHub source, repository metadata, file contents and exact-commit Actions check-runs observed during this checkpoint. It is not a live Cloudflare, Render, Telegram, Hub-staging or physical-device acceptance report.
 
