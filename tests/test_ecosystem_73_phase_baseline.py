@@ -83,6 +83,7 @@ def test_g0_g12_audit_and_work_order_registry_are_linked() -> None:
     docs = ROADMAP.parents[1]
     audit = (docs / "governance" / "G0_G12_AUDIT_2026-11-29.md").read_text(encoding="utf-8")
     work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
+    sequences = (docs / "architecture" / "USE_CASE_SEQUENCE_DIAGRAMS.md").read_text(encoding="utf-8")
     assert "no G phase is declared DONE" in audit
     assert "WO-GOV-012" in work_orders
     assert "PORTFOLIO_MILESTONE_REGISTER_G11.md" in work_orders
@@ -183,4 +184,8 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "PR #627" in adr_index and "PR #634" in adr_index
     assert "PR #639" in adr_index and "Issue #512" in adr_index
     assert "Complete comment/external-citation inventory" in work_orders
+    assert "HubClient.preview_agent_plan()" in sequences
+    assert "tests/test_telegram_pairing.py" in sequences
+    assert "backend/tests/test_gpi_awi_api.py" in sequences
+    assert "remote-provider quota" in sequences
 
