@@ -84,6 +84,8 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 
 **Default accountable owner:** Website Product Maintainer (`@MRSIAVASSHIRBOT`). Public/private separation remains a non-negotiable product boundary.
 
+**Current evidence checkpoint:** A11 dashboard readiness merged via PR #333; A12 admin control center audit via #334; A14 AI/developer tools audit via #336; A2 semantic design-token foundation via #337. These source/audit milestones do not constitute live admin acceptance, dedicated A6 AI Workspace delivery, or approval for unrestricted tool execution.
+
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
 | CAP-WEB-01 | Digital identity, navigation and learning workspace | A0–A4 | FR-WEB-01/04; UC-09 | Visitors can find accurate public information and use learning/workspace experiences | P1 — core public path |
