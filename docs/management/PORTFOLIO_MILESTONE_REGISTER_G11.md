@@ -74,14 +74,14 @@ This snapshot supersedes the historical source identities above for current-main
 
 | Product | Exact `main` SHA | Blob files | Workflow files | Exact-head check-runs |
 |---|---|---:|---:|---|
-| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 1 success; 9 queued; 2 cancelled duplicate scans |
-| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 4 | 7 success; 1 queued |
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 5 success; 1 in progress; 4 queued; 3 cancelled |
+| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 4 | 8 success; 2 queued |
 | EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | 91 | 4 | 6/6 success |
-| MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | 198 | 8 | 8/8 success |
+| MR_SIAVASH_AI | `a0a859b92658c59dc11696cd2373f8636a5e5873` | 209 | 8 | 1 success; 2 in progress; 3 queued |
 
 Merged PR-head validation is recorded separately: HUB #679 13/13 and #683 14/14; EL_AI #164 3/3; EL_AGENT #35 4/4 and #36 6/6; Website #323 3 successful checks and 2 deploy-related skips. These PR-head results do not replace current-main check states.
 
-HUB `main` includes the governance audit and portfolio controls from #679 and the Trust & Provenance implementation from #683. Its latest commit is an unsigned revert that removed an accidentally committed, unreviewed autonomy-evidence module; that module is absent from current `main` and is not treated as an accepted implementation. The current exact-main Actions still had queued checks at this observation.
+HUB `main` includes the governance audit and portfolio controls from #679 and the Trust & Provenance implementation from #683. Its latest commit is an unsigned revert that removed an accidentally committed, unreviewed autonomy-evidence module; that module is absent from current `main` and is not treated as an accepted implementation. At this observation, HUB and EL_AI had queued checks, and Website had queued/in-progress checks.
 
 The last successful branch metadata snapshot recorded all four default branches as `protected=false`. A fresh admin-only branch-protection read was unavailable to this integration (403); repository owner/admin read-back remains required. No live Telegram, physical-device, cloud control-plane, production, legal or cost acceptance is inferred from CI.
 
