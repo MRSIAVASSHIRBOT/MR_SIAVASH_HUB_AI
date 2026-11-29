@@ -1,16 +1,16 @@
 # Repository Baseline — G6
 
-- **Baseline date:** 2026-11-27
+- **Baseline date:** 2026-11-29
 - **Scope:** HUB, EL_AI, EL_AGENT, MR_SIAVASH_AI
 - **Portfolio authority:** [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
 - **Governance:** [G0–G12](../GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md)
-- **Status:** PARTIAL — first source-backed inventory; full source-tree, exact-main, deployment and runtime reconciliation remains open
+- **Status:** PARTIAL — all four recursive source trees and exact-main CI states are rechecked; detailed module/config/dependency and live-environment reconciliation remains open
 
 ## 1. Evidence method and limits
 
-This inventory was prepared by reading the four repositories' default-branch README/manifests and selected CI/deployment files directly from GitHub on 2026-11-27. Blob SHAs are recorded where a file was fetched. A blob SHA identifies that file content; it is not a repository commit SHA.
+This inventory combines the complete recursive Git tree scans, exact default-branch commit and Actions metadata, and selected README, manifest, workflow and deployment reads. The original focused source review began on 2026-11-27; source/tree/check-run identities were refreshed on 2026-11-29. Blob SHAs identify individual file contents, not repository commit SHAs.
 
-The inventory does **not** claim a complete recursive tree listing, exhaustive dependency/lockfile discovery, source-code line-by-line audit, secret inspection, live infrastructure readback, or production acceptance. No credentials or secret values were read. Branch protection status is included only as recorded in the G0–G12 baseline and must be freshly re-read by a repository administrator before release.
+All four recursive Git tree requests for the 2026-11-29 snapshot completed with `truncated=false`. The inventory does **not** claim exhaustive dependency/lockfile discovery, source-code line-by-line audit, secret inspection, live infrastructure readback, or production acceptance. No credentials or secret values were read. Branch protection status is recorded from the current GitHub read and must be re-read by a repository administrator before release.
 
 ## 2. Portfolio-level snapshot
 
@@ -21,7 +21,38 @@ The inventory does **not** claim a complete recursive tree listing, exhaustive d
 | [MR_SIAVASH_EL_AGENT](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT) | Standalone local/device runtime for Windows and Android | Python 3.11+ for Windows/local runtime; Android Gradle/Kotlin module | Python 3.11/3.12 on Ubuntu and Windows; PowerShell syntax validation; Android debug build/unit test workflow | Hosted CI is not physical Windows/Android acceptance; README says Hub Staging and physical-device acceptance remain pending |
 | [MR_SIAVASH_AI](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI) | Public digital identity, static website, learning workspace and public Gateway | Static Persian-first web app; Cloudflare Worker Gateway package using Node.js | Gateway CI uses Node.js 22, syntax checks and Node test runner under `cloudflare/gateway`; static site quality/Pages has separate deployment evidence | Public/Preview/Production source and D1 state require fresh control-plane readback; historical notes are not current release authorization |
 
-### Latest exact-main source and CI checkpoint — 2026-11-27
+### Pre-governance-merge exact-main source/tree/CI checkpoint — 2026-11-29
+
+This checkpoint supersedes older SHA and exact-head CI tables below where they differ. It records the four mainline revisions audited before this governance PR merges; the merge will advance HUB `main` and its post-merge Actions must be verified separately. All four recursive Git trees completed with `truncated=false`; counts are blob entries only. Exact-head check-runs were refreshed after the product commits: HUB 17 successful with one duplicate scan cancelled, EL_AI 4/4 successful, EL_AGENT 5/5 successful and Website 8/8 successful.
+
+| Product | Exact `main` SHA | Blob files | Workflow files | Exact-head Actions |
+|---|---|---:|---:|---:|
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 7 | 17 success; 1 duplicate scan cancelled |
+| EL_AI | `e28c69f597dfa4a9ba3a080da16e187d0938c937` | 119 | 4 | 4/4 success |
+| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 2 | 5/5 success |
+| MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8 | 8/8 success |
+
+**Workflow inventory observed on the exact trees**
+
+- HUB: `.github/workflows/backend-ci.yml`, `bandit.yml`, `ci.yml`, `scorecard.yml`, `video-render-integration.yml`, `windows-launcher-validation.yml`, `workflow-security.yml`.
+- EL_AI: `.github/workflows/ci.yml`, `scorecard.yml`, `telegram-edge-worker.yml`, `workflow-security.yml`.
+- EL_AGENT: `.github/workflows/android.yml`, `ci.yml`.
+- MR_SIAVASH_AI: `.github/workflows/ci.yml`, `deploy.yml`, `gateway-preview-smoke.yml`, `gateway-preview.yml`, `gateway-production.yml`, `gateway-smoke.yml`, `scorecard.yml`, `workflow-security.yml`.
+
+**Primary manifests/build files observed**
+
+- HUB: `pyproject.toml`.
+- EL_AI: `pyproject.toml`, `cloudflare/telegram-edge/package.json`.
+- EL_AGENT: `pyproject.toml`, `build.gradle.kts`, `android/build.gradle.kts`.
+- MR_SIAVASH_AI: `cloudflare/gateway/package.json`.
+
+The full-tree check did not find conventional lock/constraints files at these names: `uv.lock`, `poetry.lock`, `Pipfile.lock`, `requirements*.txt`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, or `gradle.lockfile`. This does not prescribe a new package manager. Reproducibility still needs a per-product decision and clean-install evidence.
+
+GitHub branch metadata returned `protected=false` for all four `main` branches. Existing owner/admin issues remain HUB #304, EL_AI #5, EL_AGENT #27 and Website #70. This documentation update does not modify repository rulesets or access policy.
+
+At the observation time, exact-head checks were 3 success / 3 in progress / 8 queued for HUB, 4 queued for EL_AI, 5/5 success for EL_AGENT and 8/8 success for Website. CI proves only the workflow's tested behavior. No line-by-line audit of every source file, secret-value inspection, Cloudflare/Render control-plane readback, Telegram test-bot round trip, Windows clean-install, or physical Android/Windows acceptance was performed in this checkpoint.
+
+### Historical exact-main source and CI checkpoint — 2026-11-27
 
 This table supersedes the initial portfolio heads/check-run snapshots above for the current default-branch state observed on 2026-11-27. It remains a GitHub source/Actions snapshot, not live deployment, Telegram or physical-device acceptance.
 
@@ -57,7 +88,7 @@ The PR-head validation suite passed before merge. The post-merge runtime smoke, 
 - `.github/workflows/backend-ci.yml` blob `9fa0f27967e31d4b50406714746115fb12f205bd` defines Python 3.11 install, pip-audit, Ruff and pytest coverage.
 - `render.yaml` blob `a269b7ef05989b80493d837c7a7777626947f306` describes a paid Starter service with a 10 GB persistent disk, auto-deploy off and host-supplied secrets. This file is configuration evidence only; it does not prove that resources are provisioned or authorize provisioning.
 
-**G6 follow-up:** capture one exact default-branch commit SHA and its complete workflow/check-run set; inventory all backend modules, migrations, test layers, config names and backup/restore evidence; reconcile dependency lock strategy. Keep Render cost/provisioning separate under G12.
+**G6 follow-up:** the exact default-branch SHA and current workflow/check-run set are now recorded above. Complete the deeper backend module/migration/test-layer/config inventory, reproducible clean-install strategy and backup/restore evidence. Keep Render cost/provisioning separate under G12.
 
 ### 3.2 EL_AI
 
@@ -108,7 +139,7 @@ The PR-head validation suite passed before merge. The post-merge runtime smoke, 
 | Automated checks | All products have documented CI; tests differ by runtime and product. | Add a required-check map and verify status checks on protected PRs/default branches. |
 | Secrets | HUB/EL_AI/EL_AGENT docs describe isolated secret/key handling. No secret contents were inspected. | Verify secret names, scopes, rotation and environment separation by metadata only; never log values. |
 | Deployments | HUB Render config describes paid persistent storage; Website uses Cloudflare Gateway/Pages workflows; EL_AI/EL_AGENT have separate runtime/operator paths. | Keep source CI, preview, production, Telegram and device evidence separate. |
-| Branch governance | G0–G12 baseline recorded all four default branches as `protected=false` on 2026-11-27 and linked existing owner/admin issues. | Repository admin must freshly configure and read back rulesets/required checks; documentation cannot change GitHub access policy. |
+| Branch governance | G0–G12 baseline recorded all four default branches as `protected=false` on 2026-11-29 and linked existing owner/admin issues. | Repository admin must freshly configure and read back rulesets/required checks; documentation cannot change GitHub access policy. |
 
 ## 5. Dependency and lockfile audit boundary
 
@@ -136,3 +167,34 @@ Until those items are reconciled, G6 remains PARTIAL.
 - EL_AI: `README.md`, `pyproject.toml`, `.github/workflows/ci.yml`, `docs/operations/portfolio-checkpoint-2026-11-26.md`.
 - EL_AGENT: `README.md`, `pyproject.toml`, `build.gradle.kts`, `.github/workflows/ci.yml`, `.github/workflows/android.yml`.
 - Website: `README.md`, `cloudflare/gateway/package.json`, `cloudflare/gateway/src/index.js`, `.github/workflows/ci.yml`, `docs/ROADMAP.md`.
+
+
+## 8. Deeper recursive source-tree inventory — 2026-11-29
+
+Counts below are exact Git blob/path counts from the four complete recursive trees. “Test/fixture paths” is a path inventory count, not a test-case count. “Docs paths” counts files under docs/. No source file content, secret value, cloud runtime, production database or physical device was bulk-inspected.
+
+| Product | Blobs | Workflow files | Test/fixture paths | Docs paths | SQL migration files | Build/package manifests | Recognized lockfiles |
+|---|---:|---:|---:|---:|---:|---|---|
+| HUB | 556 | 7 | 187 | 145 | 0 standalone SQL files; Python migration module present | pyproject.toml | none found |
+| EL_AI | 119 | 4 | 43 | 25 | 2 Telegram-edge historical/schema files | pyproject.toml; cloudflare/telegram-edge/package.json | none found |
+| EL_AGENT | 85 | 2 | 21 | 11 | 0 | pyproject.toml; root and Android Gradle build/settings manifests; gradle.properties | none found |
+| MR_SIAVASH_AI | 193 | 8 | 36 | 25 | 9 Cloudflare Gateway SQL migrations | cloudflare/gateway/package.json | none found |
+
+The recursive inventory matched these lockfile patterns and found none in the four trees: uv.lock, poetry.lock, Pipfile.lock, package-lock.json, pnpm-lock.yaml, yarn.lock, gradle.lockfile, Cargo.lock, and requirements*.txt. This is an observed absence at the listed SHAs, not an assertion that every dependency mechanism was exhaustively identified.
+
+### 8.1 Reproducible-install and source/CI evidence
+
+- HUB defines Python 3.11/3.12 CI, backend checks, Ruff, pip-audit, Bandit, Windows wheel smoke, video-render integration and startup/runtime checks. Exact-main GitHub Actions evidence at HUB 317f7d8 records 17 successful checks and one duplicate scan run cancelled. The CI install step proves installation worked in the runner for that run; it does not pin the full transitive dependency graph.
+- EL_AI defines Python 3.11/3.12 tests, workflow security, Scorecard and the separate Telegram-edge Worker workflow. Exact-main Actions at e28c69f were 4/4 successful. The edge Worker CI is not live Telegram bot acceptance and is not evidence that the historic external Bridge is an active deployment dependency.
+- EL_AGENT main at d98aaff had Python 3.11/3.12 on Ubuntu/Windows and Android debug build/unit-test workflows; 5/5 exact-head checks passed. The G7 candidate PR #36 adds immutable Action SHAs, pip-audit, Ruff, workflow-security and Scorecard gates, but those candidate controls are not part of main until the PR passes and merges.
+- Website defines Node-based Gateway CI, static-site quality/accessibility checks, Pages deployment workflow, Preview/Production Gateway workflows, runtime smoke, workflow security and Scorecard. Exact-main Actions at 1bdd35a were 8/8 successful; this does not prove a fresh Cloudflare Production/Preview Worker or D1 control-plane readback.
+
+### 8.2 Remaining G6 closure gates
+
+1. Choose and adopt a product-appropriate lock/constraints strategy for Python, Node and Gradle where dependency determinism is required; add clean-install verification against committed dependency inputs.
+2. Reconcile backend modules, schema migrations, configuration, feature flags, generated artifacts, test-fixture inventories and runtime entry points at the new post-merge SHAs.
+3. Re-read production/preview/staging control planes and deployment source parity using authorized read-only access; do not infer them from GitHub CI.
+4. Perform authorized backup/restore rehearsals, including HUB database plus matching workflow-encryption key; keep device acceptance separate from hosted CI.
+5. Refresh all four main SHAs and exact-head workflow identities after the pending governance and product PRs merge.
+
+G6 remains PARTIAL until reproducible dependency installation, deeper module/config/migration review and applicable live/backup/device evidence are recorded. A complete Git tree scan and successful CI do not alone close this phase.

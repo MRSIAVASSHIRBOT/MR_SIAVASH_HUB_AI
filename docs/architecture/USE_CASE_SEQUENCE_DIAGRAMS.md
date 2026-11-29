@@ -252,6 +252,158 @@ sequenceDiagram
 
 **Safety invariant:** Drafting content is not publishing it; spend, publication, data disclosure and production mutations keep independent owner-approval gates.
 
+## UC-06 — Standalone/offline EL_AGENT
+
+Precondition: HUB, internet and remote providers may be unavailable or explicitly disabled.
+
+\`\`\`mermaid
+sequenceDiagram
+    actor Owner
+    participant UI as Windows / Android Local UI
+    participant Planner as Local Intent / Planner
+    participant Policy as Device-local Policy
+    participant Provider as Local / Offline Provider
+    participant Store as Device-local Store
+
+    Owner->>UI: Request a local task
+    UI->>Planner: Pass bounded request
+    Planner->>Policy: Submit typed proposal
+    Policy->>Policy: Validate schema, grant, capability and bounds
+    alt Local action allowed
+        Policy->>Provider: Use configured local provider only
+        Provider-->>Planner: Bounded proposal/result
+        Planner->>Policy: Validate any proposed action again
+        opt Sensitive or external-visible action
+            Policy-->>Owner: Request explicit confirmation
+            Owner->>Policy: Confirm or reject
+        end
+        Policy->>Store: Persist task state and audit reference
+        Store-->>UI: Local outcome
+        UI-->>Owner: Show actual resulting state
+    else Local action denied or provider unavailable
+        Policy-->>UI: Denial / unavailable; no cloud fallback
+        UI-->>Owner: Explain limitation
+    end
+\`\`\`
+
+**Safety invariant:** Core local tasks do not depend on HUB or network availability. No hidden cloud fallback, remote task execution, or data upload is permitted by this sequence.
+
+## UC-09 — Learning and browser-local workspace
+
+\`\`\`mermaid
+sequenceDiagram
+    actor Learner
+    participant Browser as MR_SIAVASH_AI Browser App
+    participant Shell as Static App / Service Worker
+    participant Workspace as Browser-local Workspace
+    participant Export as Validated Backup Import / Export
+
+    Learner->>Browser: Open a course or local tool
+    Browser->>Shell: Load same-origin app shell and module metadata
+    Shell-->>Browser: Render local learning/workspace UI
+    Learner->>Browser: Complete lesson or update local task
+    Browser->>Workspace: Validate and persist browser-local progress
+    Workspace-->>Browser: Saved / recovery-required / unavailable
+    alt Valid local snapshot
+        Browser-->>Learner: Show current progress
+        opt Learner requests export
+            Learner->>Export: Export supported local data
+            Export-->>Learner: Validated backup file
+        end
+    else Corrupt, repaired or locked snapshot
+        Browser->>Workspace: Enter non-destructive recovery state
+        Workspace-->>Browser: Require explicit validated backup import
+        Browser-->>Learner: Explain recovery; do not silently overwrite
+    end
+\`\`\`
+
+**Safety invariant:** Course progress and workspace data remain browser-local unless a separately approved feature explicitly changes that boundary. Invalid imports or repaired snapshots must not silently overwrite recoverable data.
+
+## UC-11 — Capability registration and controlled tool invocation
+
+\`\`\`mermaid
+sequenceDiagram
+    actor Maintainer
+    actor Owner
+    participant API as HUB Capability / Tool API
+    participant Registry as Capability Registry
+    participant Policy as HUB Policy / Permission Service
+    participant Approval as Tool Approval Store
+    participant Tool as Allowlisted Tool Adapter
+    participant Audit as Audit Logger
+
+    Maintainer->>API: Submit capability candidate
+    API->>Registry: Validate source, schema, license metadata and candidate fields
+    Registry-->>API: Candidate ID and review state
+    API-->>Maintainer: Candidate is discoverable, not executable
+    Owner->>API: Review candidate and transition state
+    API->>Registry: Persist owner-authorized review transition
+    Owner->>API: Grant or revoke a narrow tool permission
+    API->>Policy: Persist scoped permission with expiry
+    Owner->>API: Request tool approval for a specific payload
+    API->>Approval: Bind approval to tool definition and canonical payload
+    Approval-->>Owner: Pending approval identity
+    Owner->>API: Approve or reject that exact invocation
+    API->>Policy: Revalidate owner, scope, expiry and current tool definition
+    alt Approved and authorized
+        Policy->>Tool: Invoke typed bounded payload
+        Tool-->>Policy: Result / explicit unknown outcome
+        Policy->>Audit: Record attempt, actor and evidence reference
+        API-->>Owner: Return validated outcome
+    else Denied, expired or stale
+        API->>Audit: Record denial
+        API-->>Owner: No tool side effect
+    end
+\`\`\`
+
+**Safety invariant:** Capability discovery or registration does not grant execution authority. An approval is bound to the exact tool definition and payload; tool output cannot grant itself additional permissions.
+
+## UC-12 — Portfolio and evidence review
+
+\`\`\`mermaid
+sequenceDiagram
+    actor Owner
+    participant Control as HUB Evidence / Portfolio Control
+    participant Source as Product Repositories
+    participant CI as GitHub Actions Evidence
+    participant Runtime as Optional Live / Device Evidence
+    participant Evaluator as Evidence Freshness and Acceptance Evaluator
+
+    Owner->>Control: Select product, phase or Work Order
+    Control->>Source: Read exact repository and commit identities
+    Source-->>Control: Source SHA and changed-path references
+    Control->>CI: Read check-run identities for those SHAs
+    CI-->>Control: Success / failure / pending / skipped
+    opt Live, Telegram, cloud or physical-device evidence is applicable
+        Control->>Runtime: Read only authorized environment evidence
+        Runtime-->>Control: Environment, version, time and observed result
+    end
+    Control->>Evaluator: Compare evidence class, SHA, freshness and acceptance criteria
+    Evaluator-->>Control: Accepted / blocked / stale / unknown with reasons
+    Control-->>Owner: Present evidence, risks and unresolved owner gates
+    Owner->>Control: Record accept, defer or reject decision
+\`\`\`
+
+**Safety invariant:** Source, CI, live runtime, physical-device, legal and production evidence are different classes. Missing or stale evidence is never interpreted as success. This logical target does not claim that every live-environment collector or portfolio UI is already deployed.
+
+## 3. Implementation endpoint reconciliation — verified 2026-11-29
+
+The following operation names and paths were read from the current product source. These are concrete implementation anchors for the logical sequences, not a claim that each environment is deployed or each operation has passed end-to-end acceptance.
+
+| Use case | Verified operation / adapter | Owning product |
+|---|---|---|
+| UC-01 goal analysis and planning | POST /agent/work-orders/analyze; POST /agent/work-orders/plan; POST /agent/work-orders/plans; GET /agent/work-orders/plans/{plan_id} | HUB |
+| UC-02 durable workflow | POST /agent/workflows; GET /agent/workflows/{workflow_id}; POST /agent/workflows/{workflow_id}/cancel; POST /agent/workflows/{workflow_id}/reconciliation; POST /agent/workflows/{workflow_id}/resume-check; POST /agent/workflows/{workflow_id}/resume | HUB |
+| UC-03 Telegram pairing and owner-scoped requests | POST /integrations/telegram/exchange; POST /integrations/telegram/refresh; GET /integrations/telegram/status; scoped tools, tasks, todos and memory routes through EL_AI HubClient | EL_AI + HUB |
+| UC-04 delivery recovery | EL_AI Telegram delivery state machine and update cursor; ambiguous non-idempotent sends remain UNKNOWN absent trusted evidence | EL_AI |
+| UC-05/UC-07 device pairing and task relay | POST /devices/pairing-challenges; POST /devices/pair; POST /devices/refresh; POST /devices/heartbeat; POST /devices/{device_id}/tasks; POST /devices/tasks/claim; POST /devices/tasks/{task_id}/complete; DELETE /devices/{device_id} | HUB + EL_AGENT |
+| UC-08 public Website assistant | GET /v1/health/live; GET /v1/health/ready; GET /v1/modules; POST /v1/assistant/chat; POST /v1/assistant/chat/stream; GET /v1/content | MR_SIAVASH_AI |
+| UC-10 public support/content/admin | POST /v1/support/tickets requires consent and configured retention; /v1/admin/* routes are separately authorized | MR_SIAVASH_AI |
+| UC-11 capability review and tool control | POST /capabilities/candidates; POST /capabilities/discover; GET /capabilities/candidates; POST /capabilities/candidates/{candidate_id}/transition; GET /tools; GET/PUT/DELETE /tools/grants; POST /tools/{tool_name}/approvals; POST /tools/{tool_name}/invoke | HUB |
+| UC-12 workflow/evidence inspection | GET /agent/workflows; GET /agent/traces/{trace_id}; GET /agent/work-orders/plans/{plan_id}; POST /agent/work-orders/plans/{plan_id}/evidence/evaluate; GitHub status adapter | HUB |
+
+EL_AGENT's current Hub pairing client calls POST /devices/pair, /devices/refresh and /devices/heartbeat. Hub-side owner creation of the pairing challenge is a distinct step. Do not collapse local unpairing with Hub-side revocation.
+
 ## 3. Implementation reconciliation checklist
 
 For each diagram, the owning product must record:

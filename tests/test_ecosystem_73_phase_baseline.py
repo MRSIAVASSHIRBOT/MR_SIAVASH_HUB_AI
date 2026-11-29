@@ -36,19 +36,103 @@ def test_ecosystem_baseline_requires_integration_and_evidence_for_completion() -
     assert "EL_AGENT" in content
 
 
-def test_agent_companion_and_telegram_bridge_remain_distinct_products() -> None:
-    """Keep E11's device companion separate from the EL_IR_BOT transport bridge."""
+def test_legacy_73_phase_scope_is_explicitly_historical() -> None:
+    """The 73-phase plan is retained for history, not as the active portfolio."""
     content = ROADMAP.read_text(encoding="utf-8")
-    adr = (
-        ROADMAP.parents[1]
-        / "architecture"
-        / "decisions"
-        / "ADR-0046-four-repository-scope-and-agent-bridge-boundary.md"
-    ).read_text(encoding="utf-8")
+    assert "Historical baseline — active scope superseded 2026-11-27" in content
+    assert "Do not use B0–B11 as active scope" in content
+    governance = ROADMAP.parents[1] / "GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md"
+    active = governance.read_text(encoding="utf-8")
+    assert "ADR-0051" in active
+    assert "MR_SIAVASH_EL_AGENT" in active
+    assert "MR_SIAVASH_EL_IR_BOT" in active
 
-    assert "ADR-0046" in content
-    assert "EL_IR_BOT" in content
-    assert "EL_AGENT remains a separate fifth ecosystem product" in content
-    assert "EL_IR_BOT owns the Telegram edge transport" in adr
-    assert "EL_AGENT is a separate Windows/Android companion" in adr
-    assert "EL_AGENT features do not count as E11 completion" in adr
+
+def test_current_governance_contains_all_thirteen_phases_and_g10_g11_registers() -> None:
+    """Protect the canonical G0-G12 baseline and its portfolio/delivery indexes."""
+    governance = ROADMAP.parents[1] / "GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md"
+    content = governance.read_text(encoding="utf-8")
+    phase_table = content.split("| Phase | Title | Current status |", 1)[1].split("\n\n", 1)[0]
+    actual = re.findall(r"^\| (G\d+) \|", phase_table, re.MULTILINE)
+    assert actual == [f"G{index}" for index in range(13)]
+    assert "product/PRODUCT_PORTFOLIO_CATALOG_G10.md" in content
+    assert "management/PORTFOLIO_MILESTONE_REGISTER_G11.md" in content
+    assert (ROADMAP.parents[1] / "product" / "PRODUCT_PORTFOLIO_CATALOG_G10.md").is_file()
+    assert (ROADMAP.parents[1] / "management" / "PORTFOLIO_MILESTONE_REGISTER_G11.md").is_file()
+    assert "G0–G12 are not collectively complete" in content
+
+
+def test_active_telegram_docs_do_not_reintroduce_the_legacy_bridge_scope() -> None:
+    """Keep operational and hybrid-contract docs aligned with ADR-0051."""
+    docs = ROADMAP.parents[1]
+    operations = (docs / "operations" / "telegram-integration.md").read_text(encoding="utf-8")
+    contract = (docs / "integrations" / "hybrid-integration-contract-v1.md").read_text(encoding="utf-8")
+    status = (docs / "PROJECT_STATUS.md").read_text(encoding="utf-8")
+
+    assert "historical only" in operations.lower()
+    assert "Historical only — separate Cloudflare Edge + Local Bridge transport" in operations
+    assert "Consumer-side alignment in EL_AI and the public Website" in contract
+    assert "EL_IR_BOT is outside the active portfolio and is not a contract consumer" in contract
+    assert "Consumer-side alignment in EL_AI, Website, and EL_IR_BOT" not in contract
+    assert "Project Status Snapshot — 2026-11-29 (pre-governance merge)" in status
+    assert "four active products" in status
+
+
+def test_g0_g12_audit_and_work_order_registry_are_linked() -> None:
+    """Keep the audit and its delivery backlog discoverable from the canonical tree."""
+    docs = ROADMAP.parents[1]
+    audit = (docs / "governance" / "G0_G12_AUDIT_2026-11-29.md").read_text(encoding="utf-8")
+    work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
+    assert "no G phase is declared DONE" in audit
+    assert "WO-GOV-012" in work_orders
+    assert "PORTFOLIO_MILESTONE_REGISTER_G11.md" in work_orders
+
+def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() -> None:
+    """Every catalogue requirement must have concrete source/test path references."""
+    docs = ROADMAP.parents[1]
+    requirements = (docs / "requirements" / "ECOSYSTEM_REQUIREMENTS.md").read_text(encoding="utf-8")
+    traceability = (docs / "traceability" / "REQUIREMENT_USECASE_TRACEABILITY.md").read_text(
+        encoding="utf-8"
+    )
+    section = traceability.split(
+        "## 7. Implementation-path reconciliation — 2026-11-29", 1
+    )[1]
+
+    expected = set(re.findall(r"^\| ((?:FR|NFR)-[A-Z0-9-]+) \|", requirements, re.MULTILINE))
+    actual = set(re.findall(r"^\| ((?:FR|NFR)-[A-Z0-9-]+) \|", section, re.MULTILINE))
+    assert len(expected) >= 40
+    assert actual == expected
+
+    for sha in (
+        "317f7d8feb33f7628e003573b703bc1bc0bed78a",
+        "e28c69f597dfa4a9ba3a080da16e187d0938c937",
+        "d98aaff9593b7ffac996e0841c1232bae1dee4df",
+        "1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0",
+    ):
+        assert sha in section
+
+    assert "not a claim that every listed test was executed successfully" in section
+    assert "Physical Windows/Android offline acceptance" in section
+    assert "production/Preview" in section or "Production/Preview" in section
+
+
+def test_g3_has_sequence_diagrams_for_all_twelve_use_cases_and_verified_routes() -> None:
+    """Keep all catalogue use cases represented and tie implemented paths to source."""
+    docs = ROADMAP.parents[1]
+    diagrams = (docs / "architecture" / "USE_CASE_SEQUENCE_DIAGRAMS.md").read_text(
+        encoding="utf-8"
+    )
+    actual = sorted(re.findall(r"^## UC-(\d{2}) ", diagrams, re.MULTILINE))
+    assert actual == [f"{index:02d}" for index in range(1, 13)]
+    for route in (
+        "/agent/work-orders/analyze",
+        "/agent/workflows/{workflow_id}/resume-check",
+        "/integrations/telegram/exchange",
+        "/devices/pairing-challenges",
+        "/v1/assistant/chat",
+        "/capabilities/candidates",
+        "/tools/{tool_name}/invoke",
+        "/agent/work-orders/plans/{plan_id}/evidence/evaluate",
+    ):
+        assert route in diagrams
+    assert "Missing or stale evidence is never interpreted as success" in diagrams
