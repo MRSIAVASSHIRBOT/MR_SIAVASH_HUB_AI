@@ -5,7 +5,7 @@ authorize an execution by itself, or determine what the law requires in a jurisd
 """
 
 from collections.abc import Mapping
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Annotated, Literal
