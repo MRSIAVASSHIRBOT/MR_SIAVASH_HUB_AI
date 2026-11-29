@@ -115,3 +115,19 @@ def test_npm_parser_rejects_non_object_json(tmp_path):
     lock.write_text("[]", encoding="utf-8")
     with pytest.raises(inventory.InventoryError, match="JSON object"):
         inventory._package_lock(lock)
+
+
+
+def test_inventory_fails_closed_when_directory_traversal_errors(tmp_path, monkeypatch):
+    def failing_walk(root, topdown=True, onerror=None, followlinks=False):
+        assert root == tmp_path
+        assert topdown is True
+        assert followlinks is False
+        assert onerror is not None
+        onerror(PermissionError(13, "permission denied", str(tmp_path / "private")))
+        return iter(())
+
+    monkeypatch.setattr(inventory.os, "walk", failing_walk)
+
+    with pytest.raises(inventory.InventoryError, match="Cannot traverse source tree"):
+        list(inventory._walk(tmp_path))
