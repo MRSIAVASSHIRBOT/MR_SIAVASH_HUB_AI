@@ -114,7 +114,7 @@ G4 remains **IN_PROGRESS**. Closure requires all of the following evidence, not 
 
 ## 8. Website A0 live runtime readback — 2026-11-29
 
-The separate [Cloudflare live readback](../audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md), merged to Website main by PR #338, records control-plane GET operations only. It does not change the G4 ownership boundary or authorize runtime mutations.
+The separate [Cloudflare live readback](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md), merged to Website main by PR #338, records control-plane GET operations only. It does not change the G4 ownership boundary or authorize runtime mutations.
 
 | Control-plane evidence | Production Gateway | Preview Gateway |
 |---|---|---|
