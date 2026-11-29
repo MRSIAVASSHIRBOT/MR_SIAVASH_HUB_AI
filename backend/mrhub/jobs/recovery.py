@@ -763,7 +763,7 @@ class WorkflowRecoveryRepository:
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
             run = connection.execute(
-                "SELECT request_digest, status FROM workflow_runs WHERE workflow_id = ? AND (? IS NULL OR owner_user_id = ?)",
+                "SELECT request_digest, status, task_id, owner_user_id FROM workflow_runs WHERE workflow_id = ? AND (? IS NULL OR owner_user_id = ?)",
                 (str(workflow_id), owner_user_id, owner_user_id),
             ).fetchone()
             if run is None:
@@ -854,6 +854,32 @@ class WorkflowRecoveryRepository:
                         updated_at = ? WHERE workflow_id = ?
                     """,
                     (now, str(workflow_id)),
+                )
+            if owner_user_id is not None and run["task_id"] is not None:
+                audit_metadata = {
+                    "workflow_id": str(workflow_id),
+                    "step_id": step["step_key"],
+                    "step_number": step["step_number"],
+                    "output_digest": output_digest,
+                }
+                connection.execute(
+                    """
+                    INSERT INTO audit_events (
+                        event_id, event_type, outcome, subject_type,
+                        subject_id, actor_type, actor_id, created_at, metadata_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        str(uuid4()),
+                        "agent.workflow.step.reconciled",
+                        outcome,
+                        "task",
+                        run["task_id"],
+                        "user",
+                        owner_user_id,
+                        now,
+                        json.dumps(audit_metadata, ensure_ascii=False, sort_keys=True),
+                    ),
                 )
             self._refresh_dependency_states(connection, workflow_id)
             return checkpoint
