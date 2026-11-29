@@ -1,9 +1,9 @@
 # Ecosystem Governance & Product Strategy — G0–G12
 
-- **Baseline date:** 2026-11-27
+- **Baseline date:** 2026-11-29
 - **Portfolio:** four canonical products
 - **Canonical home:** `MR_SIAVASH_HUB_AI`
-- **Status:** Initial evidence-based governance baseline; G0–G12 are not collectively complete
+- **Status:** Maintained evidence-based governance baseline; G0–G12 are not collectively complete
 - **Decision reference:** [ADR-0051 — Four-product ecosystem scope and Telegram ownership](architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
 
 ## 1. Purpose and authority
@@ -122,12 +122,12 @@ Status values:
 | G3 | Use Case Architecture | IN_PROGRESS | Eight logical trust-boundary sequence diagrams in [USE_CASE_SEQUENCE_DIAGRAMS.md](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md), linked to the 12-use-case catalogue and G2 traceability map | Reconcile every logical sequence with actual API/adapter names, schemas, state transitions and product-level executable acceptance tests |
 | G4 | Ecosystem Architecture | IN_PROGRESS | PAIOS target architecture, logical module boundaries and integration contracts exist; ADR-0051 and this layer model update the portfolio boundary | Reconcile the target architecture and active roadmap with the four-product model; approve contract and data-flow diagrams |
 | G5 | Project Ownership | IN_PROGRESS | Product capability owners and reserved owner decisions in [OWNERSHIP_RACI.md](governance/OWNERSHIP_RACI.md) | Owner validates named maintainers and release operators; mirror ownership into repo issue/PR templates |
-| G6 | Repository Baseline | PARTIAL | Initial source-backed four-repository runtime/manifest/CI/deployment inventory in [REPOSITORY_BASELINE_G6.md](governance/REPOSITORY_BASELINE_G6.md), alongside repository/PR snapshots | Complete recursive module/config/lockfile inventories, capture exact default-branch SHAs and checks, and freshly reconcile staging/production/device evidence |
+| G6 | Repository Baseline | PARTIAL | Source-backed four-repository inventory and 2026-11-29 exact default-branch SHAs in [REPOSITORY_BASELINE_G6.md](governance/REPOSITORY_BASELINE_G6.md) | Complete recursive module/config/lockfile inventories, exact-head check evidence and staging/production/device reconciliation |
 | G7 | Engineering Standards | PARTIAL | [Four-product engineering standards matrix](governance/ENGINEERING_STANDARDS_MATRIX_G7.md) records Python/Android/Node CI, test/lint differences, action pinning and governance gaps | Inventory all workflows and enforce a reviewed minimum for test, security, immutable action pinning, dependency reproducibility and required branch checks across all four products |
 | G8 | Architecture Decisions | IN_PROGRESS | ADR-0051 and the G0–G12 baseline are merged on HUB main; the shared [ADR template](architecture/decisions/ADR_TEMPLATE.md) and [ADR index](architecture/ADR_INDEX.md) record current decisions and historical ID collisions | Reconcile legacy duplicate ADR references through WO-GOV-009; add cross-product security/data-flow decisions and retain path-qualified citations until compatibility aliases are accepted |
 | G9 | Risk & Dependency Register | IN_PROGRESS | Initial actionable register with stable risk/dependency IDs, likelihood, impact, accountable roles, mitigations and closure evidence in [ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md](governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md) | Reconcile owners and ratings against fresh evidence; maintain P0/P1 review and record explicit accept/close decisions |
-| G10 | Product Portfolio | IN_PROGRESS | 76-phase four-product technical inventory in [FOUR_PRODUCT_TECHNICAL_PHASES.md](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | Audit each technical phase against exact mainline code/tests and publish prioritized Work Orders |
-| G11 | Delivery Management | IN_PROGRESS | [Delivery lifecycle and release gates](management/DELIVERY_MANAGEMENT_STANDARD.md), [Work Order template](management/WORK_ORDER_TEMPLATE.md), and [initial governance Work Order registry](management/ECOSYSTEM_WORK_ORDERS.md), alongside the technical phase DoD | Adopt the lifecycle across repositories; assign named maintainers; create repository-level milestones and link exact-SHA evidence/release checkpoints |
+| G10 | Product Portfolio | IN_PROGRESS | 76-phase technical inventory and [Product Portfolio & Capability Catalogue](product/PRODUCT_PORTFOLIO_CATALOG_G10.md) | Obtain owner-approved portfolio priorities; link each capability to requirements, technical phase, Work Order and exact acceptance evidence |
+| G11 | Delivery Management | IN_PROGRESS | [Delivery lifecycle](management/DELIVERY_MANAGEMENT_STANDARD.md), [Work Order template/registry](management/WORK_ORDER_TEMPLATE.md) and [portfolio milestone register](management/PORTFOLIO_MILESTONE_REGISTER_G11.md) | Adopt lifecycle across repositories; assign named maintainers; link exact-SHA evidence, release checkpoints and owner gates |
 | G12 | Legal & Operational Readiness | OWNER ACTION REQUIRED | [G12 legal/operational readiness checklist](governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md), HUB copyright notice and operational runbooks are available; several deployment/live-acceptance gates remain separate from CI | Appropriate owner/legal review of IP, licenses, privacy/terms and data handling; confirm named operators, backup/incident plans, provider costs and live acceptance before production use |
 
 ### G-phase exit rule
@@ -150,7 +150,8 @@ A phase advances only when its deliverables are linked to source-of-truth artifa
 | G3 | [Use-Case Catalogue](architecture/USE_CASE_CATALOG.md) and [Sequence Diagrams](architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) | Actors, primary/exception flows, trust-boundary sequences and acceptance invariants |
 | G5 | [Ownership RACI](governance/OWNERSHIP_RACI.md) | Product capability ownership, reserved owner decisions and independent assurance |
 | G9 | [Risk & Dependency Register](governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md) | Stable risk/dependency IDs, ratings, accountable roles, mitigations and closure gates |
-| G10/G11 | [Four-Product Technical Phase Inventory](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | 76 technical phases, dependencies, evidence posture and global Definition of Done |
+| G10 | [Product Portfolio Catalogue](product/PRODUCT_PORTFOLIO_CATALOG_G10.md) and [Four-Product Technical Phase Inventory](roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md) | Product/capability outcomes, ownership, requirement links and 76 technical phases |
+| G11 | [Portfolio Milestone Register](management/PORTFOLIO_MILESTONE_REGISTER_G11.md) | Milestone outcomes, dependencies, exit gates and release candidate evidence |
 | G11 | [Delivery Management Standard](management/DELIVERY_MANAGEMENT_STANDARD.md) | Work Order lifecycle, priority, milestone model, release gates and progress evidence |
 | G11 | [Work Order Template](management/WORK_ORDER_TEMPLATE.md) and [Work Order Registry](management/ECOSYSTEM_WORK_ORDERS.md) | Reusable Work Order schema and initial owned governance backlog |
 | G12 | [Legal & Operational Readiness Checklist](governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) | Track IP/licensing, privacy/data handling, operations, backup/recovery, cost and live acceptance owner gates |
@@ -158,6 +159,8 @@ A phase advances only when its deliverables are linked to source-of-truth artifa
 The technical inventory contains 21 HUB phases (H0–H20), 15 EL_AI phases (E0–E14), 15 EL_AGENT phases (D0–D14), 15 Website phases (A0–A14) and 10 shared phases (X1–X10). Governance phases G0–G12 are separately tracked. The inventory deliberately declares no phase globally DONE until its specific acceptance criteria and exact-mainline evidence are reconciled.
 
 ## 6. Repository and CI baseline — observed 2026-11-27
+
+> The table below is a dated historical checkpoint. For the latest source identities fetched on 2026-11-29, use the [G6 Repository Baseline](governance/REPOSITORY_BASELINE_G6.md) and [G0–G12 Audit](governance/G0_G12_AUDIT_2026-11-29.md). Historical workflow results are not reused as current-head CI evidence.
 
 This is a GitHub source/CI snapshot. It does not establish live service, physical-device or production acceptance.
 
@@ -239,3 +242,7 @@ The executable delivery workflow, milestone/release gates and Work Order fields 
 - A successful workflow is evidence only for the checks that workflow performed.
 - No live Telegram message flow, physical Windows/Android acceptance, remote database mutation, paid infrastructure provisioning or production deployment is claimed by this document.
 - Legal ownership, license compatibility, privacy compliance and terms-of-service sufficiency have not been independently certified.
+
+## 5.2 Current implementation and integration audit
+
+The phase-by-phase 2026-11-29 assessment, exact current repository heads, documented corrections and remaining owner/environment gates are maintained in the [G0–G12 Implementation & Integration Audit](governance/G0_G12_AUDIT_2026-11-29.md). That audit intentionally declares no G phase DONE.
