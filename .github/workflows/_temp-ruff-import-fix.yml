@@ -1,0 +1,29 @@
+name: Temporary Ruff Import Autofix
+
+on:
+  push:
+    branches:
+      - feat/global-platform-w0-w15-foundation-20261129
+
+permissions:
+  contents: read
+
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+
+      - name: Install Ruff
+        run: python -m pip install --disable-pip-version-check ruff==0.17.6
+
+      - name: Show exact Ruff import fixes
+        run: |
+          ruff check --fix backend/mrhub/security/region_policy.py tests/test_global_ai_platform_registry.py
+          git diff -- backend/mrhub/security/region_policy.py tests/test_global_ai_platform_registry.py
