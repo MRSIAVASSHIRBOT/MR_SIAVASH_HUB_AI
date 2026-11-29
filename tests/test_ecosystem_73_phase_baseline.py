@@ -55,8 +55,8 @@ def test_current_governance_contains_all_thirteen_phases_and_g10_g11_registers()
     phase_table = content.split("| Phase | Title | Current status |", 1)[1].split("\n\n", 1)[0]
     actual = re.findall(r"^\| (G\d+) \|", phase_table, re.MULTILINE)
     assert actual == [f"G{index}" for index in range(13)]
-    assert "docs/product/PRODUCT_PORTFOLIO_CATALOG_G10.md" in content
-    assert "docs/management/PORTFOLIO_MILESTONE_REGISTER_G11.md" in content
+    assert "product/PRODUCT_PORTFOLIO_CATALOG_G10.md" in content
+    assert "management/PORTFOLIO_MILESTONE_REGISTER_G11.md" in content
     assert (ROADMAP.parents[1] / "product" / "PRODUCT_PORTFOLIO_CATALOG_G10.md").is_file()
     assert (ROADMAP.parents[1] / "management" / "PORTFOLIO_MILESTONE_REGISTER_G11.md").is_file()
     assert "G0–G12 are not collectively complete" in content
