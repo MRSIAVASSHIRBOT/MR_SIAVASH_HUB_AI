@@ -178,7 +178,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
     assert "X0–X23 registry PR #696 is proposed only" in g11
     assert "a0a859b92658c59dc11696cd2373f8636a5e5873" in g11
-    assert "Website main includes A11 agent/task dashboard readiness PR #333" in g11
+    assert "Website `main` includes A11 agent/task dashboard readiness PR #333" in g11
     assert "PR #3" in adr_index and "PR #15" in adr_index and "PR #4" in adr_index
     assert "PR #627" in adr_index and "PR #634" in adr_index
     assert "PR #639" in adr_index and "Issue #512" in adr_index
