@@ -101,13 +101,13 @@ Until those controls are enforced and independently verified, G7 remains PARTIAL
 
 ## 6. Exact-main evidence refresh — 2026-11-29
 
-| Product | Exact `main` SHA | Completed exact-head checks |
+| Product | Exact `main` SHA | Exact-head Actions observed |
 |---|---|---:|
-| HUB | `cd166db6188385cffc5b811e8281836364206797` | 14/14 successful |
-| EL_AI | `1de68a03b9e598c3140a4dda064f2e2207b979bf` | 5/5 successful |
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 3 success; 3 in progress; 8 queued |
+| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 4 queued; no failure observed |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 5/5 successful |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 8/8 successful |
 
-All four branches remain `protected=false`. Green checks improve source/CI evidence freshness but do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
+All four branches remain `protected=false`. The HUB and EL_AI checks were not complete at observation time, so they are not represented as green. Green checks on EL_AGENT and Website improve source/CI evidence freshness but do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
 
-Previously recorded standards gaps remain active: EL_AGENT workflow action references require immutable-SHA review; Python lint/format policy is not yet demonstrably consistent; Website static-site quality/accessibility coverage needs a complete workflow-to-requirement map; dependency installation must be reproducible; and repository administrators must configure and read back effective branch rules. G7 therefore remains PARTIAL.
+Previously recorded standards gaps remain active: EL_AGENT workflow action references require immutable-SHA review; Python lint/format policy is not yet demonstrably consistent; Website static-site quality/accessibility coverage needs a complete workflow-to-requirement map; dependency installation must be reproducible; and repository administrators must configure and read back effective branch rules.

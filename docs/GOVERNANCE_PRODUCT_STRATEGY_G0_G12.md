@@ -3,14 +3,14 @@
 - **Baseline date:** 2026-11-29
 - **Portfolio:** four canonical products
 - **Canonical home:** `MR_SIAVASH_HUB_AI`
-- **Status:** Initial evidence-based governance baseline; G0–G12 are not collectively complete
+- **Status:** Maintained evidence-based governance baseline; G0–G12 are not collectively complete
 - **Decision reference:** [ADR-0051 — Four-product ecosystem scope and Telegram ownership](architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
 
 ## 1. Purpose and authority
 
 This document establishes the governance and product-strategy layer that must precede scalable execution across the MR_SIAVASH ecosystem. It consolidates the owner's current product model, the G0–G12 governance phases, repository evidence, cross-project risks and the next acceptance gates.
 
-This is a living governance baseline, not a claim that every product requirement, legal condition, runtime integration or release gate is already satisfied. Repository source, exact-commit CI, contract tests, live operational evidence and owner decisions remain separate sources of truth. A plan, branch, open PR or green CI run is not proof of production readiness.
+This is a living governance baseline, not a claim that every product requirement, legal condition, runtime integration or release gate is already satisfied. The dated [G0–G12 implementation and integration audit](governance/G0_G12_AUDIT_2026-11-29.md) records the phase-by-phase assessment. Repository source, exact-commit CI, contract tests, live operational evidence and owner decisions remain separate sources of truth. A plan, branch, open PR or green CI run is not proof of production readiness.
 
 The active portfolio and Telegram ownership are governed by ADR-0051. ADR-0046 is retained as historical evidence and is superseded for current and future portfolio scope.
 
@@ -163,8 +163,8 @@ This is a fresh GitHub source/tree/Actions metadata snapshot for the four canoni
 
 | Repository | Exact `main` SHA | Recursive tree blobs | Exact-head Actions |
 |---|---|---:|---:|
-| HUB | `cd166db6188385cffc5b811e8281836364206797` | 555 | 14/14 completed successfully |
-| EL_AI | `1de68a03b9e598c3140a4dda064f2e2207b979bf` | 117 | 5/5 completed successfully |
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 3 success; 3 in progress; 8 queued |
+| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 118 | 4 queued; no failure observed |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 5/5 completed successfully |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8/8 completed successfully |
 
@@ -192,7 +192,7 @@ The canonical G9 record is the [Ecosystem Risk & Dependency Register](governance
 | ID | Risk summary | Priority / status | Next control |
 |---|---|---|---|
 | R-01 | Main-branch governance is not enforced across the four repositories | P1 / OWNER GATE | Owner/admin configures and independently verifies rulesets and exact required checks |
-| R-02 | Legacy scope language still conflicts with the accepted portfolio in the EL_AI Telegram catalogue and open proposal PR #670 | P1 / MITIGATING | Align the EL_AI catalogue with ADR-0051; keep #670 on hold unless a superseding owner decision is accepted |
+| R-02 | Historical Telegram Bridge language remains in downstream documents and unmerged proposal PR #670 | P1 / MITIGATING | Align operations, contracts and EL_AI catalogue with ADR-0051; keep #670 on HOLD |
 | R-03 | CI evidence can be mistaken for live/runtime/production acceptance | P1 / OPEN | Keep source, CI, integration, device, external provider and deployment evidence distinct |
 | R-04 | Cross-product identity, authorization or private-data boundaries can drift | P1 / OPEN | Maintain versioned least-privilege contracts and negative security tests |
 | R-05 | Paid infrastructure may be provisioned before cost approval | P1 / OWNER GATE | Keep paid infrastructure draft/unprovisioned until explicit billing-owner approval |

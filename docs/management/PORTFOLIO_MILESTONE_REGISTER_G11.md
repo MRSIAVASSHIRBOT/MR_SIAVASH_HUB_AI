@@ -32,45 +32,41 @@ A milestone is an outcome and exit gate, not a calendar promise. It can contain 
 
 ## 3. Current evidence checkpoint — 2026-11-29
 
-This checkpoint records GitHub source/tree and exact-head Actions evidence observed on 2026-11-29. It is not a live cloud/provider, Telegram test-bot or physical-device acceptance report.
-
-All four recursive Git trees were complete (`truncated=false`). File counts are Git tree blobs, not a line-by-line source audit.
+This checkpoint records GitHub source/tree and exact-head Actions evidence observed on 2026-11-29. It is not a live cloud/provider, Telegram test-bot or physical-device acceptance report. The HUB and EL_AI checks listed below were still running/queued at observation time.
 
 | Product | Exact main SHA | Repository blobs | Exact-head Actions |
 |---|---|---:|---:|
-| HUB | `cd166db6188385cffc5b811e8281836364206797` | 555 | 14/14 successful |
-| EL_AI | `1de68a03b9e598c3140a4dda064f2e2207b979bf` | 117 | 5/5 successful |
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 3 success; 3 in progress; 8 queued |
+| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 118 | 4 queued; no failure observed |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 5/5 successful |
 | Website | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8/8 successful |
 
 ### HUB
 
-- Current `main` includes the idempotent, owner-scoped private Notes API (PR #671), alongside previously merged workflow/task/evidence, memory lifecycle, scheduling and provider-budget increments.
-- Personal Todo remains under review; HUB PR #674 is open and must not be counted as merged or accepted.
-- Exact-main CI is green, but not every extended H/H23 capability is complete. WorkOrder verifier coverage, rescheduling/fairness, universal provider budgets, production evidence adapters and cross-product consumer acceptance remain separate gates.
+- Current `main` includes the idempotent, owner-scoped private Notes API (PR #671) and owner-scoped personal Todo workflow (PR #674).
+- Personal Todo's new code is on main at `317f7d8feb33f7628e003573b703bc1bc0bed78a`; exact-head checks were still in progress/queued, so this is not a green post-merge CI claim.
+- WorkOrder verifier coverage, rescheduling/fairness, universal provider budgets, production evidence adapters and cross-product consumer acceptance remain separate gates.
 
 ### EL_AI
 
-- Current `main` includes the private Notes commands and HUB-backed storage path (PR #158), plus previously merged Telegram rate-limit/outbox and pinned HUB contract work.
-- Personal Todo remains under review in EL_AI PR #160; it is not a live reminder/notification service.
-- The local Telegram runtime remains unconfigured for controlled test-bot acceptance. Hosted CI does not establish a live Telegram round trip.
+- Current `main` includes private Notes commands and HUB-backed storage (PR #158), plus the ADR-0051 scope-alignment correction (PR #161).
+- Latest EL_AI main check-runs were queued at observation time. The local Telegram runtime remains unconfigured for controlled test-bot acceptance; hosted CI does not establish a live Telegram round trip.
 
 ### EL_AGENT
 
-- Exact-main Linux/Windows Python 3.11/3.12 checks and the Android debug build/unit-test workflow passed.
-- Windows clean-install, local HUB Staging round trip, Android physical-device permissions/session/recovery and offline acceptance remain outstanding. No device was operated in this checkpoint.
+- Exact-main Linux/Windows Python 3.11/3.12 checks and Android debug build/unit tests passed.
+- Windows clean-install, local HUB Staging round trip, Android physical-device permissions/session/recovery and offline acceptance remain outstanding. No device was operated.
 
 ### Website
 
 - Exact-main static-site/Pages, Gateway tests, Preview smoke, workflow-security and supply-chain checks completed successfully.
-- A fresh Cloudflare Production/Preview/D1 control-plane inventory was not performed. The successful CI/Pages workflow is not evidence that the current Gateway source and D1 state are deployed or ready for production.
+- A fresh Cloudflare Production/Preview/D1 control-plane inventory was not performed. Successful CI/Pages checks are not evidence that current Gateway source and D1 state are deployed or production-ready.
 
 ### Governance, open proposals and live-service boundary
 
 - All four `main` branches returned `protected=false`; required-check enforcement and PR review policy remain owner/admin actions.
 - HUB PRs #675, #676 and #677 are V6.1 documentation proposals, not accepted changes to the canonical 76-phase baseline or G0–G12 status. HUB PR #670 proposes a scope change that conflicts with ADR-0051 and remains on HOLD.
 - No Render provisioning, Cloudflare Worker/D1 mutation, secret/access-policy change, live Telegram activation/message, physical-device operation or production-data mutation is claimed by this checkpoint.
-
 
 ## 4. Dependency graph and execution sequence
 

@@ -23,12 +23,12 @@ The inventory does **not** claim a complete recursive tree listing, exhaustive d
 
 ### Current exact-main source/tree/CI checkpoint — 2026-11-29
 
-This checkpoint supersedes older SHA and exact-head CI tables below where they differ. All four recursive Git trees completed with `truncated=false`; counts are blob entries only.
+This checkpoint supersedes older SHA and exact-head CI tables below where they differ. All four recursive Git trees completed with `truncated=false`; counts are blob entries only. The HUB and EL_AI check-runs were still in progress/queued at observation time; they are not reported as green.
 
 | Product | Exact `main` SHA | Blob files | Workflow files | Exact-head Actions |
 |---|---|---:|---:|---:|
-| HUB | `cd166db6188385cffc5b811e8281836364206797` | 555 | 7 | 14/14 success |
-| EL_AI | `1de68a03b9e598c3140a4dda064f2e2207b979bf` | 117 | 4 | 5/5 success |
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 7 | 3 success; 3 in progress; 8 queued |
+| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 118 | 4 | 4 queued; no failure observed |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 2 | 5/5 success |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8 | 8/8 success |
 

@@ -21,15 +21,15 @@ All four recursive Git trees were complete (`truncated=false`). File counts are 
 
 | Repository | Exact `main` SHA | Blob entries | Exact-head Actions |
 |---|---|---:|---:|
-| HUB | `cd166db6188385cffc5b811e8281836364206797` | 555 | 14/14 successful |
-| EL_AI | `1de68a03b9e598c3140a4dda064f2e2207b979bf` | 117 | 5/5 successful |
+| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | 556 | 3 success; 3 in progress; 8 queued |
+| EL_AI | `3ede3c57e38b8ec4bb98f891719980b74ddec5fc` | 118 | 4 queued; no failure observed |
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 85 | 5/5 successful |
 | Website | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 193 | 8/8 successful |
 
-All four `main` branches returned `protected=false`; repository-owner/admin branch-rule and required-check configuration remains open. CI does not establish live Telegram, Cloudflare Production/D1, Render, backup/restore or physical-device acceptance.
+All four `main` branches returned `protected=false`; repository-owner/admin branch-rule and required-check configuration remains open. HUB/EL_AI exact-main check-runs had not completed at observation time. CI does not establish live Telegram, Cloudflare Production/D1, Render, backup/restore or physical-device acceptance.
 
-- HUB merged the owner-scoped, idempotent private Notes API (PR #671).
-- EL_AI merged the HUB-backed Telegram private Notes commands (PR #158). Telegram test-bot acceptance remains unverified.
+- HUB merged the owner-scoped, idempotent private Notes API (PR #671) and owner-scoped personal Todo workflow (PR #674); current-main CI is still running/queued.
+- EL_AI merged the HUB-backed Telegram private Notes commands (PR #158) and ADR-0051 scope-alignment correction (PR #161). Current-main CI was queued at observation time; Telegram test-bot acceptance remains unverified.
 - EL_AGENT hosted Windows/Linux tests and Android debug build passed; physical-device acceptance remains open.
 - Website static/Pages and Gateway CI checks passed; no fresh Cloudflare Production/Preview/D1 control-plane readback was performed.
 - HUB PR #670 remains an unaccepted proposal that conflicts with ADR-0051; it does not change the four-product scope. V6.1 PRs #675–#677 remain proposals, not accepted scope or phase completion.

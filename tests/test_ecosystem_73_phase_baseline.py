@@ -76,3 +76,13 @@ def test_active_telegram_docs_do_not_reintroduce_the_legacy_bridge_scope() -> No
     assert "Consumer-side alignment in EL_AI, Website, and EL_IR_BOT" not in contract
     assert "Current Project Status — 2026-11-29" in status
     assert "four active products" in status
+
+
+def test_g0_g12_audit_and_work_order_registry_are_linked() -> None:
+    """Keep the audit and its delivery backlog discoverable from the canonical tree."""
+    docs = ROADMAP.parents[1]
+    audit = (docs / "governance" / "G0_G12_AUDIT_2026-11-29.md").read_text(encoding="utf-8")
+    work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
+    assert "no G phase is declared DONE" in audit
+    assert "WO-GOV-012" in work_orders
+    assert "PORTFOLIO_MILESTONE_REGISTER_G11.md" in work_orders
