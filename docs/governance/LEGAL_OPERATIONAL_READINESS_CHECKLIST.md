@@ -1,6 +1,6 @@
 # Legal & Operational Readiness Checklist — G12
 
-- **Baseline:** 2026-11-27
+- **Baseline:** 2026-11-29
 - **Scope:** HUB, EL_AI, EL_AGENT, MR_SIAVASH_AI and their approved integrations
 - **Authority:** [G0–G12 governance](../GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md), [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md), and [G9 risk register](ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md)
 - **Status:** OWNER ACTION REQUIRED — this checklist is a preparation and evidence-tracking aid, not a legal opinion, certification or production approval
@@ -11,7 +11,7 @@ G12 is complete only when applicable legal, privacy, financial, operational and 
 
 A repository document, public GitHub visibility, passing CI, or a drafted checklist does not establish legal rights, regulatory compliance, service readiness or deployment authorization. Where qualified legal advice is appropriate, obtain it before making public/legal claims or distributing a release.
 
-The cross-product intellectual-property, source-provenance, contribution, licensing, brand-asset, trademark and publication-integrity evidence is tracked separately in the [IP0–IP12 Trust & Provenance Audit](../trust-provenance/phase-audit-2026-11-29.md). That audit is an evidence register, not a legal opinion or a substitute for the owner/adviser decisions below.
+The cross-product intellectual-property, source-provenance, contribution, licensing, brand-asset, trademark and publication-integrity evidence is tracked separately in the [IP0–IP12 Trust & Provenance Audit](../trust-provenance/phase-audit-2026-11-29.md). Website operational control-plane evidence is separately recorded in the [read-only Cloudflare live readback](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md). That audit is an evidence register, not a legal opinion or a substitute for the owner/adviser decisions below.
 
 Use **NOT REVIEWED**, **NEEDS EVIDENCE**, **OWNER DECISION REQUIRED**, **ACCEPTED**, or **NOT APPLICABLE**. Every ACCEPTED / NOT APPLICABLE state must include the reviewer, date, rationale and evidence.
 
@@ -57,6 +57,20 @@ Do not include live credentials, private user data, or production records in thi
 | O-04 | Verify incident response and credential revocation | Incident classification, containment, secret rotation/revocation, audit preservation and recovery steps | Security + operations owners | NEEDS EVIDENCE |
 | O-05 | Verify release and rollback process | Release provenance, exact artifact/source identity, rollback/disable steps and post-release health evidence | Release operator | NEEDS EVIDENCE |
 | O-06 | Confirm environment and live-service acceptance separately from CI | Named environment, test identity, exact version, smoke/integration evidence and known limitations | Product operator | OWNER DECISION REQUIRED |
+
+## 4.1 Website Cloudflare live readback — 2026-11-29
+
+The [PR #338 readback](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md) is a read-only control-plane observation. No configuration, deployment, D1 database or secret was changed.
+
+| Surface | Observed state | G12 interpretation |
+|---|---|---|
+| Production Worker `mr-siavash-ai-gateway` | Active version at 100%; production D1 binding and AI binding present; observability enabled; query-string redaction enabled | Control plane reports an active production Worker, but no active deployment source commit SHA was exposed |
+| Preview Worker `mr-siavash-ai-gateway-preview` | Active version at 100%; separate Preview D1 binding and AI binding present; observability disabled; query-string redaction **disabled** | Owner action required before sensitive values can be sent through Preview; avoid placing prompts, tokens, support content or personal data in query strings |
+| Deployment provenance | Active Worker/deployment metadata did not expose a Git commit SHA; readback source baseline was `cf85162c`, while current Website main later advanced to `1b91c673` | Do not claim that current main is the code running in production or Preview until the active deployment source SHA is independently verified |
+| D1 migration state | Migration ledger was not queried | Schema/migration parity is NOT REVIEWED; do not infer that migrations are current |
+| Change scope | Read-only inspection only | No deployment, configuration mutation, migration, backup or rollback test was performed |
+
+**Required follow-up:** assign an accountable Cloudflare operator to enable and verify Preview query-string redaction through a reviewed change, expose or independently attest the active deployment source SHA, inspect D1 migration state read-only, and attach backup/restore/rollback evidence. This readback is not a production release approval or full operational acceptance.
 
 ## 5. Cost, providers and external services
 
