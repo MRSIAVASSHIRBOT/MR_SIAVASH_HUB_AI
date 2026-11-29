@@ -154,7 +154,7 @@ def test_g6_post_merge_snapshot_records_current_exact_main_heads() -> None:
         assert sha in baseline
     assert "10 success; 4 queued; 3 cancelled" in baseline
     assert "7/7 success" in baseline
-    assert "8 success; 1 queued" in baseline
+    assert "8/8 success" in baseline
     assert "8 success; 2 queued" in baseline
 
 def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
@@ -208,6 +208,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "IP0–IP12 Trust & Provenance Audit" in g12
     assert "CLOUDFLARE_LIVE_READBACK_2026-11-29.md" in g12
     assert "query-string redaction **disabled**" in g12
+    assert "companion PR #693" in g12
     assert "HubClient.preview_agent_plan()" in sequences
     assert "tests/test_telegram_pairing.py" in sequences
     assert "backend/tests/test_gpi_awi_api.py" in sequences
@@ -226,4 +227,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "tests/test_capability_api.py" in sequences
     assert "tests/test_agent_workflow_evidence_verifier_api.py" in sequences
     assert "UC-02 durable workflow" in sequences
+    work_order_ids = [line.split("|")[1].strip() for line in work_orders.splitlines() if line.startswith("| WO-GOV-")]
+    assert len(work_order_ids) == len(set(work_order_ids))
+    assert len([line for line in audit.splitlines() if line.startswith("| G") and " — " in line]) == 13
 
