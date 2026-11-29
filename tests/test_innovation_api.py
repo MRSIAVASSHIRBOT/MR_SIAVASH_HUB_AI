@@ -92,6 +92,11 @@ def test_innovation_experiment_prototype_benchmark_and_adoption_lifecycle():
     assert approved.status_code == 200
     assert approved.json()["decision"] == "approved"
 
+    premature_prior_art = client.patch(
+        f"/innovation/ideas/{idea_id}/prior-art", json={"status": "reviewed"}
+    )
+    assert premature_prior_art.status_code == 409
+
     record = client.post("/innovation/records", json={
         "idea_id": idea_id,
         "record_type": "prior_art_review",
