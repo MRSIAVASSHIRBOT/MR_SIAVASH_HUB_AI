@@ -205,7 +205,7 @@ def test_execution_evidence_is_server_derived_and_private(tmp_path, monkeypatch)
     step = next(item for item in result["steps"] if item["step_id"] == "collect")
     assert result["contract_version"] == "telegram_task_execution_evidence.v1"
     assert result["goal_satisfaction"] == "not_evaluated"
-    assert step["status"] == "verified"
+    assert step["binding_status"] == "verified"
     assert step["execution_status"] == "succeeded"
     assert len(step["result_digest"]) == 64
     assert "private_payload" not in str(result)
@@ -255,7 +255,7 @@ def test_execution_evidence_marks_task_description_drift_as_conflicting(tmp_path
         Response(),
     )
     step = next(item for item in result["steps"] if item["step_id"] == "collect")
-    assert step["status"] == "conflicting"
+    assert step["binding_status"] == "conflicting"
     assert step["reason_code"] == "task_binding_integrity_mismatch"
     assert step["execution_status"] == "not_trusted"
 
@@ -298,7 +298,7 @@ def test_execution_evidence_requires_a_persisted_worker_result(tmp_path, monkeyp
         UUID(str(plan.hub_plan_id)), el_plan_id, identity, Response()
     )
     step = next(item for item in result["steps"] if item["step_id"] == "collect")
-    assert step["status"] == "unknown"
+    assert step["binding_status"] == "unknown"
     assert step["execution_status"] == "unknown"
     assert step["task_status"] == "succeeded"
     assert step["result_digest"] is None
