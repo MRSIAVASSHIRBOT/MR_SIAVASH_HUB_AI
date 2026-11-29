@@ -168,6 +168,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     g10 = (docs / "product" / "PRODUCT_PORTFOLIO_CATALOG_G10.md").read_text(encoding="utf-8")
     g11 = (docs / "management" / "PORTFOLIO_MILESTONE_REGISTER_G11.md").read_text(encoding="utf-8")
     g12 = (docs / "governance" / "LEGAL_OPERATIONAL_READINESS_CHECKLIST.md").read_text(encoding="utf-8")
+    phase_crosswalk = (docs / "roadmap" / "WEBSITE_EXPANDED_AUDIT_TO_TECHNICAL_PHASE_CROSSWALK_2026-11-29.md").read_text(encoding="utf-8")
     adr_index = (docs / "architecture" / "ADR_INDEX.md").read_text(encoding="utf-8")
     work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
 
@@ -199,6 +200,10 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "PR #639" in adr_index and "Issue #512" in adr_index
     assert "Complete comment/external-citation inventory" in work_orders
     assert "WO-GOV-013" in work_orders
+    assert "canonical technical phase" in phase_crosswalk
+    assert "Learning/knowledge center" in phase_crosswalk
+    assert "Secure public Gateway" in phase_crosswalk
+    assert "A11" in phase_crosswalk and "A13" in phase_crosswalk and "A14" in phase_crosswalk
     assert "R-16" in risks
     assert "IP0–IP12 Trust & Provenance Audit" in g12
     assert "HubClient.preview_agent_plan()" in sequences
