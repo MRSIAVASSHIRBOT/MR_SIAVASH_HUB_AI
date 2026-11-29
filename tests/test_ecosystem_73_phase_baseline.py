@@ -182,6 +182,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "HUB #683 passed 14/14" in g7
     assert "PR #36 merged" in g7
     assert "Keep #670 on HOLD" in risks
+    assert "R-16" in risks and "canonical technical-phase inventory" in risks
     assert "Default accountable owner:" in g10
     assert "A12 admin control center audit via #334" in g10
     assert "A14 AI/developer tools audit via #336" in g10
@@ -197,6 +198,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "PR #627" in adr_index and "PR #634" in adr_index
     assert "PR #639" in adr_index and "Issue #512" in adr_index
     assert "Complete comment/external-citation inventory" in work_orders
+    assert "WO-GOV-013" in work_orders
     assert "IP0–IP12 Trust & Provenance Audit" in g12
     assert "HubClient.preview_agent_plan()" in sequences
     assert "tests/test_telegram_pairing.py" in sequences
