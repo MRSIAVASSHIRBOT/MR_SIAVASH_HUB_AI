@@ -96,7 +96,9 @@ def inspect_jsonl(
 
     try:
         with path.open("rb") as stream:
-            for line_number, raw_line in enumerate(stream, start=1):
+            line_number = 0
+            while raw_line := stream.readline(max_record_bytes + 1):
+                line_number += 1
                 byte_count += len(raw_line)
                 if byte_count > max_bytes:
                     raise DatasetInspectionError(f"dataset exceeds the {max_bytes}-byte limit")
