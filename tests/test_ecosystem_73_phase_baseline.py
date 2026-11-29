@@ -180,5 +180,5 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "PR #3" in adr_index and "PR #15" in adr_index and "PR #4" in adr_index
     assert "PR #627" in adr_index and "PR #634" in adr_index
     assert "PR #639" in adr_index and "Issue #512" in adr_index
-    assert "complete comment/external-citation inventory" in work_orders
+    assert "Complete comment/external-citation inventory" in work_orders
 
