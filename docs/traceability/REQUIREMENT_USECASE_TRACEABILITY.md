@@ -131,7 +131,7 @@ This section adds concrete source and test paths to the G2/G3 traceability basel
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | backend/mrhub/agents, backend/mrhub/security, backend/mrhub/api, backend/mrhub/memory, backend/mrhub/devices, backend/mrhub/jobs |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | src/el_ai/telegram, src/el_ai/integrations, src/el_ai/observability.py |
 | EL_AGENT | d3262894ce51e52d34c04b18090a2e3c3e1c9dd2 | src/el_agent and android/src/main/java/ir/mrsiavash/elagent; PR #40 reconciles Android app.launch consumer and Windows heartbeat-only boundary |
-| MR_SIAVASH_AI | 1b91c6737565d9b83f1905e0fbfb0bbebc0631db | app.js, cloudflare/gateway/src, schemas, modules.json; read-only Cloudflare control-plane snapshot recorded in PR #338 |
+| MR_SIAVASH_AI | 65dfc5b693280c752e5a2aebe0b6a82421917fcc | app.js, cloudflare/gateway/src, schemas, modules.json; read-only Cloudflare control-plane snapshot in PR #338; semantic tokens extended via PR #339 |
 
 All four recursive Git tree requests completed with truncated=false. Source identities were refreshed after HUB PR #679, EL_AGENT PR #39, Website PR #333/#334/#336 and PR #337 merged; the exact-head Actions snapshot is not proof that every named test ran or passed.
 
