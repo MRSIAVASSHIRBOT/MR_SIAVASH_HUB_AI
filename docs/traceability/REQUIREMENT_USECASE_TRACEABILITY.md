@@ -131,7 +131,7 @@ This section adds concrete source and test paths to the G2/G3 traceability basel
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | backend/mrhub/agents, backend/mrhub/security, backend/mrhub/api, backend/mrhub/memory, backend/mrhub/devices, backend/mrhub/jobs |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | src/el_ai/telegram, src/el_ai/integrations, src/el_ai/observability.py |
 | EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | src/el_agent and android/src/main/java/ir/mrsiavash/elagent |
-| MR_SIAVASH_AI | 4788eabe6877ed3c5a3ae0c77227088010b95e7b | app.js, cloudflare/gateway/src, schemas, modules.json |
+| MR_SIAVASH_AI | a0a859b92658c59dc11696cd2373f8636a5e5873 | app.js, cloudflare/gateway/src, schemas, modules.json |
 
 All four recursive Git tree requests completed with truncated=false. Source identities were refreshed after HUB PR #679 merged; the exact-head Actions snapshot is not proof that every named test ran or passed.
 
