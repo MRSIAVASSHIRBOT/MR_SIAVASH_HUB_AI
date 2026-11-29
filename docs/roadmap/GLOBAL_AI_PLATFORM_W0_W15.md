@@ -43,7 +43,7 @@ Market discovery and non-production research may begin when a stable product, a 
 | W7 | Multilingual Benchmarking | HUB evaluation, product owners, independent language/domain reviewers | Reproducible language/domain benchmarks, cultural evaluation, safety tests and quality summaries | PLANNED |
 | W8 | Global Infrastructure | HUB infrastructure coordination, accountable deployment owners | Region capacity plan, deployment templates, storage/compute boundaries, disaster recovery and provider exit design | PLANNED |
 | W9 | International Compatibility | HUB contract governance, all product owners | Protocol/schema compatibility, conformance suite, version negotiation and deprecation policy | PLANNED |
-| W10 | Global Trust, Safety & Assurance | Independent Security Assurance, all product owners | Regional threat models, AI safety assurance, independent security review, incident readiness, user redress and release assurance | IN_PROGRESS |
+| W10 | Global Security Assurance | Independent Security Assurance, all product owners | Regional threat models, independent security review, AI safety, incident readiness, user redress, transparency and regional release assurance | IN_PROGRESS |
 | W11 | International Compliance | Ecosystem owner, qualified legal/privacy advisers, product owners | Jurisdiction register, obligations matrix, control mapping, evidence, review expiry and market approval record | IN_PROGRESS |
 | W12 | Global Support & Operations | Product operations owners, regional support partners | Support coverage, service ownership, SLO baselines, incident escalation, runbooks and service continuity | PLANNED |
 | W13 | International Research Collaboration | HUB research coordination, participating institutions | Collaboration agreements, research ethics, data/IP controls, reproducibility and publication review | PLANNED |
@@ -52,7 +52,7 @@ Market discovery and non-production research may begin when a stable product, a 
 
 ### W10 identifier history
 
-V6.0 already defines W10 as Global Security Assurance. V6.1 retains W10 and expands/canonicalizes the title as Global Trust, Safety & Assurance. Global Security Assurance remains a historical title/alias, not a second phase or newly created identifier.
+V6.0 already defines W10 as Global Security Assurance. The V6.1 execution overlay audit records that the missing-W10 finding was not reproduced and directs the program to retain W10 and audit its dependencies and acceptance criteria. This plan preserves the existing canonical ID and title. Its acceptance scope includes AI safety, transparency, accountability, incident readiness, user redress and regional release assurance; these responsibilities do not create a second phase or rename the existing one.
 
 ## 4. Phase scope, dependencies and exit criteria
 
@@ -106,7 +106,7 @@ Scope: standard protocols, API/data/identity schemas, model interfaces, version 
 Dependencies: X1/X4/X19/X21/X23, W1, W4, W5 and W6.
 Exit: producer/consumer compatibility is tested across supported versions; malformed, unsupported and downgraded protocols fail safely. Evidence is tied to exact versions and source commits.
 
-### W10 — Global Trust, Safety & Assurance
+### W10 — Global Security Assurance
 Scope: independent security and AI safety assurance across products, regions, models, supply chain, operations and user-impacting workflows. Separate implementation owners from independent assurance reviewers.
 Dependencies: G7–G9/G12, X8, IP4–IP6, existing security controls, W1/W3/W6/W7/W8/W11.
 Exit: market-specific threat models, safety evaluations, security test evidence, independent findings/remediation, incident response, revocation and recovery drills exist. High-impact use cases include meaningful human oversight, user notice, complaint/appeal and remedies as applicable.
@@ -201,7 +201,8 @@ COMPLETED/ACCEPTED is distinct from RELEASED. A release needs market/environment
 ## 9. Initial implementation status and limitations
 
 - The V6.1 namespace registry already includes W0–W15 (16 identifiers). This document supplies the detailed W execution and acceptance crosswalk.
-- W10 is an existing identifier. V6.1 preserves and expands its assurance scope; it does not create W16 or a duplicate security program.
+- W10 is an existing identifier titled Global Security Assurance in V6.0. The V6.1 execution overlay says the missing-W10 finding was not reproduced; this baseline preserves its ID/title and expands acceptance scope without creating W16 or a duplicate security program.
+- The open master-blueprint draft PR #675 currently contains a contradictory sentence describing W10 as newly added. Reconcile that sentence with the source-verified V6.1 execution-overlay audit in PR #676 before merging the master-blueprint draft.
 - G0–G12 governance, X8 data governance, IP provenance and the independent Security Assurance function are reusable foundations, not proof of global readiness.
 - The first RegionalPolicyEngine slice is local deterministic code only. It is not connected to persistence, APIs, product consumers or any live data-transfer path.
 - No jurisdiction, country, hosting region, provider, model, market, legal basis, certification or production environment is approved by this document.
