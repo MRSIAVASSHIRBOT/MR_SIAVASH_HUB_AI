@@ -1902,3 +1902,157 @@ def test_telegram_private_note_rejects_invalid_idempotency_and_untrusted_fields(
     )
     assert invalid_field.status_code == 422
     get_settings.cache_clear()
+
+
+def test_telegram_personal_todo_lifecycle_is_idempotent_and_never_executable(tmp_path, monkeypatch):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    payload, challenge = _create_pairing(
+        client,
+        scopes=["tasks:create", "tasks:read", "tasks:manage"],
+    )
+    tokens = _exchange(client, payload, challenge).json()
+    headers = {
+        **_bot_headers(tokens),
+        "Idempotency-Key": "telegram-update-todo-8101",
+    }
+
+    created = client.post(
+        "/integrations/telegram/todos",
+        json={"title": "Review EL_AI architecture", "priority": "high"},
+        headers=headers,
+    )
+    assert created.status_code == 201
+    todo = created.json()
+    assert todo["task_type"] == "personal.todo"
+    assert todo["status"] == "queued"
+    assert todo["priority"] == "high"
+    assert todo["created"] is True
+
+    replay = client.post(
+        "/integrations/telegram/todos",
+        json={"title": "Review EL_AI architecture", "priority": "high"},
+        headers=headers,
+    )
+    assert replay.status_code == 200
+    assert replay.json()["task_id"] == todo["task_id"]
+    assert replay.json()["created"] is False
+
+    conflict = client.post(
+        "/integrations/telegram/todos",
+        json={"title": "different request", "priority": "high"},
+        headers=headers,
+    )
+    assert conflict.status_code == 409
+
+    listed = client.get(
+        "/integrations/telegram/todos?status=queued",
+        headers=_bot_headers(tokens),
+    )
+    assert listed.status_code == 200
+    assert listed.json()["count"] == 1
+    assert listed.json()["todos"][0]["task_id"] == todo["task_id"]
+
+    completed = client.post(
+        f"/integrations/telegram/todos/{todo['task_id']}/complete",
+        headers=_bot_headers(tokens),
+    )
+    assert completed.status_code == 200
+    assert completed.json()["changed"] is True
+    assert completed.json()["todo"]["status"] == "succeeded"
+
+    repeated_complete = client.post(
+        f"/integrations/telegram/todos/{todo['task_id']}/complete",
+        headers=_bot_headers(tokens),
+    )
+    assert repeated_complete.status_code == 200
+    assert repeated_complete.json()["changed"] is False
+
+    assert client.post(
+        f"/integrations/telegram/todos/{todo['task_id']}/cancel",
+        headers=_bot_headers(tokens),
+    ).status_code == 409
+
+    completed_list = client.get(
+        "/integrations/telegram/todos?status=succeeded",
+        headers=_bot_headers(tokens),
+    )
+    assert completed_list.status_code == 200
+    assert completed_list.json()["count"] == 1
+    get_settings.cache_clear()
+
+
+def test_telegram_personal_todo_manage_scope_is_required_for_completion(tmp_path, monkeypatch):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    payload, challenge = _create_pairing(
+        client,
+        scopes=["tasks:create", "tasks:read"],
+    )
+    tokens = _exchange(client, payload, challenge).json()
+
+    created = client.post(
+        "/integrations/telegram/todos",
+        json={"title": "Private Todo"},
+        headers={
+            **_bot_headers(tokens),
+            "Idempotency-Key": "telegram-update-todo-8102",
+        },
+    )
+    assert created.status_code == 201
+    todo_id = created.json()["task_id"]
+
+    denied = client.post(
+        f"/integrations/telegram/todos/{todo_id}/complete",
+        headers=_bot_headers(tokens),
+    )
+    assert denied.status_code == 403
+    get_settings.cache_clear()
+
+
+def test_telegram_personal_todo_cancel_is_owner_scoped_and_idempotent(tmp_path, monkeypatch):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    first_payload, first_challenge = _create_pairing(
+        client,
+        telegram_user_id=112233,
+        scopes=["tasks:create", "tasks:read", "tasks:manage"],
+    )
+    first_tokens = _exchange(client, first_payload, first_challenge).json()
+    second_payload, second_challenge = _create_pairing(
+        client,
+        telegram_user_id=445566,
+        scopes=["tasks:read", "tasks:manage"],
+    )
+    second_tokens = _exchange(client, second_payload, second_challenge).json()
+
+    created = client.post(
+        "/integrations/telegram/todos",
+        json={"title": "Do not leak across bot clients"},
+        headers={
+            **_bot_headers(first_tokens, 112233),
+            "Idempotency-Key": "telegram-update-todo-8103",
+        },
+    )
+    assert created.status_code == 201
+    todo_id = created.json()["task_id"]
+
+    foreign = client.post(
+        f"/integrations/telegram/todos/{todo_id}/complete",
+        headers=_bot_headers(second_tokens, 445566),
+    )
+    assert foreign.status_code == 404
+    assert client.get(
+        "/integrations/telegram/todos",
+        headers=_bot_headers(second_tokens, 445566),
+    ).json()["count"] == 0
+
+    cancelled = client.post(
+        f"/integrations/telegram/todos/{todo_id}/cancel",
+        headers=_bot_headers(first_tokens, 112233),
+    )
+    assert cancelled.status_code == 200
+    assert cancelled.json()["changed"] is True
+    assert cancelled.json()["todo"]["status"] == "cancelled"
+    assert client.post(
+        f"/integrations/telegram/todos/{todo_id}/cancel",
+        headers=_bot_headers(first_tokens, 112233),
+    ).json()["changed"] is False
+    get_settings.cache_clear()
