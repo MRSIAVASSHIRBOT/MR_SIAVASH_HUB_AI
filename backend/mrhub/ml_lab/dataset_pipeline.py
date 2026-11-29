@@ -77,7 +77,10 @@ def inspect_jsonl(
         raise DatasetInspectionError("dataset source must be a regular file")
     if before.st_size > max_bytes:
         raise DatasetInspectionError(f"dataset exceeds the {max_bytes}-byte limit")
-    if min(max_bytes, max_record_bytes, max_records) < 1:
+    limits = (max_bytes, max_record_bytes, max_records)
+    if any(not isinstance(limit, int) or isinstance(limit, bool) for limit in limits):
+        raise DatasetInspectionError("inspection limits must be integers")
+    if min(limits) < 1:
         raise DatasetInspectionError("inspection limits must be positive")
     if max_bytes > DEFAULT_MAX_BYTES or max_record_bytes > DEFAULT_MAX_RECORD_BYTES:
         raise DatasetInspectionError("inspection byte limits cannot exceed the built-in safety caps")
@@ -87,10 +90,13 @@ def inspect_jsonl(
         raise DatasetInspectionError(
             f"required field count cannot exceed {DEFAULT_MAX_REQUIRED_FIELDS}"
         )
-    if len(set(required_fields)) != len(required_fields) or any(
-        not field or len(field) > 128 for field in required_fields
+    if not isinstance(required_fields, (tuple, list)) or any(
+        not isinstance(field, str) or not field or len(field) > 128
+        for field in required_fields
     ):
-        raise DatasetInspectionError("required field names must be unique and 1-128 characters")
+        raise DatasetInspectionError("required fields must be a list or tuple of 1-128 character names")
+    if len(set(required_fields)) != len(required_fields):
+        raise DatasetInspectionError("required field names must be unique")
 
     digest = hashlib.sha256()
     schema: dict[str, set[str]] = {}
