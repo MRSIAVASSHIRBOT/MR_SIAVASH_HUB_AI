@@ -790,6 +790,15 @@ class WorkflowRecoveryRepository:
                 raise LookupError("Workflow step not found")
             if step["status"] != "unknown_outcome":
                 raise WorkflowRecoveryError("Step has no unknown outcome to reconcile")
+            unknown_attempt = connection.execute(
+                """
+                SELECT attempt_id, attempt_number FROM workflow_step_attempts
+                WHERE step_id = ? AND status = 'unknown_outcome'
+                """,
+                (step["step_id"],),
+            ).fetchone()
+            if unknown_attempt is None:
+                raise WorkflowRecoveryError("Unknown step attempt is unavailable")
             cursor = connection.execute(
                 """
                 UPDATE workflow_step_attempts
@@ -860,6 +869,8 @@ class WorkflowRecoveryRepository:
                     "workflow_id": str(workflow_id),
                     "step_id": step["step_key"],
                     "step_number": step["step_number"],
+                    "attempt_id": unknown_attempt["attempt_id"],
+                    "attempt_number": unknown_attempt["attempt_number"],
                     "output_digest": output_digest,
                 }
                 connection.execute(
