@@ -169,9 +169,9 @@ Until those items are reconciled, G6 remains PARTIAL.
 - Website: `README.md`, `cloudflare/gateway/package.json`, `cloudflare/gateway/src/index.js`, `.github/workflows/ci.yml`, `docs/ROADMAP.md`.
 
 
-## 8. Deeper recursive source-tree inventory — 2026-11-29
+## 8. Historical pre-merge recursive source-tree inventory — 2026-11-29
 
-Counts below are exact Git blob/path counts from the four complete recursive trees. “Test/fixture paths” is a path inventory count, not a test-case count. “Docs paths” counts files under docs/. No source file content, secret value, cloud runtime, production database or physical device was bulk-inspected.
+These counts describe the pre-merge tree identities in the historical snapshot and are superseded for current-main traceability by Section 9. “Test/fixture paths” is a path inventory count, not a test-case count. “Docs paths” counts files under docs/. No secret value, cloud runtime, production database or physical device was bulk-inspected.
 
 | Product | Blobs | Workflow files | Test/fixture paths | Docs paths | SQL migration files | Build/package manifests | Recognized lockfiles |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -186,7 +186,7 @@ The recursive inventory matched these lockfile patterns and found none in the fo
 
 - HUB defines Python 3.11/3.12 CI, backend checks, Ruff, pip-audit, Bandit, Windows wheel smoke, video-render integration and startup/runtime checks. Exact-main GitHub Actions evidence at HUB 317f7d8 records 17 successful checks and one duplicate scan run cancelled. The CI install step proves installation worked in the runner for that run; it does not pin the full transitive dependency graph.
 - EL_AI defines Python 3.11/3.12 tests, workflow security, Scorecard and the separate Telegram-edge Worker workflow. Exact-main Actions at e28c69f were 4/4 successful. The edge Worker CI is not live Telegram bot acceptance and is not evidence that the historic external Bridge is an active deployment dependency.
-- EL_AGENT main at d98aaff had Python 3.11/3.12 on Ubuntu/Windows and Android debug build/unit-test workflows; 5/5 exact-head checks passed. The G7 candidate PR #36 adds immutable Action SHAs, pip-audit, Ruff, workflow-security and Scorecard gates, but those candidate controls are not part of main until the PR passes and merges.
+- At the pre-merge EL_AGENT SHA d98aaff, Python 3.11/3.12 Ubuntu/Windows and Android debug build/unit-test workflows had 5/5 checks passed. Since then, PR #36 merged the immutable Action pins, pip-audit, Ruff, workflow-security and Scorecard gates; these controls are now on current main SHA 8c196cff (see Section 9).
 - Website defines Node-based Gateway CI, static-site quality/accessibility checks, Pages deployment workflow, Preview/Production Gateway workflows, runtime smoke, workflow security and Scorecard. Exact-main Actions at 1bdd35a were 8/8 successful; this does not prove a fresh Cloudflare Production/Preview Worker or D1 control-plane readback.
 
 ### 8.2 Remaining G6 closure gates
