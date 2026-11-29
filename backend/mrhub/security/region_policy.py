@@ -175,10 +175,10 @@ class RegionalPolicyResult(BaseModel):
 
     decision: RegionalPolicyDecision
     reason: RegionalPolicyReason
-    source_region: str
-    destination_region: str
-    source_jurisdiction: str
-    destination_jurisdiction: str
+    source_region: RegionId
+    destination_region: RegionId
+    source_jurisdiction: JurisdictionId
+    destination_jurisdiction: JurisdictionId
     policy_versions: tuple[str, ...] = ()
     evaluated_at: datetime
     evaluation_only: Literal[True] = True
