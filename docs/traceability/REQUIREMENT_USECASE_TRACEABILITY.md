@@ -128,12 +128,12 @@ This section adds concrete source and test paths to the G2/G3 traceability basel
 
 | Product | Audited main SHA | Source boundary inspected |
 |---|---|---|
-| HUB | 317f7d8feb33f7628e003573b703bc1bc0bed78a | backend/mrhub/agents, backend/mrhub/security, backend/mrhub/api, backend/mrhub/memory, backend/mrhub/devices, backend/mrhub/jobs |
-| EL_AI | e28c69f597dfa4a9ba3a080da16e187d0938c937 | src/el_ai/telegram, src/el_ai/integrations, src/el_ai/observability.py |
-| EL_AGENT | d98aaff9593b7ffac996e0841c1232bae1dee4df | src/el_agent and android/src/main/java/ir/mrsiavash/elagent |
-| MR_SIAVASH_AI | 1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0 | app.js, cloudflare/gateway/src, schemas, modules.json |
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | backend/mrhub/agents, backend/mrhub/security, backend/mrhub/api, backend/mrhub/memory, backend/mrhub/devices, backend/mrhub/jobs |
+| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | src/el_ai/telegram, src/el_ai/integrations, src/el_ai/observability.py |
+| EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | src/el_agent and android/src/main/java/ir/mrsiavash/elagent |
+| MR_SIAVASH_AI | bcd5549c40b29f968ec73b657e8326cca28f2ae3 | app.js, cloudflare/gateway/src, schemas, modules.json |
 
-All four recursive Git tree requests completed with truncated=false. These are pre-governance-merge revisions; refresh after merges before treating them as current-main identities.
+All four recursive Git tree requests completed with truncated=false. Source identities were refreshed after HUB PR #679 merged; the exact-head Actions snapshot is not proof that every named test ran or passed.
 
 ### 7.2 Functional requirements — source and executable test paths
 

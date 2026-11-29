@@ -104,10 +104,10 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
     assert actual == expected
 
     for sha in (
-        "317f7d8feb33f7628e003573b703bc1bc0bed78a",
-        "e28c69f597dfa4a9ba3a080da16e187d0938c937",
-        "d98aaff9593b7ffac996e0841c1232bae1dee4df",
-        "1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0",
+        "479d5e26f4287638ddee349e2fff95c4bf0ad033",
+        "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
+        "8c196cff7b1c4b696b81a3c5d578272f477b6401",
+        "bcd5549c40b29f968ec73b657e8326cca28f2ae3",
     ):
         assert sha in section
 
@@ -136,3 +136,19 @@ def test_g3_has_sequence_diagrams_for_all_twelve_use_cases_and_verified_routes()
     ):
         assert route in diagrams
     assert "Missing or stale evidence is never interpreted as success" in diagrams
+
+
+def test_g6_post_merge_snapshot_records_current_exact_main_heads() -> None:
+    """Prevent the G6 evidence table from silently reverting to pre-merge heads."""
+    docs = ROADMAP.parents[1]
+    baseline = (docs / "governance" / "REPOSITORY_BASELINE_G6.md").read_text(encoding="utf-8")
+    assert "Post-governance-merge exact-main checkpoint — 2026-11-29" in baseline
+    for sha in (
+        "479d5e26f4287638ddee349e2fff95c4bf0ad033",
+        "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
+        "8c196cff7b1c4b696b81a3c5d578272f477b6401",
+        "bcd5549c40b29f968ec73b657e8326cca28f2ae3",
+    ):
+        assert sha in baseline
+    assert "1 success; 10 queued" in baseline
+    assert "7 success; 1 queued" in baseline

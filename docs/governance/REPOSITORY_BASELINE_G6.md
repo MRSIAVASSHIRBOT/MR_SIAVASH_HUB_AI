@@ -12,6 +12,19 @@ This inventory combines the complete recursive Git tree scans, exact default-bra
 
 All four recursive Git tree requests for the 2026-11-29 snapshot completed with `truncated=false`. The inventory does **not** claim exhaustive dependency/lockfile discovery, source-code line-by-line audit, secret inspection, live infrastructure readback, or production acceptance. No credentials or secret values were read. Branch protection status is recorded from the current GitHub read and must be re-read by a repository administrator before release.
 
+## 2.1 Post-governance-merge exact-main checkpoint — 2026-11-29
+
+This is the current post-merge source/CI snapshot fetched after HUB PR #679 merged. Recursive tree counts are blob entries; all four requests returned `truncated=false`. Check-run states are a point-in-time observation and are not considered complete while queued.
+
+| Product | Exact `main` SHA | Blob files | Exact-head Actions |
+|---|---|---:|---|
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 1 success; 10 queued |
+| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 7 success; 1 queued |
+| EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | 91 | 6/6 success |
+| MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | 198 | 8/8 success |
+
+The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95c4bf0ad033`. Its PR-head validation completed with 13/13 successful checks before merge. The current post-merge HUB Actions snapshot is a separate set and currently has 10 queued checks; do not treat the earlier PR result as a green result for this newer main SHA.
+
 ## 2. Portfolio-level snapshot
 
 | Repository | Product boundary | Runtime / primary stack | Build and CI evidence | Current acceptance boundary |
@@ -184,10 +197,10 @@ The recursive inventory matched these lockfile patterns and found none in the fo
 
 ### 8.1 Reproducible-install and source/CI evidence
 
-- HUB defines Python 3.11/3.12 CI, backend checks, Ruff, pip-audit, Bandit, Windows wheel smoke, video-render integration and startup/runtime checks. Exact-main GitHub Actions evidence at HUB 317f7d8 records 17 successful checks and one duplicate scan run cancelled. The CI install step proves installation worked in the runner for that run; it does not pin the full transitive dependency graph.
-- EL_AI defines Python 3.11/3.12 tests, workflow security, Scorecard and the separate Telegram-edge Worker workflow. Exact-main Actions at e28c69f were 4/4 successful. The edge Worker CI is not live Telegram bot acceptance and is not evidence that the historic external Bridge is an active deployment dependency.
+- HUB defines Python 3.11/3.12 CI, backend checks, Ruff, pip-audit, Bandit, Windows wheel smoke, video-render integration and startup/runtime checks. The pre-governance HUB 317f7d8 snapshot recorded 17 successful checks and one duplicate scan run cancelled; current post-merge evidence is recorded in Section 2.1. The CI install step proves installation worked in the runner for that run; it does not pin the full transitive dependency graph.
+- EL_AI defines Python 3.11/3.12 tests, workflow security, Scorecard and the separate Telegram-edge Worker workflow. The earlier EL_AI e28c69f snapshot was 4/4 successful; current post-merge evidence is recorded in Section 2.1. The edge Worker CI is not live Telegram bot acceptance and is not evidence that the historic external Bridge is an active deployment dependency.
 - EL_AGENT main at d98aaff had Python 3.11/3.12 on Ubuntu/Windows and Android debug build/unit-test workflows; 5/5 exact-head checks passed. The G7 candidate PR #36 adds immutable Action SHAs, pip-audit, Ruff, workflow-security and Scorecard gates, but those candidate controls are not part of main until the PR passes and merges.
-- Website defines Node-based Gateway CI, static-site quality/accessibility checks, Pages deployment workflow, Preview/Production Gateway workflows, runtime smoke, workflow security and Scorecard. Exact-main Actions at 1bdd35a were 8/8 successful; this does not prove a fresh Cloudflare Production/Preview Worker or D1 control-plane readback.
+- Website defines Node-based Gateway CI, static-site quality/accessibility checks, Pages deployment workflow, Preview/Production Gateway workflows, runtime smoke, workflow security and Scorecard. The earlier Website 1bdd35a snapshot was 8/8 successful; current post-merge evidence is recorded in Section 2.1; this does not prove a fresh Cloudflare Production/Preview Worker or D1 control-plane readback.
 
 ### 8.2 Remaining G6 closure gates
 
