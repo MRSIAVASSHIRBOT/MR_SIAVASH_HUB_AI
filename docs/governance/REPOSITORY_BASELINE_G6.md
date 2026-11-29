@@ -8,7 +8,7 @@
 
 ## 1. Evidence method and limits
 
-This inventory was prepared by reading the four repositories' default-branch README/manifests and selected CI/deployment files directly from GitHub on 2026-11-27. Blob SHAs are recorded where a file was fetched. A blob SHA identifies that file content; it is not a repository commit SHA.
+This inventory combines the complete recursive Git tree scans, exact default-branch commit and Actions metadata, and selected README, manifest, workflow and deployment reads. The original focused source review began on 2026-11-27; source/tree/check-run identities were refreshed on 2026-11-29. Blob SHAs identify individual file contents, not repository commit SHAs.
 
 The inventory does **not** claim a complete recursive tree listing, exhaustive dependency/lockfile discovery, source-code line-by-line audit, secret inspection, live infrastructure readback, or production acceptance. No credentials or secret values were read. Branch protection status is included only as recorded in the G0–G12 baseline and must be freshly re-read by a repository administrator before release.
 
@@ -50,7 +50,7 @@ The full-tree check did not find conventional lock/constraints files at these na
 
 GitHub branch metadata returned `protected=false` for all four `main` branches. Existing owner/admin issues remain HUB #304, EL_AI #5, EL_AGENT #27 and Website #70. This documentation update does not modify repository rulesets or access policy.
 
-The exact-head checks completed successfully at the four SHAs above. CI proves only the workflow's tested behavior. No line-by-line audit of every source file, secret-value inspection, Cloudflare/Render control-plane readback, Telegram test-bot round trip, Windows clean-install, or physical Android/Windows acceptance was performed in this checkpoint.
+At the observation time, exact-head checks were 3 success / 3 in progress / 8 queued for HUB, 4 queued for EL_AI, 5/5 success for EL_AGENT and 8/8 success for Website. CI proves only the workflow's tested behavior. No line-by-line audit of every source file, secret-value inspection, Cloudflare/Render control-plane readback, Telegram test-bot round trip, Windows clean-install, or physical Android/Windows acceptance was performed in this checkpoint.
 
 ### Historical exact-main source and CI checkpoint — 2026-11-27
 
@@ -88,7 +88,7 @@ The PR-head validation suite passed before merge. The post-merge runtime smoke, 
 - `.github/workflows/backend-ci.yml` blob `9fa0f27967e31d4b50406714746115fb12f205bd` defines Python 3.11 install, pip-audit, Ruff and pytest coverage.
 - `render.yaml` blob `a269b7ef05989b80493d837c7a7777626947f306` describes a paid Starter service with a 10 GB persistent disk, auto-deploy off and host-supplied secrets. This file is configuration evidence only; it does not prove that resources are provisioned or authorize provisioning.
 
-**G6 follow-up:** capture one exact default-branch commit SHA and its complete workflow/check-run set; inventory all backend modules, migrations, test layers, config names and backup/restore evidence; reconcile dependency lock strategy. Keep Render cost/provisioning separate under G12.
+**G6 follow-up:** the exact default-branch SHA and current workflow/check-run set are now recorded above. Complete the deeper backend module/migration/test-layer/config inventory, reproducible clean-install strategy and backup/restore evidence. Keep Render cost/provisioning separate under G12.
 
 ### 3.2 EL_AI
 
