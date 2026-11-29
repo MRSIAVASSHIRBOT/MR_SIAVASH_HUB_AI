@@ -27,6 +27,8 @@
 | WO-GOV-012 | G10 | Maintain the owner-reviewed product and capability portfolio | HUB coordinates / ecosystem owner + product maintainers | P1 | IN_PROGRESS | R-03, R-12; D-01, D-09 | [G10 catalogue](../product/PRODUCT_PORTFOLIO_CATALOG_G10.md) is integrated; each capability needs an accountable owner, approved priority, requirement/phase mapping, bounded Work Order and exact acceptance evidence |
 | WO-GOV-013 | G5 | Verify maintainer, deputy, independent-assurance and release-operator assignments | HUB coordinates / ecosystem owner + product maintainers | P1 | IN_PROGRESS | R-01, R-12, R-15; D-02 | RACI records @MRSIAVASSHIRBOT as primary repository owner/maintainer for all four products; verify deputies, independent reviewer, environment-specific release operator access, CODEOWNERS and effective branch rules before acceptance |
 
+| WO-HUB-001 | F0–F18 (HUB research governance) | Establish governed future R&D portfolio and prepare bounded F0 evaluation design | HUB / product owner + research engineering | P1 | IN_PROGRESS | PR #682 governed ML registry; PR #690; independent reviewer assignment | All F0–F18 criteria mapped; F0 brief reviewed; exact-head CI and independent review evidence recorded; no training, paid compute or new runtime authority |
+
 ## 2. Work Order operating rules
 
 1. The ID is stable for the lifetime of the item. If scope becomes materially different, supersede it and create a linked Work Order.
@@ -50,6 +52,8 @@
 7. Maintain WO-GOV-006/007 as ongoing controls; reconcile G9 risks and G11 milestones on every checkpoint.
 8. Keep WO-GOV-008 behind the owner/legal/operations gate; complete the [G12 checklist](../governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) with accountable reviewers and do not invent legal or production acceptance.
 9. Continue WO-GOV-013 until named deputies, an independent security reviewer, environment-specific release operators and enforced repository review controls are verified.
+
+| 2026-11-29 | WO-HUB-001 | Opened bounded Future R&D governance Work Order; F0 remains research-design only pending independent review | [WO-HUB-001](WO-HUB-001_FUTURE_RD_GOVERNANCE.md) · [PR #690](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/690) |
 
 ## 4. Status change log
 
