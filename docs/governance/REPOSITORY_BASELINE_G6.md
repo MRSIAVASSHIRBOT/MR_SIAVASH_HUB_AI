@@ -17,7 +17,7 @@ All four recursive Git tree requests for the 2026-11-29 snapshot completed with 
 This is the current post-merge source/CI snapshot fetched after HUB PR #679 merged. Recursive tree counts are blob entries; all four requests returned `truncated=false`. Check-run states are a point-in-time observation and are not considered complete while queued.
 
 | Product | Exact `main` SHA | Blob files | Workflow files | Exact-head Actions |
-|---|---|---:|---|
+|---|---|---:|---:|---|
 | HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 6 success; 1 in progress; 7 queued; 3 cancelled |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 4 | 8 success; 2 queued |
 | EL_AGENT | `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` | 92 | 4 | 6/6 success |
