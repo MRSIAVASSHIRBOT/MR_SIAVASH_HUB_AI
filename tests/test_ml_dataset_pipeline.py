@@ -59,7 +59,7 @@ def test_inspector_rejects_malformed_or_ambiguous_jsonl(tmp_path, payload, messa
 
 def test_inspector_rejects_excessively_nested_json(tmp_path):
     source = tmp_path / "deep.jsonl"
-    source.write_text("[" * 1500 + "0" + "]" * 1500 + "\\n", encoding="utf-8")
+    source.write_text("[" * 1500 + "0" + "]" * 1500 + "\n", encoding="utf-8")
 
     with pytest.raises(DatasetInspectionError, match="excessively nested JSON"):
         inspect_jsonl(source)
