@@ -12,6 +12,7 @@ import getpass
 import hashlib
 import json
 import os
+import re
 import sys
 from collections.abc import Iterable
 from datetime import UTC, datetime
@@ -242,7 +243,8 @@ def verify_artifact(artifact: Path, envelope_path: Path, public_key_path: Path) 
 
 
 def _normalize_name(name: str) -> str:
-    return name.lower().replace("_", "-").replace(".", "-").replace(" ", "-")
+    """Apply PEP 503 name normalization for exact package review matching."""
+    return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def build_license_inventory(policy_path: Path) -> dict[str, Any]:
