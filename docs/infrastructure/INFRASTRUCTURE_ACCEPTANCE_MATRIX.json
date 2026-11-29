@@ -350,11 +350,11 @@
       "existing_evidence": [
         "Explicit SQLite backup/restore and separate media backup/restore with manifests/checksums exist.",
         "Documentation separates encryption keys and provider secrets from data backups.",
-        "Automated clean-destination regression restores a disposable database and media set, then verifies fresh application startup, owner login, asset listing and authenticated byte-for-byte download."
+        "End-to-end disposable recovery test now exercises SQLite backup/restore and the media backup, manifest verification and clean-destination restore helpers, then checks API startup, owner login, asset listing and byte-for-byte authenticated download."
       ],
       "remaining_gaps": [
-        "A current full recovery drill covering DB, media, workflow key and successful app startup is not evidenced.",
-        "RPO/RTO, isolated copies and recovery ownership need approval."
+        "RPO/RTO, isolated copies and recovery ownership need approval.",
+        "Workflow-key decryption/recovery, worker readiness, measured RTO and a real target-host recovery drill remain unverified."
       ],
       "acceptance_criteria": [
         "Define RPO/RTO and protected backup locations.",
