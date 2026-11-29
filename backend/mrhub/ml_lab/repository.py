@@ -37,7 +37,7 @@ MODEL_STATUSES = frozenset({"candidate", "released", "retired"})
 BENCHMARK_STATUSES = frozenset({"reported", "verified", "rejected"})
 TRAINED_MODEL_ORIGINS = frozenset({"pretrained", "fine_tuned", "adapter", "quantized"})
 SENSITIVE_KEY = re.compile(
-    r"(secret|password|passwd|token|api[_-]?key|access[_-]?key|credential|private[_-]?key)",
+    r"(^|[_-])(secret|password|passwd|token|api[_-]?key|access[_-]?key|credential|private[_-]?key)([_-]|$)",
     re.IGNORECASE,
 )
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
