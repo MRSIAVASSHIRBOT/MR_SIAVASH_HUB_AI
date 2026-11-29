@@ -101,6 +101,36 @@
         "The reverted module is not present in the current main tree and is not accepted as implemented functionality.",
         "Git-backed evidence is mutable and is not independent immutable storage."
       ]
+    },
+    {
+      "evidence_id": "IP-2026-0008",
+      "phase": "IP0-IP12",
+      "project": "MR_SIAVASH_EL_AGENT",
+      "kind": "integration",
+      "reference": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/39",
+      "commit_sha": "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
+      "status": "MERGED_CHECKS_PASSED",
+      "observed_at": "2026-11-29T14:10:21.460Z",
+      "reviewer": "AUTOMATED_CI",
+      "limitations": [
+        "Exact PR-head checks: 6/6 passed.",
+        "This is source/CI evidence, not physical-device acceptance or a legal authorship adjudication."
+      ]
+    },
+    {
+      "evidence_id": "IP-2026-0009",
+      "phase": "IP0-IP12",
+      "project": "MR_SIAVASH_AI",
+      "kind": "integration",
+      "reference": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/337",
+      "commit_sha": "cf85162c04a69ef70e70a1ca02a8a311e3441dfc",
+      "status": "MERGED_CHECKS_PASSED_WITH_DEPLOY_SKIPS",
+      "observed_at": "2026-11-29T14:10:21.460Z",
+      "reviewer": "AUTOMATED_CI",
+      "limitations": [
+        "Exact PR-head checks: 4 success and 2 deploy-related skips.",
+        "No Pages/Worker artifact attestation or production deployment acceptance is claimed."
+      ]
     }
   ],
   "archive_limitations": [
