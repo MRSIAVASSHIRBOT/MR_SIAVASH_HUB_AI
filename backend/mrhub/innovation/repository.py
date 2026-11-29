@@ -380,3 +380,29 @@ class InnovationRepository:
                 (record_id, owner, idea_id, record_type, body, evidence, digest, now),
             )
             return dict(self._owned(connection, "innovation_invention_records", "record_id", record_id, owner))
+
+
+    def update_prior_art_status(
+        self, *, owner_user_id: str, idea_id: str, status: str,
+    ) -> dict[str, object]:
+        owner = _text(owner_user_id, "Owner ID", 200)
+        if status not in {"reviewing", "reviewed", "unclear"}:
+            raise InnovationValidationError("Unsupported prior-art review status")
+        with self._connection() as connection:
+            self._owned(connection, "innovation_ideas", "idea_id", idea_id, owner)
+            if status == "reviewed":
+                evidence = connection.execute(
+                    """SELECT 1 FROM innovation_invention_records
+                       WHERE owner_user_id=? AND idea_id=? AND record_type='prior_art_review'
+                         AND evidence_ref IS NOT NULL LIMIT 1""",
+                    (owner, idea_id),
+                ).fetchone()
+                if evidence is None:
+                    raise InnovationConflictError(
+                        "A reviewed prior-art status requires a documented review record with evidence"
+                    )
+            connection.execute(
+                "UPDATE innovation_ideas SET prior_art_status=?, updated_at=? WHERE idea_id=? AND owner_user_id=?",
+                (status, _now(), idea_id, owner),
+            )
+        return self.get_idea(owner_user_id=owner, idea_id=idea_id)
