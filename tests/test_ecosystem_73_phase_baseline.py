@@ -104,10 +104,10 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
     assert actual == expected
 
     for sha in (
-        "317f7d8feb33f7628e003573b703bc1bc0bed78a",
-        "e28c69f597dfa4a9ba3a080da16e187d0938c937",
-        "d98aaff9593b7ffac996e0841c1232bae1dee4df",
-        "1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0",
+        "479d5e26f4287638ddee349e2fff95c4bf0ad033",
+        "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
+        "8c196cff7b1c4b696b81a3c5d578272f477b6401",
+        "bcd5549c40b29f968ec73b657e8326cca28f2ae3",
     ):
         assert sha in section
 
@@ -136,3 +136,39 @@ def test_g3_has_sequence_diagrams_for_all_twelve_use_cases_and_verified_routes()
     ):
         assert route in diagrams
     assert "Missing or stale evidence is never interpreted as success" in diagrams
+
+
+def test_g2_g3_traceability_uses_root_relative_source_and_test_paths() -> None:
+    """Prevent ambiguous basename-only paths in the cross-product traceability matrix."""
+    docs = ROADMAP.parents[1]
+    traceability = (docs / "traceability" / "REQUIREMENT_USECASE_TRACEABILITY.md").read_text(
+        encoding="utf-8"
+    )
+    section = traceability.split(
+        "## 7. Implementation-path reconciliation — 2026-11-29", 1
+    )[1]
+    root_level_files = {
+        "index.html",
+        "app.js",
+        "styles.css",
+        "modules.json",
+        "hub-status.json",
+        "academy.js",
+    }
+    path_pattern = re.compile(
+        r"[A-Za-z0-9_./-]+\.(?:py|kt|mjs|js|sql|json|css|html)\b"
+    )
+    file_refs = []
+    for line in section.splitlines():
+        if not (line.startswith("| FR-") or line.startswith("| NFR-")):
+            continue
+        columns = line.split("|")
+        for column_index in (2, 3):
+            file_refs.extend(path_pattern.findall(columns[column_index]))
+
+    assert len(file_refs) >= 300
+    assert all("/" in path or path in root_level_files for path in file_refs)
+    assert "479d5e26f4287638ddee349e2fff95c4bf0ad033" in section
+    assert "be5eb388cfca7da5ef0ada0b3177cd51e7fac406" in section
+    assert "8c196cff7b1c4b696b81a3c5d578272f477b6401" in section
+    assert "bcd5549c40b29f968ec73b657e8326cca28f2ae3" in section
