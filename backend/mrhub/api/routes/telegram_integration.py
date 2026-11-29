@@ -2299,6 +2299,178 @@ def list_telegram_agent_plan_bindings(
     }
 
 
+@router.get("/agent/plans/{plan_id}/evidence")
+def get_telegram_agent_plan_execution_evidence(
+    plan_id: UUID,
+    el_ai_plan_id: UUID,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("tasks:result"))
+    ],
+    response: Response,
+) -> dict[str, object]:
+    """Return server-derived execution evidence for exact bound Tasks; never infer goal completion."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    record, work_order, plan = _load_verified_telegram_plan(plan_id, identity)
+    repository = _tasks_repository()
+    try:
+        bindings = TelegramTaskPlanBindingRepository(get_settings().database_path).list_for_plan(
+            owner_user_id=identity.owner_user_id,
+            telegram_client_id=identity.client_id,
+            hub_plan_id=str(plan_id),
+            el_ai_plan_id=str(el_ai_plan_id),
+            limit=8,
+        )
+        worker = WorkerEngine(repository)
+        bindings_by_step = {item.step_id: item for item in bindings}
+        criteria_by_statement = {
+            statement: f"ac_{index:03d}"
+            for index, statement in enumerate(work_order.acceptance_criteria, start=1)
+        }
+        steps: list[dict[str, object]] = []
+        for step in plan.steps:
+            binding = bindings_by_step.get(step.step_id)
+            if binding is None:
+                steps.append({
+                    "step_id": step.step_id,
+                    "status": "unknown",
+                    "reason_code": "task_binding_missing",
+                    "execution_status": "not_observed",
+                })
+                continue
+            criterion_ids = tuple(sorted(criteria_by_statement[item] for item in step.verifies_criteria))
+            expected_step_digest = TelegramTaskPlanBindingRepository._step_digest(
+                step_id=step.step_id,
+                description=step.description,
+                required_capabilities=tuple(sorted(step.required_capabilities)),
+                verifies_criteria=criterion_ids,
+            )
+            task = repository.get_for_telegram_client(identity.client_id, UUID(binding.task_id))
+            if (
+                binding.owner_user_id != identity.owner_user_id
+                or binding.telegram_client_id != identity.client_id
+                or binding.hub_plan_id != str(plan_id)
+                or binding.el_ai_plan_id != str(el_ai_plan_id)
+                or binding.step_digest != expected_step_digest
+                or binding.required_capabilities != tuple(sorted(step.required_capabilities))
+                or binding.verifies_criteria != criterion_ids
+                or task is None
+                or task.task_type != binding.task_type
+                or hashlib.sha256(task.description.encode("utf-8")).hexdigest()
+                    != binding.task_description_digest
+                or task.description != step.description
+            ):
+                steps.append({
+                    "step_id": step.step_id,
+                    "binding_id": binding.binding_id,
+                    "task_id": binding.task_id,
+                    "status": "conflicting",
+                    "reason_code": "task_binding_integrity_mismatch",
+                    "execution_status": "not_trusted",
+                })
+                continue
+            execution = worker.get_result(task.task_id)
+            if execution is None:
+                steps.append({
+                    "step_id": step.step_id,
+                    "binding_id": binding.binding_id,
+                    "task_id": binding.task_id,
+                    "status": "unknown",
+                    "reason_code": "worker_result_unavailable",
+                    "execution_status": task.status.value,
+                })
+                continue
+            finished_at = execution.get("finished_at")
+            result_value = execution.get("result")
+            error_code = execution.get("error_code")
+            terminal_time_valid = False
+            if isinstance(finished_at, str):
+                try:
+                    parsed_finished = datetime.fromisoformat(finished_at)
+                    terminal_time_valid = (
+                        parsed_finished.tzinfo is not None
+                        and parsed_finished.utcoffset() is not None
+                    )
+                except ValueError:
+                    terminal_time_valid = False
+            if task.status is TaskStatus.SUCCEEDED and result_value is not None and terminal_time_valid:
+                execution_status = "succeeded"
+                reason_code = "worker_result_verified"
+            elif task.status in {TaskStatus.FAILED, TaskStatus.CANCELLED, TaskStatus.REJECTED} and (
+                isinstance(error_code, str) and terminal_time_valid
+            ):
+                execution_status = "failed"
+                reason_code = "worker_failure_verified"
+            else:
+                execution_status = "unknown"
+                reason_code = "worker_execution_not_terminal_or_incomplete"
+            digest_payload = {
+                "task_id": str(task.task_id),
+                "task_type": task.task_type,
+                "task_description_digest": binding.task_description_digest,
+                "task_status": task.status.value,
+                "result": result_value,
+                "error_code": error_code,
+                "attempt_count": execution.get("attempt_count"),
+                "finished_at": finished_at,
+            }
+            canonical = json.dumps(
+                digest_payload,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+            steps.append({
+                "step_id": step.step_id,
+                "binding_id": binding.binding_id,
+                "task_id": binding.task_id,
+                "status": "verified",
+                "reason_code": reason_code,
+                "execution_status": execution_status,
+                "task_type": task.task_type,
+                "task_description_digest": binding.task_description_digest,
+                "result_digest": hashlib.sha256(canonical).hexdigest()
+                    if execution_status in {"succeeded", "failed"} else None,
+                "verifies_criteria": list(binding.verifies_criteria),
+                "finished_at": finished_at if terminal_time_valid else None,
+            })
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Telegram task execution evidence storage is unavailable",
+        ) from exc
+
+    AuditLogger(repository).record(
+        event_type="telegram.agent_plan_execution_evidence_evaluated",
+        outcome="read_only",
+        subject_type="agent_work_order_plan",
+        subject_id=str(plan_id),
+        actor_type="telegram_client",
+        actor_id=identity.client_id,
+        metadata={
+            "el_ai_plan_id": str(el_ai_plan_id),
+            "step_count": len(steps),
+            "verified_binding_count": sum(item.get("status") == "verified" for item in steps),
+            "execution_succeeded_count": sum(item.get("execution_status") == "succeeded" for item in steps),
+            "goal_satisfaction": "not_evaluated",
+        },
+    )
+    return {
+        "contract_version": "telegram_task_execution_evidence.v1",
+        "hub_plan_id": str(plan_id),
+        "hub_plan_digest": record.plan_digest,
+        "el_ai_plan_id": str(el_ai_plan_id),
+        "steps": steps,
+        "count": len(steps),
+        "goal_satisfaction": "not_evaluated",
+        "read_only": True,
+        "execution_started": False,
+        "permissions_changed": False,
+    }
+
+
 @router.get("/memory")
 def list_telegram_memory(
     identity: Annotated[TelegramClientIdentity, Depends(require_telegram_scope("memory:search"))],
