@@ -13,6 +13,7 @@ def test_telegram_pairing_form_exposes_the_complete_allowlisted_scope_set():
         "tasks:result",
         "tasks:create",
         "tasks:cancel",
+        "tasks:manage",
         "memory:search",
         "memory:write",
         "video:read",
