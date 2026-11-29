@@ -104,7 +104,9 @@ For each metric, report numerator/denominator, sample size, uncertainty interval
 - No new paid service, GPU allocation, training job or data acquisition is authorized.
 - Set per-run task count, timeout, token/context ceiling and total experiment budget before execution.
 - Record model identifier, configuration digest, code revision, scorer version, environment metadata and random seed where applicable.
-- If the current ML Lab experiment contract only accepts ML0–ML17 phase IDs, do not mislabel F0 as ML0. Keep F0 traceability in this Work Order and use an existing supported metadata mechanism only if it can represent the relationship without semantic corruption. Any schema/API extension requires a separate reviewed change.
+- The current authenticated ML Lab experiment API accepts only `ML0`–`ML17` in its phase field. Its benchmark-create contract also requires an existing model artifact ID and dataset ID. Neither contract natively represents this F0 research track as currently scoped.
+- Do not mislabel F0 as ML0, ML12 or another ML phase; do not create placeholder artifacts or dataset records merely to satisfy the API. Keep F0 traceability in this Work Order and its research brief until a suitable existing supported metadata mechanism is confirmed.
+- Any additive phase/benchmark schema or API extension requires a separate reviewed Work Order, compatibility tests and approval. This F0 brief does not authorize that change.
 - Stop if resource limits are exceeded, results cannot be reproduced, or the baseline cannot be fairly matched.
 
 ## 8. Risk controls
