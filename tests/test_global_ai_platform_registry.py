@@ -59,5 +59,6 @@ def test_global_program_uses_the_authoritative_g11_work_order_registry():
 
 def test_first_slice_discloses_jurisdiction_subprofile_limitations():
     content = ROADMAP.read_text(encoding="utf-8")
-    assert "does not yet maintain distinct retention, purpose, data-classification" in content
+    assert "Migration 62 now persists owner-scoped, versioned regional policy drafts" in content
+    assert "current API intentionally cannot approve, activate, suspend or revoke a policy" in content
     assert "| GT-003 | Versioned region and jurisdiction subprofiles" in content
