@@ -230,7 +230,7 @@ def test_task_from_another_paired_client_cannot_be_bound(tmp_path):
 
 
 def test_plan_cannot_be_bound_by_another_owner(tmp_path):
-    database, clock, bindings, owner, client, hub_plan = _fixture(tmp_path)
+    database, clock, bindings, _owner, _client, hub_plan = _fixture(tmp_path)
     other_owner = "another-binding-owner"
     _create_owner(database, other_owner)
     other_client = str(uuid4())
