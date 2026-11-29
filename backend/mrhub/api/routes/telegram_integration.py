@@ -2379,6 +2379,8 @@ def get_telegram_agent_plan_execution_evidence(
                     "status": "unknown",
                     "reason_code": "worker_result_unavailable",
                     "execution_status": task.status.value,
+                    "task_status": task.status.value,
+                    "attempt_count": None,
                 })
                 continue
             finished_at = execution.get("finished_at")
@@ -2429,6 +2431,8 @@ def get_telegram_agent_plan_execution_evidence(
                 "status": "verified",
                 "reason_code": reason_code,
                 "execution_status": execution_status,
+                "task_status": task.status.value,
+                "attempt_count": execution.get("attempt_count"),
                 "task_type": task.task_type,
                 "task_description_digest": binding.task_description_digest,
                 "result_digest": hashlib.sha256(canonical).hexdigest()
