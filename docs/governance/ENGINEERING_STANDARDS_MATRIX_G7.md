@@ -14,9 +14,9 @@ This document records the engineering and CI practices observed in the four prod
 
 | Repository | Language/build | Automated checks observed in workflow definition | Platform matrix | Notable gap / follow-up |
 |---|---|---|---|---|
-| HUB | Python 3.11+ / setuptools; FastAPI; Node checks for bundled Worker gateway | pytest with coverage, Ruff, pip-audit in Backend CI, Bandit, workflow-security/zizmor, Scorecard, Node syntax/contracts, Windows wheel and FFmpeg smoke | Python 3.11/3.12; Linux and Windows wheel smoke | 8 mainline workflows include immutable action SHAs and CODEOWNERS; main post-merge CI has 8 queued and 1 in-progress checks at SHA 479d5e2 |
-| EL_AI | Python 3.11+ / setuptools | pytest, Ruff, workflow-security/zizmor, OpenSSF Scorecard and Telegram Edge Worker checks | Python 3.11/3.12 | 4 mainline workflows; main SHA be5eb38 had 7 successful checks and one Python 3.12 job queued at last read; live bot acceptance remains separate |
-| EL_AGENT | Python 3.11+ / setuptools; Android Gradle/Kotlin | Mainline pytest, pip-audit, Ruff, PowerShell syntax parser, workflow-security/zizmor, OpenSSF Scorecard, Android unit tests and debug APK build | Ubuntu + Windows × Python 3.11/3.12; Android Java 17 / SDK 35 / Gradle 8.9 / NDK 27.2 | PR #36 merged; current main SHA 2a7d0fc includes PR #39 scheduler-log redaction regression tests and has 6/6 completed successful post-merge checks; physical device acceptance remains separate |
+| HUB | Python 3.11+ / setuptools; FastAPI; Node checks for bundled Worker gateway | pytest with coverage, Ruff, pip-audit in Backend CI, Bandit, workflow-security/zizmor, Scorecard, Node syntax/contracts, Windows wheel and FFmpeg smoke | Python 3.11/3.12; Linux and Windows wheel smoke | 8 mainline workflows include immutable action SHAs and CODEOWNERS; main post-merge CI has 10 completed successes, 3 cancelled and 4 queued checks at SHA 479d5e2 |
+| EL_AI | Python 3.11+ / setuptools | pytest, Ruff, workflow-security/zizmor, OpenSSF Scorecard and Telegram Edge Worker checks | Python 3.11/3.12 | 4 mainline workflows; main SHA be5eb38 has 8 successful checks and 2 Python matrix jobs queued at last read; live bot acceptance remains separate |
+| EL_AGENT | Python 3.11+ / setuptools; Android Gradle/Kotlin | Mainline pytest, pip-audit, Ruff, PowerShell syntax parser, workflow-security/zizmor, OpenSSF Scorecard, Android unit tests and debug APK build | Ubuntu + Windows × Python 3.11/3.12; Android Java 17 / SDK 35 / Gradle 8.9 / NDK 27.2 | PR #36, #35, #39 and #40 are merged; current main SHA d326289 has 2 completed successes, 4 queued and 1 in progress; physical-device acceptance remains separate |
 | MR_SIAVASH_AI | Static website; Cloudflare Worker Gateway (Node.js) | Gateway JS syntax/Node tests, static-site quality/accessibility, Pages, Preview/Production Gateway, runtime smoke, workflow-security/zizmor and Scorecard | Node.js 22 for Gateway CI; browser/Pages workflow is separate | Current main SHA 1b91c67 includes PR #323, A11 audit #333, A2 tokens #337 and A0 read-only Cloudflare readback #338; 9/9 Actions pass. Preview redaction is disabled and active Worker source SHAs/remote D1 migration ledgers remain unverified. |
 
 ### Source files inspected
@@ -91,10 +91,10 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 
 | Repository | Current main SHA | Exact-main Actions state | Merge / acceptance status |
 |---|---|---|---|
-| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 5 success; 3 cancelled; 8 queued; 1 in progress | G0–G12 and Trust & Provenance PRs merged; main CI is not yet complete until every queued check finishes |
-| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 8 success; 2 queued | Trust & Provenance consumer PR #164 merged; current Python 3.12 job still pending |
-| EL_AGENT | 2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86 | 6/6 success | PR #36, #35 and #39 merged; current main includes scheduler-log redaction regression coverage |
-| Website | cf85162c04a69ef70e70a1ca02a8a311e3441dfc | 1 success; 2 in progress; 3 queued | PR #323 and A11 PR #333 are merged; PR #337 semantic design-token foundation also merged; current exact-main CI is still running |
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 10 success; 3 cancelled; 4 queued | G0–G12 and Trust & Provenance PRs merged; main CI remains incomplete until queued checks finish |
+| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 8 success; 2 queued | Trust & Provenance consumer PR #164 merged; Python 3.11/3.12 tests remain queued |
+| EL_AGENT | d3262894ce51e52d34c04b18090a2e3c3e1c9dd2 | 2 success; 4 queued; 1 in progress | PR #40 docs/test guard merged; new main CI has not completed |
+| Website | 1b91c6737565d9b83f1905e0fbfb0bbebc0631db | 9/9 success | PR #338 Cloudflare readback is merged; Preview redaction is disabled and active Worker source SHA/D1 migration evidence are not yet verified |
 
 CODEOWNERS read-back exists on all four main branches. A separate post-merge repository metadata read still returned protected=false for all four main branches; branch protection and required-check enforcement remain an owner/admin action. Skipped manual deployment workflows are not live release evidence.
 
