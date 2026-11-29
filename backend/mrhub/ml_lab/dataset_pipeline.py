@@ -126,7 +126,7 @@ def inspect_jsonl(
                     raise DatasetInspectionError(
                         f"record at line {line_number} must be a non-empty JSON object"
                     )
-                record_digest = hashlib.sha256(raw_line.rstrip(b"\\r\\n")).digest()
+                record_digest = hashlib.sha256(raw_line.rstrip(b"\r\n")).digest()
                 if record_digest in seen_record_hashes:
                     duplicate_records += 1
                 else:
