@@ -1,13 +1,11 @@
 # Ecosystem Work Order Registry — G11
 
-- **Baseline:** 2026-11-29
+- **Baseline:** 2026-11-27
 - **Portfolio authority:** [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
 - **Delivery policy:** [Delivery Management Standard](DELIVERY_MANAGEMENT_STANDARD.md)
 - **Reusable schema:** [Work Order Template](WORK_ORDER_TEMPLATE.md)
 - **Risk authority:** [G9 Risk & Dependency Register](../governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md)
-- **Portfolio catalogue:** [G10 Product Portfolio Catalogue](../product/PRODUCT_PORTFOLIO_CATALOG_G10.md)
-- **Milestones:** [G11 Portfolio Milestone Register](PORTFOLIO_MILESTONE_REGISTER_G11.md)
-- **Status:** Initial governance backlog; statuses are evidence states, not estimates of effort
+- **Status:** Initial governance and technical backlog; statuses are evidence states, not estimates of effort
 
 ## 1. Active governance Work Orders
 
@@ -15,17 +13,17 @@
 |---|---|---|---|---|---|---|---|
 | WO-GOV-001 | G0/G1/G4/G8 | Establish and accept the four-product scope, portfolio roles and ADR-0051 | HUB / ecosystem owner + architecture | P1 | ACCEPTED | D-01; R-02 | ADR-0051 and G0–G12 baseline merged on HUB main; EL_AI, EL_AGENT and Website entry points/roadmaps aligned in their respective main branches |
 | WO-GOV-002 | G7 | Enforce protected main branches and required review/check policy | All four repositories / repository owner-admin | P1 | BLOCKED | D-02; R-01 | Effective rules read back from GitHub for HUB, EL_AI, EL_AGENT and Website; required checks run on exact PR heads |
-| WO-GOV-003 | G6 | Complete per-repository baseline inventory at current exact main SHAs | Each repository / product maintainer | P1 | IN_PROGRESS | D-09; R-03, R-10, R-11 | [G6 inventory](../governance/REPOSITORY_BASELINE_G6.md) now records 2026-11-29 default-branch SHAs; recursive module/config/lockfile inventory, exact-head CI and live/deployment freshness remain open |
+| WO-GOV-003 | G6 | Complete per-repository baseline inventory at current exact main SHAs | Each repository / product maintainer | P1 | IN_PROGRESS | D-09; R-03, R-10, R-11 | Initial [G6 inventory](../governance/REPOSITORY_BASELINE_G6.md) exists; remaining recursive module/config/lockfile inventory, exact source SHAs and live/deployment freshness must be evidenced per repo |
 | WO-GOV-004 | G2/G3 | Link requirements and use cases to owning product, Work Order and executable verification | HUB coordinates / product owners | P2 | IN_PROGRESS | R-12, R-13 | Initial [G2/G3 traceability map](../traceability/REQUIREMENT_USECASE_TRACEABILITY.md) covers all catalogue IDs; exact source/test IDs, Work Order links and current-SHA results remain to be reconciled |
 | WO-GOV-005 | G8 | Establish ADR quality, unique identifier traceability and cross-product contract decision control | HUB / architecture owner | P1 | IN_PROGRESS | D-03, D-09; R-04, R-14 | Shared [ADR template](../architecture/decisions/ADR_TEMPLATE.md) and [ADR index](../architecture/ADR_INDEX.md) adopted; current portfolio decision ADR-0051 has a unique ID; collision aliases are inventoried; no implementation precedes required decision |
 | WO-GOV-006 | G9 | Operate the centralized portfolio risk/dependency register | HUB / delivery coordinator + product risk owners | P1 | IN_PROGRESS | D-01…D-10; R-12 | Every active P0/P1 risk has accountable owner, mitigation, dependency, evidence, status and explicit accept/close decision |
-| WO-GOV-007 | G11 | Adopt Work Order, milestone, release and evidence lifecycle | HUB / delivery coordinator + product maintainers | P1 | IN_PROGRESS | R-01, R-03, R-11, R-12 | Template, delivery standard and [milestone register](PORTFOLIO_MILESTONE_REGISTER_G11.md) exist; repository adoption, named operators, exact-SHA evidence and owner gates remain open |
+| WO-GOV-007 | G11 | Adopt Work Order, milestone, release and evidence lifecycle | HUB / delivery coordinator + product maintainers | P1 | IN_PROGRESS | R-01, R-03, R-11, R-12 | Template and delivery standard adopted; linked Work Orders and milestones maintained; exact-SHA evidence and owner gates recorded |
 | WO-GOV-008 | G12 | Complete licensing, privacy, operational ownership, backup and incident readiness review | Ecosystem owner + qualified adviser + product operators | P1 | OWNER GATE | D-04…D-08; R-05…R-09 | [G12 readiness checklist](../governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) completed with written legal/privacy review, named operators, restore drill, incident/rollback plan and explicit cost/live-service decisions |
 | WO-GOV-010 | G3 | Reconcile logical use-case sequences against actual product APIs, schemas and state transitions | HUB coordinates / owning product maintainers | P2 | IN_PROGRESS | R-04, R-13; D-03, D-09 | [G3 sequence diagrams](../architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) reviewed by each product; actual API/module names, denial/failure paths and executable test references linked |
 | WO-GOV-011 | G7 | Align CI and engineering standards across Python, Android and Website stacks | HUB coordinates / product maintainers + Security Assurance | P1 | IN_PROGRESS | R-01, R-10, R-15 | [G7 standards matrix](../governance/ENGINEERING_STANDARDS_MATRIX_G7.md) reviewed; full workflow inventory, immutable action pins, lint/test/security gates and required-check evidence reconciled per exact main SHA |
-| WO-GOV-009 | G8 | Reconcile duplicate historical ADR identifiers with a backward-compatible alias/index plan | HUB / architecture owner + product maintainers | P2 | IN_PROGRESS | R-14 | Initial four-repository inbound-source scan is indexed; complete PR/issue/external citation inventory, decide canonical namespace, preserve historical files, and prepare a separately reviewed alias/link migration with regression coverage |
-| WO-GOV-012 | G10 | Maintain the owner-reviewed product and capability portfolio | HUB coordinates / ecosystem owner + product maintainers | P1 | IN_PROGRESS | R-03, R-12; D-01, D-09 | [G10 catalogue](../product/PRODUCT_PORTFOLIO_CATALOG_G10.md) is integrated; each capability needs an accountable owner, approved priority, requirement/phase mapping, bounded Work Order and exact acceptance evidence |
-| WO-GOV-013 | G5 | Verify maintainer, deputy, independent-assurance and release-operator assignments | HUB coordinates / ecosystem owner + product maintainers | P1 | IN_PROGRESS | R-01, R-12, R-15; D-02 | RACI records @MRSIAVASSHIRBOT as primary repository owner/maintainer for all four products; verify deputies, independent reviewer, environment-specific release operator access, CODEOWNERS and effective branch rules before acceptance |
+| WO-GOV-009 | G8 | Reconcile duplicate historical ADR identifiers with a backward-compatible alias/index plan | HUB / architecture owner + product maintainers | P2 | PROPOSED | R-14 | Complete inbound-link inventory; decide canonical namespace; preserve historical files and citations; provide aliases/redirect notes and merge a separately reviewed compatibility change |
+
+| WO-HUB-001 | H18 / EL_AI E10 | Bind EL_AI TaskPlan evidence to a persisted HUB WorkOrder plan revision/digest and trusted HUB-side verifier; evaluation remains read-only | HUB / HUB implementation owner; EL_AI is the linked consumer | P1 | IN_PROGRESS | HUB persisted plan/revision/digest and trusted verifier path; versioned EL_AI TaskPlan contract; X1/X2/X8; R-03, R-04, R-06 | Version/owner/plan/revision/digest/step/capability/expiry validation; replay, stale, conflicting and missing evidence fail closed; no private payload leakage; no task execution, retry, permission change or WorkOrder mutation; exact-head HUB CI and EL_AI consumer contract tests; tracked by HUB issue #672 |
 
 ## 2. Work Order operating rules
 
@@ -42,6 +40,7 @@
 ## 3. Next sequencing
 
 1. WO-GOV-001 is ACCEPTED on 2026-11-27; retain the four-product boundary and ADR-0051 as current authority.
+2. WO-HUB-001 is IN_PROGRESS under existing HUB issue #672. Draft PR #680 contains the partial HUB binding persistence/migration foundation; API, trusted verifier, EL_AI consumer integration and exact-head acceptance remain open.
 2. Keep WO-GOV-002 blocked until repository owner/admin applies and verifies the branch rules.
 3. Run WO-GOV-003 against fresh exact-main snapshots, then update G6 and the dependency pins from observed facts.
 4. Continue WO-GOV-004 and WO-GOV-010 against product requirements, sequence flows, APIs and tests; create consumer-side acceptance work where required.
@@ -49,7 +48,6 @@
 6. Continue WO-GOV-011 for G7 workflow and standards parity.
 7. Maintain WO-GOV-006/007 as ongoing controls; reconcile G9 risks and G11 milestones on every checkpoint.
 8. Keep WO-GOV-008 behind the owner/legal/operations gate; complete the [G12 checklist](../governance/LEGAL_OPERATIONAL_READINESS_CHECKLIST.md) with accountable reviewers and do not invent legal or production acceptance.
-9. Continue WO-GOV-013 until named deputies, an independent security reviewer, environment-specific release operators and enforced repository review controls are verified.
 
 ## 4. Status change log
 
@@ -59,5 +57,4 @@
 | 2026-11-27 | WO-GOV-001 | Accepted: ADR-0051 and G0–G12 baseline merged to HUB main; EL_AI, EL_AGENT and Website ownership/roadmap alignment merged to each main | [HUB PR #639](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/639) · [EL_AI PR #147](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/147) · [EL_AGENT PR #32](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/32) · [Website PR #319](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/319) |
 | 2026-11-27 | WO-GOV-006/007 | Added canonical G9 register and G11 delivery controls/templates as reviewable artifacts | Current branch PR #639; exact Actions evidence pending |
 | 2026-11-27 | WO-GOV-003/004/010/011 | Added G6 baseline, G2/G3 traceability map, G3 logical sequence diagrams and G7 standards matrix; follow-up evidence reconciliation remains in progress | Current branch PR #639; exact-head checks pending |
-
-| 2026-11-29 | WO-GOV-003/007/012 | Refreshed exact default-branch source identities and integrated the G10 capability catalogue plus G11 milestone register; detailed acceptance remains open | [G6 baseline](../governance/REPOSITORY_BASELINE_G6.md) · [G10 catalogue](../product/PRODUCT_PORTFOLIO_CATALOG_G10.md) · [G11 milestones](PORTFOLIO_MILESTONE_REGISTER_G11.md) |
+| 2026-11-29 | WO-HUB-001 | Partial implementation: owner/client-scoped Telegram TaskPlan binding repository, additive schema migration 62 (after existing mainline migration 61), and regression tests submitted in Draft PR #680. Earlier synchronized head `cc57c530` passed all reported checks; latest main-synchronized head `bdd23f1c` has fresh checks queued. API, EL_AI consumer integration and trusted verifier remain open | [HUB issue #672](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/issues/672) · [Binding foundation PR #680](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/680) · [Blueprint V6.1 PR #677](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/677) |
