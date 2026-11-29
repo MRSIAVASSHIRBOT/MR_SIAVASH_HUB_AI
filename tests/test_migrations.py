@@ -1539,9 +1539,11 @@ def test_v60_adds_task_priority_and_deadline_without_changing_legacy_rows(
 
     database_path = tmp_path / "task-priority-deadline.sqlite3"
     connection = connect(database_path)
-    monkeypatch.setattr(
-        migrations_module, "MIGRATIONS", migrations_module.MIGRATIONS[:-1]
+    complete_migrations = migrations_module.MIGRATIONS
+    migrations_before_v60 = tuple(
+        item for item in complete_migrations if item.version < 60
     )
+    monkeypatch.setattr(migrations_module, "MIGRATIONS", migrations_before_v60)
     assert SchemaMigrator(connection).migrate()[-1] == 59
 
     legacy_task_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
@@ -1561,7 +1563,10 @@ def test_v60_adds_task_priority_and_deadline_without_changing_legacy_rows(
     )
     connection.commit()
 
-    monkeypatch.setattr(migrations_module, "MIGRATIONS", MIGRATIONS)
+    migrations_through_v60 = tuple(
+        item for item in complete_migrations if item.version <= 60
+    )
+    monkeypatch.setattr(migrations_module, "MIGRATIONS", migrations_through_v60)
     assert SchemaMigrator(connection).migrate() == [60]
 
     columns = {
@@ -1579,6 +1584,7 @@ def test_v60_adds_task_priority_and_deadline_without_changing_legacy_rows(
     assert tuple(legacy_row) == ("normal", None)
     connection.close()
 
+    monkeypatch.setattr(migrations_module, "MIGRATIONS", complete_migrations)
     repository = TaskRepository(database_path)
     repository.initialize()
     from uuid import UUID
