@@ -22,7 +22,7 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 |---|---|---|---|
 | MAF-L0 | Observation | Runtime can inspect and report state | Existing foundations; baseline |
 | MAF-L1 | Recommendation | Validated planning/recommendation path | Implemented in AgentCore plan assessment |
-| MAF-L2 | Assisted execution | Owner-scoped durable workflow is terminal-successful and contains a successful tool step with input/output digests and attempt metadata | Implemented in workflow snapshot assessment; runtime tests added |
+| MAF-L2 | Assisted execution | Owner-scoped durable workflow is terminal-successful and contains a successful tool step with durable policy-authorization and tool-success lifecycle events bound to the same attempt and matching input/output digests | Implemented in workflow snapshot assessment; runtime tests added |
 | MAF-L3 | Bounded workflow | MAF-L2 evidence plus all workflow steps succeeded and dependency references resolve to successful steps | Implemented in workflow snapshot assessment; runtime tests added |
 | MAF-L4 | Multi-step task autonomy | Multi-step completion, failure handling, recovery and reconciliation evidence | Not yet wired into MAF evidence |
 | MAF-L5 | Cross-project autonomy | Verified coordination across independently governed project runtimes | Not yet wired into MAF evidence |
@@ -37,7 +37,7 @@ The assessment is computed from trusted server-side evidence. It is not accepted
 - Contiguous-gate evaluation: a later true flag cannot skip a missing lower-level gate.
 - Plan readiness and registered tools are deliberately not treated as proof of execution.
 - AgentCore reports MAF-L1 when planning completes; it does not claim L2+ merely because a plan is executable.
-- AgentWorkflowRunner now attaches an assessment computed from its owner-scoped durable workflow snapshot. Verified successful single-step tool evidence can promote to MAF-L2; a fully successful dependency-closed workflow can promote to MAF-L3.
+- AgentWorkflowRunner and owner-scoped workflow snapshots now attach an assessment computed from durable state. MAF-L2 requires both `authorization_granted` and `succeeded` lifecycle events for the same persisted attempt, with matching step/tool identity and output digest. MAF-L3 additionally requires every tool step to pass this check and the complete dependency graph to succeed.
 - MAF-L4 now requires the entire successful MAF-L3 workflow, a complete contiguous checkpoint chain whose state digests are recomputed from the request digest and step outputs, and at least one durable `worker_interrupted` attempt followed by a later successful attempt. Ordinary retries and a successful terminal status do not qualify.
 - MAF-L5 now has a server-side evidence evaluator requiring two distinct authenticated product identities, matching owner/project/correlation/work-order lineage, valid non-expired evidence envelopes, and a server-computed explicit project-grant result. The product adapters and live grant-registry connection remain to be integrated.
 - Workflow snapshots now include owner-scoped checkpoint and step-attempt metadata from the durable recovery repository. No executable payloads are exposed.
