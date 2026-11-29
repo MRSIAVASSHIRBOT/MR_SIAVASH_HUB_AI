@@ -1,5 +1,19 @@
 # Telegram Integration Operations
 
+## Durable Telegram GPI/AWI TaskPlan integration
+
+The existing `POST /integrations/telegram/agent/plan-preview` remains a backward-compatible, ephemeral `telegram_agent_plan.v1` response. It is planning-only and is not a durable WorkOrder record.
+
+For EL_AI TaskPlans that need durable Hub evidence linkage, use the versioned persistence flow:
+
+- `POST /integrations/telegram/agent/plans` (scope: `tasks:create`) creates a short-lived encrypted WorkOrder/AWI plan record. The response uses `telegram_persisted_agent_plan.v1` and returns the opaque `hub_plan_id`, plan digest, WorkOrder revision/digest, expiry and the validated v1 plan projection. It creates no Tasks and grants no execution authority.
+- `POST /integrations/telegram/agent/plans/{plan_id}/bindings` (scope: `tasks:create`) binds one already-submitted Telegram Task to its exact AWI step. The request contains only `el_ai_plan_id`, `step_id` and `task_id`. HUB decrypts and validates its owner/client-bound plan, then derives the canonical description, capabilities and criterion IDs itself. Exact retries are idempotent; rebinding a step or task differently returns a conflict.
+- `GET /integrations/telegram/agent/plans/{plan_id}/bindings?el_ai_plan_id=...` (scope: `tasks:result`) provides a bounded reconciliation view for the exact paired client and EL_AI TaskPlan after an ambiguous network response.
+
+A persisted binding proves only which task was submitted for which reviewed plan step. It does not prove that the task succeeded, that its result is correct, or that the WorkOrder goal was satisfied. Semantic completion still requires trusted independent evidence verifiers and an explicit evaluation result. Plans that need clarification or research cannot accept task bindings.
+
+The new flow uses the existing owner-scoped plan encryption key and Telegram client scope controls. Existing `plan-preview` consumers remain compatible; deployments must configure the existing workflow payload encryption key before enabling persistent plan creation.
+
 ## Local topology and trust boundary
 
 Keep MR_SIAVASH_HUB_AI bound to loopback (default 127.0.0.1). A Telegram client, if intentionally enabled, must use an outbound connection to the local Hub. Do not expose the Hub port publicly, create a public tunnel, or route private Hub credentials through the public MR_SIAVASH_AI Gateway.
