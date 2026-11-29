@@ -2380,7 +2380,7 @@ def get_telegram_agent_plan_execution_evidence(
                     "task_id": binding.task_id,
                     "status": "unknown",
                     "reason_code": "worker_result_unavailable",
-                    "execution_status": task.status.value,
+                    "execution_status": "unknown",
                     "task_status": task.status.value,
                     "attempt_count": None,
                 })
