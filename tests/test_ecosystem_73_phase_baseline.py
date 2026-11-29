@@ -171,7 +171,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "9 queued checks and 2 cancelled duplicate scans" in g6
     assert "HUB #683 passed 14/14" in g7
     assert "PR #36 merged" in g7
-    assert "PR #670 on HOLD" in risks
+    assert "keep #670 on HOLD" in risks
     assert "Default accountable owner:" in g10
     assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
     assert "X0–X23 registry PR #696 is proposed only" in g11
