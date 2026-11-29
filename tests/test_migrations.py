@@ -1761,3 +1761,49 @@ def test_v62_creates_owner_scoped_jurisdiction_policy_store(tmp_path):
                 )""",
                 ("a" * 64,),
             )
+
+
+
+def test_v62_upgrades_v61_database_without_changing_existing_ml_records(
+    tmp_path, monkeypatch
+):
+    from mrhub.infrastructure import migrations as migrations_module
+
+    database_path = tmp_path / "regional-policy-upgrade.sqlite3"
+    connection = connect(database_path)
+    complete_migrations = migrations_module.MIGRATIONS
+    migrations_v61 = tuple(item for item in complete_migrations if item.version <= 61)
+    monkeypatch.setattr(migrations_module, "MIGRATIONS", migrations_v61)
+    assert SchemaMigrator(connection).migrate()[-1] == 61
+
+    connection.execute(
+        """INSERT INTO auth_users (
+            user_id, username, salt, password_hash, created_at
+        ) VALUES ('owner-1', 'owner-one', 'salt', 'hash',
+                  '2026-11-29T00:00:00+00:00')"""
+    )
+    connection.execute(
+        """INSERT INTO ml_datasets (
+            dataset_id, owner_user_id, name, version, source_kind,
+            license_id, provenance_note, content_sha256, record_count,
+            created_at, updated_at
+        ) VALUES (
+            'dataset-1', 'owner-1', 'legacy-dataset', 'v1', 'synthetic',
+            'license:synthetic', 'legacy record preserved', ?, 1,
+            '2026-11-29T00:00:00+00:00', '2026-11-29T00:00:00+00:00'
+        )""",
+        ("b" * 64,),
+    )
+    connection.commit()
+
+    monkeypatch.setattr(migrations_module, "MIGRATIONS", complete_migrations)
+    assert SchemaMigrator(connection).migrate() == [62]
+    preserved = connection.execute(
+        """SELECT owner_user_id, name, version, content_sha256
+           FROM ml_datasets WHERE dataset_id = 'dataset-1'"""
+    ).fetchone()
+    assert tuple(preserved) == ("owner-1", "legacy-dataset", "v1", "b" * 64)
+    assert connection.execute(
+        "SELECT MAX(version) FROM schema_migrations"
+    ).fetchone()[0] == 62
+    connection.close()
