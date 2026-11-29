@@ -422,16 +422,20 @@ def autonomy_assessment_for_cross_project_evidence(
     producers: set[EvidenceProducer] = set()
     source_projects: set[str] = set()
     for envelope, authenticated_product in evidence:
+        try:
+            producer_verified = verify_authenticated_producer(
+                envelope,
+                authenticated_product=authenticated_product,
+                now=current,
+            )
+        except (TypeError, ValueError):
+            return assess_autonomy(prior_evidence)
         if (
             envelope.evidence_type is not EcosystemEvidenceType.CROSS_PROJECT_COORDINATION
             or envelope.owner_scope != authenticated_owner_scope
             or envelope.related_project_scope != expected_project_scope
             or envelope.project_scope == expected_project_scope
-            or not verify_authenticated_producer(
-                envelope,
-                authenticated_product=authenticated_product,
-                now=current,
-            )
+            or not producer_verified
         ):
             return assess_autonomy(prior_evidence)
         accepted.append(envelope)
