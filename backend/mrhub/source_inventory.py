@@ -247,7 +247,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         report = build_source_inventory(args.root, max_hash_bytes=args.max_hash_bytes)
         output = args.output.expanduser()
-        output.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            output.parent.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise InventoryError(f"Cannot create inventory directory '{output.parent}': {exc}") from exc
         try:
             with output.open("x", encoding="utf-8", newline="\n") as stream:
                 json.dump(report, stream, ensure_ascii=False, indent=2)
