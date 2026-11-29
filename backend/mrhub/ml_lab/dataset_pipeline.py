@@ -122,9 +122,9 @@ def inspect_jsonl(
                     raise DatasetInspectionError(
                         f"invalid UTF-8 JSON at line {line_number}"
                     ) from exc
-                if not isinstance(record, dict):
+                if not isinstance(record, dict) or not record:
                     raise DatasetInspectionError(
-                        f"record at line {line_number} must be a JSON object"
+                        f"record at line {line_number} must be a non-empty JSON object"
                     )
                 record_digest = hashlib.sha256(raw_line.rstrip(b"\\r\\n")).digest()
                 if record_digest in seen_record_hashes:
