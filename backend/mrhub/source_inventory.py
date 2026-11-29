@@ -51,7 +51,20 @@ def _sha256(path: Path) -> str:
 def _walk(root: Path):
     # Prune excluded directories before descent; filtering yielded paths alone
     # would still traverse huge node_modules, .git and build trees.
-    for current, directories, filenames in os.walk(root, topdown=True, followlinks=False):
+    # os.walk silently skips unreadable directories unless onerror is supplied;
+    # an incomplete provenance inventory must fail rather than look complete.
+    def raise_walk_error(error: OSError) -> None:
+        failed_path = error.filename or root
+        raise InventoryError(
+            f"Cannot traverse source tree at '{failed_path}': {error}"
+        ) from error
+
+    for current, directories, filenames in os.walk(
+        root,
+        topdown=True,
+        onerror=raise_walk_error,
+        followlinks=False,
+    ):
         current_path = Path(current)
         directories[:] = sorted(
             name for name in directories
