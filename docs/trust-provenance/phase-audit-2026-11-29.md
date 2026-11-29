@@ -16,7 +16,7 @@
 
 Since the initial baseline was captured, HUB main advanced through two unsigned commits: `a5a451e83032df8038fcc600097adb4f03522246` added `backend/mrhub/security/autonomy_evidence.py` (102 lines), then `479d5e26f4287638ddee349e2fff95c4bf0ad033` reverted that file (102 deletions). The file is absent from the current main tree. The current HUB head is therefore the unsigned revert commit, not the earlier verified baseline. These commits are recorded as historical source movement, not as an accepted autonomy implementation.
 
-GitHub commit verification is not a legal authorship adjudication and does not imply that every commit or release artifact is signed. The HUB, EL_AI, EL_AGENT and MR_SIAVASH_AI provenance PR checks were observed completed successfully. The Trust & Provenance release workflow has been committed but has not yet been dispatched; therefore no actual SBOM/attestation output is claimed.
+GitHub commit verification is not a legal authorship adjudication and does not imply that every commit or release artifact is signed. Exact merged PR-head checks were: HUB #683 14/14 success; EL_AI #164 3/3 success; EL_AGENT #35 4/4 success; Website #323 3 success and 2 deploy-related skips. Skipped deployment workflows are not counted as successful deployments. The Trust & Provenance release workflow has been committed but has not yet been dispatched; therefore no actual SBOM/attestation output is claimed.
 
 ## Phase-by-phase findings
 
