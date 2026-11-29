@@ -21,16 +21,16 @@ A milestone is an outcome and exit gate, not a calendar promise. It can contain 
 
 | Milestone ID | Outcome | Scope / linked work | Status | Entry / dependency | Exit criteria |
 |---|---|---|---|---|---|
-| MS-00 | Canonical four-product portfolio and governance baseline | ADR-0051; G0–G12 baseline; G9/G11/G12 artifacts; PR #639 | ACCEPTED — 2026-11-27 | Owner-defined four-product scope | ADR-0051 and governance baseline merged to HUB main; EL_AI/EL_AGENT/Website entry points aligned; no implied completion of all G0–G12 owner gates |
+| MS-00 | Canonical four-product portfolio and governance baseline | ADR-0051; G0–G12 baseline; G9/G11/G12 artifacts; PR #639; G10/G11 catalogue and post-merge audit PR #679; Trust & Provenance PR #683 | ACCEPTED — 2026-11-27 (portfolio scope); governance evidence expanded 2026-11-29 | Owner-defined four-product scope | ADR-0051 and governance baseline merged to HUB main; EL_AI/EL_AGENT/Website entry points aligned; no implied completion of all G0–G12 owner gates |
 | MS-01 | Repository, requirement and engineering evidence reconciled | WO-GOV-003/004/010/011; G6/G7 baselines; G2/G3 traceability; PR #644 | IN_PROGRESS | MS-00; current source heads from all four repositories | Exact default-branch SHAs recorded; all workflows classified; requirements linked to implementation paths/test IDs; sequence diagrams reconciled with actual contracts; stale historical evidence clearly labeled |
 | MS-02 | HUB planning, evidence and operator core increment | H10 priority/deadline scheduling (#663), WorkOrder revision/evidence binding (#660), owner-scoped task lifecycle (#661), shared root/specialist budget and Kimi request quota (#658/#665), read-only Telegram tool catalogue (#662), specialist coordination (#654), metadata reranking (#655), bounded memory lifecycle stages (#648), memory expiry cleanup (#656), memory lifecycle UI (#653), versioned immutable prompt-template registry and trusted workflow evidence/correction proposals (#652) | IN_PROGRESS | MS-00; identity, API and workflow foundations H0/H7/H8/H11/H12/H16 | Exact-head CI and verifier-negative tests pass for merged slices; first-class owner-column migration/backfill, overdue/SLA notifications, rescheduling/fairness/cancellation, universal provider budgets, full operator console, trusted production evidence-source adapters, the complete negative evidence matrix and cross-product consumer contracts remain independently gated |
 | MS-03 | EL_AI personal-agent and Telegram end-to-end path | E1–E10/E13/E14; durable outbound outbox; Telegram 429 recovery PR #152; guarded Business update opt-in PR #153; pinned HUB hybrid contract sync PR #154; FR-ELAI-01…07; UC-03/04 | IN_PROGRESS — owner/environment gate | HUB scoped API contract; test-bot identity and isolated configuration | Duplicate/update-cursor, confirmed-chunk resume, changed-response quarantine, interrupted/unknown send and bounded 429 retry tests pass in CI; Business updates remain disabled by default and require explicit owner opt-in on local polling; semantic goal-satisfaction/evidence-quality evaluation, the bridge from EL_AI TaskPlan steps to HUB's persisted WorkOrder verifier, and full tool invocation remain open; controlled live test-bot round trip and secret/revocation acceptance remain owner/environment gates |
 | MS-04 | EL_AGENT independent Windows/Android acceptance | D0–D14; FR-AGENT-01…07; UC-05/06/07 | IN_PROGRESS — device gate | Stable local policy, packaging and device matrix; optional HUB pairing must not be a core dependency | Offline/local core acceptance with network/HUB disabled; Windows and supported Android physical-device install/permission/session/recovery checks; package provenance, rollback and support runbook |
 | MS-05 | Public Website quality and release readiness | A0–A14; FR-WEB-01…06; UC-08/09/10 | IN_PROGRESS — release gate | Public/private boundary and static/Gateway build contracts | Responsive/RTL/accessibility and browser acceptance; public Gateway negative isolation tests; data/consent/retention acceptance; current Preview/Production/D1 readback and backup/rollback approval before production mutation |
-| MS-06 | Cross-product contract and security integration | X1–X10; FR-X-01…04; NFR-SEC/PRIV/REL/OBS | PLANNED — dependency gated | Producer/consumer schemas and identity owners from MS-02…MS-05 | Producer and consumer contract suites pass on exact SHAs; identity/scope/revocation, idempotency, timeout, error envelope, correlation and public/private boundaries verified across all enabled integrations |
+| MS-06 | Cross-product contract and security integration | Active scope X1–X10; FR-X-01…04; NFR-SEC/PRIV/REL/OBS | PLANNED — dependency gated | Producer/consumer schemas and identity owners from MS-02…MS-05; draft X0–X23 registry PR #696 is proposed only and requires scope reconciliation/owner approval | Producer and consumer contract suites pass on exact SHAs; identity/scope/revocation, idempotency, timeout, error envelope, correlation and public/private boundaries verified across all enabled integrations |
 | MS-07 | Portfolio release and operating readiness | H19, E14, D14, A14, X10; G11/G12; WO-GOV-002/008 | OWNER GATE | MS-01…MS-06 accepted; named release operators and authorized environments | Required branch rules verified; operational owners/runbooks/alerts/backup restore/incident/rollback accepted; legal/privacy and provider-cost decisions recorded; only then authorize release candidates |
 
-## 3. Current evidence checkpoint — 2026-11-29
+## 3. Historical evidence checkpoint — 2026-11-29 (pre-governance merge)
 
 This checkpoint records GitHub source/tree and exact-head Actions evidence observed on 2026-11-29. It is not a live cloud/provider, Telegram test-bot or physical-device acceptance report. The HUB and EL_AI checks listed below were still running/queued at observation time.
 
@@ -67,6 +67,29 @@ This checkpoint records GitHub source/tree and exact-head Actions evidence obser
 - All four `main` branches returned `protected=false`; required-check enforcement and PR review policy remain owner/admin actions.
 - HUB PRs #675, #676 and #677 are V6.1 documentation proposals, not accepted changes to the canonical 76-phase baseline or G0–G12 status. HUB PR #670 proposes a scope change that conflicts with ADR-0051 and remains on HOLD.
 - No Render provisioning, Cloudflare Worker/D1 mutation, secret/access-policy change, live Telegram activation/message, physical-device operation or production-data mutation is claimed by this checkpoint.
+
+## 3.1 Post-merge exact-main checkpoint — 2026-11-29
+
+This snapshot supersedes the historical source identities above for current-main reporting. It was re-read after HUB PR #679 and the subsequent current-main commits. All four recursive trees returned `truncated=false`; blob and workflow counts are derived from those exact trees. Check-run states are point-in-time and queued checks are not PASS.
+
+| Product | Exact `main` SHA | Blob files | Workflow files | Exact-head check-runs |
+|---|---|---:|---:|---|
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 1 success; 9 queued; 2 cancelled duplicate scans |
+| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 4 | 7 success; 1 queued |
+| EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | 91 | 4 | 6/6 success |
+| MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | 198 | 8 | 8/8 success |
+
+Merged PR-head validation is recorded separately: HUB #679 13/13 and #683 14/14; EL_AI #164 3/3; EL_AGENT #35 4/4 and #36 6/6; Website #323 3 successful checks and 2 deploy-related skips. These PR-head results do not replace current-main check states.
+
+HUB `main` includes the governance audit and portfolio controls from #679 and the Trust & Provenance implementation from #683. Its latest commit is an unsigned revert that removed an accidentally committed, unreviewed autonomy-evidence module; that module is absent from current `main` and is not treated as an accepted implementation. The current exact-main Actions still had queued checks at this observation.
+
+The last successful branch metadata snapshot recorded all four default branches as `protected=false`. A fresh admin-only branch-protection read was unavailable to this integration (403); repository owner/admin read-back remains required. No live Telegram, physical-device, cloud control-plane, production, legal or cost acceptance is inferred from CI.
+
+### Current proposal boundaries
+
+- HUB PR #670 remains an unaccepted proposal conflicting with ADR-0051 and is on HOLD.
+- HUB PR #696 is a draft proposal for X0–X23 registries; it must be reconciled with the active X1–X10 inventory and explicitly approved before changing MS-06 scope.
+- HUB PRs #675–#677 remain V6.1 proposals; they do not supersede the accepted four-product architecture or mark governance phases complete.
 
 ## 4. Dependency graph and execution sequence
 
