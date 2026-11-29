@@ -164,18 +164,22 @@ It provides:
 
 This first slice is not wired to an API or execution endpoint and does not persist or distribute regional profiles. It does not contain country-specific legal rules, infer legal bases, select providers, move data, or establish that any country is approved. Profiles may be populated only from reviewed requirements and accountable evidence. Persistence, owner-scoped approval, audit integration, key/secret governance, API integration and cross-product consumers are separate follow-up Work Orders.
 
-## 7. Delivery sequence and Work Orders
+## 7. Delivery tracks and Work Order mapping
 
-| Work Order | Scope | Phase coverage | Initial status | Exit evidence |
+The following `GT-` identifiers are planning tracks, not formal G11 Work Orders. The single authoritative Work Order lifecycle remains in the [G11 Work Order Registry](../management/ECOSYSTEM_WORK_ORDERS.md). Formal Work Orders must have one owning repository and one bounded outcome.
+
+| Track | Scope | Phase coverage | Current state | Exit evidence |
 |---|---|---|---|---|
-| WO-GLOBAL-001 | W0–W15 registry, ownership/dependency map and acceptance definitions | W0–W15 | IN_PROGRESS | Reviewed phase registry, exact identifiers, owners and acceptance mapping |
-| WO-GLOBAL-002 | Regional Policy Engine contract and deterministic fail-closed evaluation | W1, W3, W10, W11 | IN_PROGRESS | Unit/negative tests, strict schemas, review expiry and non-execution guarantees |
-| WO-GLOBAL-003 | Versioned regional profile storage, owner-scoped approval and audit lifecycle | W3, W10, W11 | PLANNED | Migration/backup plan, owner authorization, audit evidence, revocation and recovery tests |
-| WO-GLOBAL-004 | Authenticated evaluation API and consumer contracts | W1, W3, W4, W5, W9 | PLANNED | OpenAPI/schema, authorization, rate-limit, privacy and consumer contract tests |
-| WO-GLOBAL-005 | Product-side regional data controls and integration acceptance | W2–W9, W12 | PLANNED | Separate product-owned acceptance in EL_AI, EL_AGENT and MR_SIAVASH_AI |
-| WO-GLOBAL-006 | Market-specific legal, security, operations and launch readiness | W0, W10–W15 | OWNER / EXTERNAL REVIEW GATE | Qualified legal/security review, named operators, cost approval and market go/no-go |
+| GT-001 | W0–W15 registry, ownership/dependency map and acceptance definitions | W0–W15 | IN REVIEW | Reviewed phase registry, exact identifiers, owners and acceptance mapping |
+| GT-002 | Regional Policy Engine contract and deterministic fail-closed evaluation | W1, W3, W10, W11 | IN REVIEW | Unit/negative tests, strict schemas, review expiry and non-execution guarantees |
+| GT-003 | Versioned regional profile storage, owner-scoped approval and audit lifecycle | W3, W10, W11 | PLANNED | Migration/backup plan, owner authorization, audit evidence, revocation and recovery tests |
+| GT-004 | Authenticated evaluation API and consumer contracts | W1, W3, W4, W5, W9 | PLANNED | OpenAPI/schema, authorization, rate-limit, privacy and consumer contract tests |
+| GT-005 | Product-side regional data controls and integration acceptance | W2–W9, W12 | PLANNED | Separate product-owned Work Orders and acceptance in EL_AI, EL_AGENT and MR_SIAVASH_AI |
+| GT-006 | Market-specific legal, security, operations and launch readiness | W0, W10–W15 | OWNER / EXTERNAL REVIEW GATE | Qualified legal/security review, named operators, cost approval and market go/no-go |
 
-Each Work Order has one implementation repository. Cross-product work uses linked product-owned Work Orders with a shared integration reference. HUB must not edit another product's implementation.
+Track identifiers support sequencing only; they do not replace stable Work Order IDs or phase status. GT-005 must split into linked Work Orders owned by the relevant product repositories before implementation. Each formal Work Order is recorded in G11. Cross-product work uses linked product-owned Work Orders with a shared integration reference. HUB must not edit another product's implementation.
+
+The current coordinating Work Order is **WO-GOV-013**, recorded in G11. It covers the initial HUB-owned W0–W15 baseline and Regional Policy Engine contract only. It does not make the later tracks IN_PROGRESS or accept any market.
 
 ## 8. Definition of Done
 
