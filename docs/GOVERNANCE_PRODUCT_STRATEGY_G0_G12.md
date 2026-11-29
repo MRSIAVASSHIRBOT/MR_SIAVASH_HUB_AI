@@ -159,7 +159,7 @@ The technical inventory contains 21 HUB phases (H0–H20), 15 EL_AI phases (E0�
 
 ## 6. Pre-merge repository and CI baseline — observed 2026-11-29
 
-This is the exact-mainline source/tree/Actions snapshot for the four canonical products, collected before this governance audit PR merges. The subsequent governance merge will advance HUB `main` to a new SHA; post-merge CI for that new SHA must be read separately. This snapshot does not establish live service, Telegram, Cloudflare Worker/D1, paid infrastructure or physical-device acceptance.
+This is the historical exact-mainline source/tree/Actions snapshot for the four canonical products, collected before the governance PRs merged. It is retained for audit history only. The current post-merge source identities and Actions evidence are recorded in Section 6.1. Neither snapshot establishes live service, Telegram, Cloudflare Worker/D1, paid infrastructure or physical-device acceptance.
 
 | Repository | Exact `main` SHA | Recursive tree blobs | Exact-head Actions |
 |---|---|---:|---:|
@@ -184,6 +184,30 @@ Exact workflow evidence is available from the [HUB](https://github.com/MRSIAVASS
 ### Historical exact-main source/CI checkpoint — 2026-11-27
 
 The earlier table below is retained as a dated historical record. It is not the current repository baseline and must not be used for release decisions.
+
+## 6.1 Post-merge four-product source and CI read-back — 2026-11-29
+
+All six G0–G12 / G7 / Trust & Provenance PRs in the current execution set are merged:
+
+- HUB Trust & Provenance core: [#683](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/683) merged 2026-11-29 12:35:58Z.
+- HUB G0–G12 governance and traceability: [#679](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/679) merged 2026-11-29 12:45:18Z.
+- EL_AGENT G7 CI controls: [#36](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/36) merged 2026-11-29 12:35:22Z.
+- EL_AI Trust & Provenance consumer integration: [#164](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/164) merged 2026-11-29 12:38:14Z.
+- EL_AGENT Trust & Provenance consumer integration: [#35](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/35) merged 2026-11-29 12:45:22Z.
+- MR_SIAVASH_AI four-product dashboard and Trust & Provenance integration: [#323](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/323) merged 2026-11-29 12:55:27Z.
+
+| Product | Current main SHA | Recursive blobs | Exact-main Actions state at last read |
+|---|---|---:|---|
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 1 completed success; 9 queued (incomplete) |
+| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 7 completed success; 1 Python 3.12 job queued |
+| EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 91 | 6/6 completed success |
+| MR_SIAVASH_AI | bcd5549c40b29f968ec73b657e8326cca28f2ae3 | 198 | 8/8 completed success |
+
+A subsequent HUB change added the governed ML research metadata registry (PR #682, migration version 61). A later direct commit briefly added `backend/mrhub/security/autonomy_evidence.py` without a reviewable PR; a follow-up revert removed exactly that one file. The four-product governance documents and Trust & Provenance core remain present on current HUB main. The current HUB main CI was queued at the last read and must complete before the latest head is considered green.
+
+All four current main branches contain `.github/CODEOWNERS` and route ownership to `@MRSIAVASSHIRBOT`. A fresh metadata read still returned `protected=false` for all four; branch rules/required checks have not been enforced. These post-merge source/CI observations do not close owner, legal, device, live Telegram, production, backup/restore or independent-security-assurance gates.
+
+**G0–G12 are not collectively complete.** The phase table above remains evidence-based: G2/G3 have complete path-level catalogue coverage but still need exact test-run and product-owner acceptance; G5/G7 retain review-control gaps; G6 remains PARTIAL; G12 remains OWNER ACTION REQUIRED.
 
 ## 7. G9 risk summary — detailed register is authoritative
 
