@@ -87,7 +87,7 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 6. **Required check policy:** workflow existence does not make a check mandatory. Admin read-back of protected-branch rules and exact required check names remains outstanding.
 7. **Named maintainers:** RACI records `@MRSIAVASSHIRBOT` as primary owner/maintainer account across all four products. Deputies, an independent security reviewer and environment-specific release operators remain unassigned or unverified.
 
-## 5.1 Post-merge exact-main verification — 2026-11-29
+## 5. Current post-merge exact-main verification — 2026-11-29
 
 | Repository | Current main SHA | Exact-main Actions state | Merge / acceptance status |
 |---|---|---|---|
@@ -107,7 +107,11 @@ CODEOWNERS read-back exists on all four main branches. A separate post-merge rep
 - Link each mandatory standard to a workflow file and exact run evidence on the current candidate.
 - Re-review the matrix after material CI/toolchain changes.
 
-## 5.1 Candidate PR verification snapshot — 2026-11-29
+## 6. Historical PR verification snapshot — pre-merge 2026-11-29
+
+The following table records what was observed on the candidate PR heads before merge. It is retained for audit history only. The current mainline merge and post-merge CI status is in Section 5; do not use this historical table as a current PR or release gate.
+
+| Repository / control | Candidate PR | Last observed exact-head checks | Remaining merge gate |
 
 | Repository / control | Candidate PR | Last observed exact-head checks | Remaining merge gate |
 |---|---|---|---|
@@ -118,10 +122,10 @@ CODEOWNERS read-back exists on all four main branches. A separate post-merge rep
 | EL_AGENT Trust & Provenance consumer docs | [#35](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/35) | 4/4 success | Wait for HUB core #683 and keep the same provider contract revision |
 | Website Trust & Provenance and checkout credential regression | [#323](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/323) | 3 successful, 2 skipped on the latest observed run | Test passed on exact head; skipped deploy workflows are not release evidence |
 
-Until effective branch rules, independent review and applicable exact-head checks are enforced and verified, G7 remains PARTIAL.
+The PR-specific gates above were closed by merge. G7 remains PARTIAL until enforced branch rules, independent review, reproducible dependency inputs and the required assurance checks are in place.
 
 
-## 6. Pre-governance-merge exact-main evidence refresh — 2026-11-29
+## 7. Historical pre-governance-merge exact-main checkpoint — 2026-11-29
 
 | Product | Exact `main` SHA | Exact-head Actions observed |
 |---|---|---:|
@@ -130,6 +134,6 @@ Until effective branch rules, independent review and applicable exact-head check
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 5/5 successful |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 8/8 successful |
 
-All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exact-head CI was complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. The governance merge will advance HUB `main`; that new SHA requires its own post-merge CI read. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
+All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exact-head CI was complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. The governance and product PRs subsequently advanced all four default branches. Current post-merge SHAs and check states are recorded in Section 5 above. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
 
 Previously recorded standards gaps remain active: owner/admin rulesets and required-check read-back are unavailable; independent security assurance and deputies are not assigned; dependency lock/reproducibility strategy remains open; Website's full accessibility/E2E inventory still needs exact path/test mapping; and physical-device acceptance remains separate from hosted Android CI.
