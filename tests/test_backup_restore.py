@@ -1,6 +1,5 @@
 import hashlib
 import json
-import shutil
 import sqlite3
 from pathlib import Path
 
@@ -340,7 +339,12 @@ def test_clean_destination_restore_recovers_database_and_media_asset(
 
     from mrhub.config import get_settings
     from mrhub.main import create_app
-    from mrhub.operations.backup import verify_media_assets
+    from mrhub.operations.backup import (
+        backup_media_assets,
+        restore_media_assets,
+        verify_media_assets,
+        verify_media_backup,
+    )
 
     source_dir = tmp_path / "source"
     source_dir.mkdir()
@@ -388,7 +392,19 @@ def test_clean_destination_restore_recovers_database_and_media_asset(
     restored_database = restored_dir / "hub.sqlite3"
     result = restore_database(backup, restored_database)
     assert result["restored"] is True
-    shutil.copytree(source_dir / "content_assets", restored_dir / "content_assets")
+    media_backup = tmp_path / "recovery-media"
+    media_manifest = backup_media_assets(source_database, media_backup)
+    assert media_manifest["ok"] is True
+    assert media_manifest["asset_count"] == 1
+    media_verification = verify_media_backup(media_backup)
+    assert media_verification["ok"] is True
+    assert media_verification["verified_assets"] == 1
+
+    media_restore = restore_media_assets(
+        media_backup, restored_dir / "content_assets"
+    )
+    assert media_restore["restored"] is True
+    assert media_restore["destination_overwritten"] is False
 
     verification = verify_media_assets(restored_database)
     assert verification["ok"] is True
