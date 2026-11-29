@@ -1,7 +1,6 @@
 import re
 from pathlib import Path
 
-
 ROADMAP = (
     Path(__file__).resolve().parents[1]
     / "docs"
