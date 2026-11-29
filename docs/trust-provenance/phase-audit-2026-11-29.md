@@ -9,12 +9,12 @@
 
 | Product | Main SHA observed | Latest commit signature | Provenance PR |
 |---|---|---|---|
-| HUB | `a6f54c2ff403b7707da2f1cbe46ab3e6bf2cead9` | Verified, reason valid | [#683](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/683), merged as `541f613fb841c428c2e8662dcd3f250dd9e7e350` |
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | Unverified, unsigned (latest revert commit) | [#683](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/683), merged as `541f613fb841c428c2e8662dcd3f250dd9e7e350` |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | Verified, reason valid; latest head is Dependabot | [#164](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/164), merged as `80d911d34266c93419bac97691a12d7aa713a280` |
 | EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | Verified, reason valid | [#35](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/35), merged as `8c196cff7b1c4b696b81a3c5d578272f477b6401` |
 | MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | Verified, reason valid | [#323](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/323), merged as `bcd5549c40b29f968ec73b657e8326cca28f2ae3` |
 
-GitHub commit verification is not a legal authorship adjudication and does not imply that every commit or release artifact is signed. The HUB, EL_AI, EL_AGENT and MR_SIAVASH_AI provenance PR checks were observed completed successfully. The Trust & Provenance release workflow has been committed but has not yet been dispatched; therefore no actual SBOM/attestation output is claimed.
+Since the initial baseline was captured, HUB main advanced through two unsigned commits: `a5a451e83032df8038fcc600097adb4f03522246` added `backend/mrhub/security/autonomy_evidence.py` (102 lines), then `479d5e26f4287638ddee349e2fff95c4bf0ad033` reverted that file (102 deletions). The file is absent from the current main tree. The current HUB head is therefore the unsigned revert commit, not the earlier verified baseline. These commits are recorded as historical source movement, not as an accepted autonomy implementation.\n\nGitHub commit verification is not a legal authorship adjudication and does not imply that every commit or release artifact is signed. The HUB, EL_AI, EL_AGENT and MR_SIAVASH_AI provenance PR checks were observed completed successfully. The Trust & Provenance release workflow has been committed but has not yet been dispatched; therefore no actual SBOM/attestation output is claimed.
 
 ## Phase-by-phase findings
 
