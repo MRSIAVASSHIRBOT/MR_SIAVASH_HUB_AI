@@ -107,7 +107,7 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
         "8c196cff7b1c4b696b81a3c5d578272f477b6401",
-        "bcd5549c40b29f968ec73b657e8326cca28f2ae3",
+        "a0a859b92658c59dc11696cd2373f8636a5e5873",
     ):
         assert sha in section
 
@@ -147,11 +147,11 @@ def test_g6_post_merge_snapshot_records_current_exact_main_heads() -> None:
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
         "8c196cff7b1c4b696b81a3c5d578272f477b6401",
-        "bcd5549c40b29f968ec73b657e8326cca28f2ae3",
+        "a0a859b92658c59dc11696cd2373f8636a5e5873",
     ):
         assert sha in baseline
-    assert "1 success; 9 queued; 2 cancelled duplicate scans" in baseline
-    assert "7 success; 1 queued" in baseline
+    assert "5 success; 1 in progress; 4 queued; 3 cancelled" in baseline
+    assert "8 success; 2 queued" in baseline
 
 def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     """Guard the G5-G12 evidence refresh and keep proposals separate from accepted scope."""
@@ -166,7 +166,7 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     adr_index = (docs / "architecture" / "ADR_INDEX.md").read_text(encoding="utf-8")
     work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
 
-    assert "1 success; 9 queued; 2 cancelled duplicate scans" in audit
+    assert "5 success; 1 in progress; 4 queued; 3 cancelled" in audit
     assert "| HUB |" in audit and "| EL_AGENT |" in audit
     assert "62282a88ba8c772482d272621296815c01d6587e" in raci
     assert "fb230fe9746167dfe27540d92ca0ac7506221e15" in raci
@@ -177,6 +177,8 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     assert "Default accountable owner:" in g10
     assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
     assert "X0–X23 registry PR #696 is proposed only" in g11
+    assert "a0a859b92658c59dc11696cd2373f8636a5e5873" in g11
+    assert "Website main includes A11 agent/task dashboard readiness PR #333" in g11
     assert "PR #3" in adr_index and "PR #15" in adr_index and "PR #4" in adr_index
     assert "PR #627" in adr_index and "PR #634" in adr_index
     assert "PR #639" in adr_index and "Issue #512" in adr_index
