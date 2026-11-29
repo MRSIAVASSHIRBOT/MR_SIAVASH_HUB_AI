@@ -51,14 +51,14 @@
       "project": "MR_SIAVASH_AI",
       "repository": "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI",
       "default_branch": "main",
-      "commit_sha": "1b91c6737565d9b83f1905e0fbfb0bbebc0631db",
+      "commit_sha": "65dfc5b693280c752e5a2aebe0b6a82421917fcc",
       "latest_commit_author_declared": "✨MR_SIAVASH_IR_BOT✨",
       "github_commit_signature_verified": true,
       "verification_reason": "valid",
-      "observed_at": "2026-11-29T14:21:09.413Z",
+      "observed_at": "2026-11-29T14:26:31.469Z",
       "limitations": [
         "Only the observed head commit is recorded.",
-        "PR #338 is a read-only Cloudflare control-plane snapshot; active Worker source SHA and D1 migration state remain unverified."
+        "PR #338 readback is a control-plane snapshot; active Worker source SHA and D1 migration state remain unverified. PR #339 extends semantic tokens but does not close production-readiness gates."
       ]
     }
   ],
