@@ -45,7 +45,7 @@ def test_inspector_accepts_clean_jsonl_and_required_fields(tmp_path):
         ('[]\n', "non-empty JSON object"),
         ('{}\n', "non-empty JSON object"),
         ('{"a":1}\n\n', "blank line"),
-        ('{"a":1', "invalid UTF-8 JSON"),
+        ('{"a":1', "invalid or excessively nested JSON"),
         ('', "no records"),
     ],
 )
@@ -54,6 +54,14 @@ def test_inspector_rejects_malformed_or_ambiguous_jsonl(tmp_path, payload, messa
     source.write_text(payload, encoding="utf-8")
 
     with pytest.raises(DatasetInspectionError, match=message):
+        inspect_jsonl(source)
+
+
+def test_inspector_rejects_excessively_nested_json(tmp_path):
+    source = tmp_path / "deep.jsonl"
+    source.write_text("[" * 1500 + "0" + "]" * 1500 + "\\n", encoding="utf-8")
+
+    with pytest.raises(DatasetInspectionError, match="excessively nested JSON"):
         inspect_jsonl(source)
 
 
