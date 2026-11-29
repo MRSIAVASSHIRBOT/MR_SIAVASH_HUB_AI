@@ -34,6 +34,9 @@ ModelId = Annotated[
     str,
     Field(min_length=2, max_length=120, pattern=r"^[a-z][a-z0-9_.:/-]*$", strict=True),
 ]
+PurposeId = Annotated[
+    str, Field(min_length=3, max_length=80, pattern=r"^[a-z][a-z0-9-]*$", strict=True)
+]
 
 
 class DataClassification(StrEnum):
@@ -61,6 +64,12 @@ class RegionalPolicyReason(StrEnum):
     POLICY_CHECKS_PASSED = "policy_checks_passed"
     UNKNOWN_SOURCE_REGION = "unknown_source_region"
     UNKNOWN_DESTINATION_REGION = "unknown_destination_region"
+    SOURCE_JURISDICTION_NOT_IN_PROFILE = "source_jurisdiction_not_in_profile"
+    DESTINATION_JURISDICTION_NOT_IN_PROFILE = "destination_jurisdiction_not_in_profile"
+    CROSS_JURISDICTION_NOT_ALLOWED = "cross_jurisdiction_not_allowed"
+    PURPOSE_NOT_ALLOWED = "purpose_not_allowed"
+    SOURCE_REVIEW_NOT_EFFECTIVE = "source_review_not_effective"
+    DESTINATION_REVIEW_NOT_EFFECTIVE = "destination_review_not_effective"
     SOURCE_REVIEW_REQUIRED = "source_review_required"
     DESTINATION_REVIEW_REQUIRED = "destination_review_required"
     SOURCE_REVIEW_EXPIRED = "source_review_expired"
@@ -105,6 +114,13 @@ class RegionProfile(BaseModel):
     allowed_outbound_regions: frozenset[RegionId] = Field(
         default_factory=frozenset, max_length=64
     )
+    allowed_inbound_jurisdictions: frozenset[JurisdictionId] = Field(
+        default_factory=frozenset, max_length=64
+    )
+    allowed_outbound_jurisdictions: frozenset[JurisdictionId] = Field(
+        default_factory=frozenset, max_length=64
+    )
+    allowed_purposes: frozenset[PurposeId] = Field(default_factory=frozenset, max_length=64)
     allowed_providers: frozenset[ProviderId] = Field(default_factory=frozenset, max_length=64)
     allowed_models: frozenset[ModelId] = Field(default_factory=frozenset, max_length=256)
 
@@ -144,17 +160,12 @@ class RegionalTransferRequest(BaseModel):
 
     source_region: RegionId
     destination_region: RegionId
+    source_jurisdiction: JurisdictionId
+    destination_jurisdiction: JurisdictionId
     data_classification: DataClassification
-    purpose: str = Field(min_length=3, max_length=160, strict=True)
+    purpose: PurposeId
     provider_id: ProviderId
     model_id: ModelId
-
-    @field_validator("purpose")
-    @classmethod
-    def reject_blank_purpose(cls, value: str) -> str:
-        if not value.strip():
-            raise ValueError("purpose must not be blank")
-        return value
 
 
 class RegionalPolicyResult(BaseModel):
@@ -166,6 +177,8 @@ class RegionalPolicyResult(BaseModel):
     reason: RegionalPolicyReason
     source_region: str
     destination_region: str
+    source_jurisdiction: str
+    destination_jurisdiction: str
     policy_versions: tuple[str, ...] = ()
     evaluated_at: datetime
     evaluation_only: Literal[True] = True
@@ -214,6 +227,17 @@ class RegionalPolicyEngine:
         profiles = (source,) if source.region_id == destination.region_id else (source, destination)
         versions = tuple(profile.policy_version for profile in profiles)
 
+        if request.source_jurisdiction not in source.jurisdictions:
+            return self._result(
+                request, RegionalPolicyDecision.DENY,
+                RegionalPolicyReason.SOURCE_JURISDICTION_NOT_IN_PROFILE, now, versions,
+            )
+        if request.destination_jurisdiction not in destination.jurisdictions:
+            return self._result(
+                request, RegionalPolicyDecision.DENY,
+                RegionalPolicyReason.DESTINATION_JURISDICTION_NOT_IN_PROFILE, now, versions,
+            )
+
         for index, profile in enumerate(profiles):
             role = "source" if index == 0 else "destination"
             if profile.review_status is RegionReviewStatus.SUSPENDED:
@@ -230,6 +254,15 @@ class RegionalPolicyEngine:
                     RegionalPolicyReason.SOURCE_REVIEW_REQUIRED
                     if role == "source"
                     else RegionalPolicyReason.DESTINATION_REVIEW_REQUIRED
+                )
+                return self._result(
+                    request, RegionalPolicyDecision.REQUIRE_REVIEW, reason, now, versions
+                )
+            if profile.reviewed_at is None or profile.reviewed_at > now:
+                reason = (
+                    RegionalPolicyReason.SOURCE_REVIEW_NOT_EFFECTIVE
+                    if role == "source"
+                    else RegionalPolicyReason.DESTINATION_REVIEW_NOT_EFFECTIVE
                 )
                 return self._result(
                     request, RegionalPolicyDecision.REQUIRE_REVIEW, reason, now, versions
@@ -253,8 +286,21 @@ class RegionalPolicyEngine:
                 RegionalPolicyReason.CROSS_BORDER_NOT_ALLOWED, now, versions,
             )
 
+        if request.source_jurisdiction != request.destination_jurisdiction and (
+            request.destination_jurisdiction not in source.allowed_outbound_jurisdictions
+            or request.source_jurisdiction not in destination.allowed_inbound_jurisdictions
+        ):
+            return self._result(
+                request, RegionalPolicyDecision.DENY,
+                RegionalPolicyReason.CROSS_JURISDICTION_NOT_ALLOWED, now, versions,
+            )
+
         for profile in profiles:
             checks = (
+                (
+                    request.purpose in profile.allowed_purposes,
+                    RegionalPolicyReason.PURPOSE_NOT_ALLOWED,
+                ),
                 (
                     request.data_classification in profile.allowed_data_classifications,
                     RegionalPolicyReason.DATA_CLASSIFICATION_NOT_ALLOWED,
@@ -292,6 +338,8 @@ class RegionalPolicyEngine:
             reason=reason,
             source_region=request.source_region,
             destination_region=request.destination_region,
+            source_jurisdiction=request.source_jurisdiction,
+            destination_jurisdiction=request.destination_jurisdiction,
             policy_versions=policy_versions,
             evaluated_at=evaluated_at,
         )
