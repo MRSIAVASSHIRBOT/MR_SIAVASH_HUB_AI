@@ -1631,6 +1631,173 @@ MIGRATIONS = (
              "ON tasks(status, priority, deadline_at, created_at, task_id)"),
         ),
     ),
+    Migration.build(
+        61,
+        "owner_scoped_governed_ml_research_registry",
+        (
+            """CREATE TABLE ml_datasets (
+                dataset_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 160),
+                version TEXT NOT NULL CHECK (length(version) BETWEEN 1 AND 80),
+                source_kind TEXT NOT NULL CHECK (
+                    source_kind IN ('synthetic', 'public', 'licensed', 'owner_provided')
+                ),
+                source_uri TEXT,
+                license_id TEXT NOT NULL CHECK (length(license_id) BETWEEN 1 AND 160),
+                license_status TEXT NOT NULL DEFAULT 'needs_review' CHECK (
+                    license_status IN ('needs_review', 'approved', 'restricted', 'prohibited')
+                ),
+                license_evidence_ref TEXT,
+                consent_status TEXT NOT NULL DEFAULT 'missing' CHECK (
+                    consent_status IN ('missing', 'documented', 'not_required', 'withdrawn')
+                ),
+                consent_evidence_ref TEXT,
+                provenance_note TEXT NOT NULL CHECK (length(provenance_note) BETWEEN 1 AND 2000),
+                content_sha256 TEXT NOT NULL CHECK (
+                    length(content_sha256) = 64 AND content_sha256 NOT GLOB '*[^0-9a-f]*'
+                ),
+                record_count INTEGER NOT NULL CHECK (record_count >= 0),
+                quality_status TEXT NOT NULL DEFAULT 'not_assessed' CHECK (
+                    quality_status IN ('not_assessed', 'passed', 'failed', 'needs_review')
+                ),
+                lifecycle_status TEXT NOT NULL DEFAULT 'pending_review' CHECK (
+                    lifecycle_status IN ('pending_review', 'approved', 'rejected', 'withdrawn')
+                ),
+                retention_until TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(owner_user_id, name, version),
+                UNIQUE(dataset_id, owner_user_id)
+            )""",
+            "CREATE INDEX idx_ml_datasets_owner_status ON ml_datasets(owner_user_id, lifecycle_status, updated_at)",
+            """CREATE TABLE ml_experiments (
+                experiment_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                phase TEXT NOT NULL CHECK (phase IN (
+                    'ML0', 'ML1', 'ML2', 'ML3', 'ML4', 'ML5', 'ML6', 'ML7', 'ML8',
+                    'ML9', 'ML10', 'ML11', 'ML12', 'ML13', 'ML14', 'ML15', 'ML16', 'ML17'
+                )),
+                experiment_kind TEXT NOT NULL CHECK (experiment_kind IN (
+                    'research', 'pretraining', 'fine_tuning', 'post_training', 'benchmark',
+                    'safety', 'inference', 'architecture', 'tokenizer', 'multilingual', 'multimodal'
+                )),
+                name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 160),
+                hypothesis TEXT NOT NULL CHECK (length(hypothesis) BETWEEN 1 AND 2000),
+                model_ref TEXT,
+                tokenizer_ref TEXT,
+                base_model_sha256 TEXT CHECK (
+                    base_model_sha256 IS NULL OR (
+                        length(base_model_sha256) = 64 AND base_model_sha256 NOT GLOB '*[^0-9a-f]*'
+                    )
+                ),
+                code_revision TEXT,
+                random_seed INTEGER CHECK (random_seed IS NULL OR random_seed BETWEEN 0 AND 2147483647),
+                config_json TEXT NOT NULL,
+                config_sha256 TEXT NOT NULL CHECK (
+                    length(config_sha256) = 64 AND config_sha256 NOT GLOB '*[^0-9a-f]*'
+                ),
+                environment_json TEXT NOT NULL,
+                dataset_snapshot_json TEXT NOT NULL,
+                dataset_snapshot_sha256 TEXT NOT NULL CHECK (
+                    length(dataset_snapshot_sha256) = 64 AND dataset_snapshot_sha256 NOT GLOB '*[^0-9a-f]*'
+                ),
+                status TEXT NOT NULL DEFAULT 'registered' CHECK (
+                    status IN ('registered', 'completed', 'failed', 'blocked')
+                ),
+                metrics_json TEXT,
+                artifact_sha256 TEXT CHECK (
+                    artifact_sha256 IS NULL OR (
+                        length(artifact_sha256) = 64 AND artifact_sha256 NOT GLOB '*[^0-9a-f]*'
+                    )
+                ),
+                created_at TEXT NOT NULL,
+                completed_at TEXT,
+                UNIQUE(experiment_id, owner_user_id)
+            )""",
+            "CREATE INDEX idx_ml_experiments_owner_phase ON ml_experiments(owner_user_id, phase, created_at)",
+            """CREATE TABLE ml_experiment_datasets (
+                experiment_id TEXT NOT NULL,
+                dataset_id TEXT NOT NULL,
+                owner_user_id TEXT NOT NULL,
+                dataset_sha256 TEXT NOT NULL CHECK (
+                    length(dataset_sha256) = 64 AND dataset_sha256 NOT GLOB '*[^0-9a-f]*'
+                ),
+                PRIMARY KEY(experiment_id, dataset_id),
+                FOREIGN KEY(experiment_id, owner_user_id)
+                    REFERENCES ml_experiments(experiment_id, owner_user_id) ON DELETE CASCADE,
+                FOREIGN KEY(dataset_id, owner_user_id)
+                    REFERENCES ml_datasets(dataset_id, owner_user_id) ON DELETE RESTRICT
+            )""",
+            """CREATE TABLE ml_model_artifacts (
+                artifact_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 160),
+                version TEXT NOT NULL CHECK (length(version) BETWEEN 1 AND 80),
+                origin TEXT NOT NULL CHECK (
+                    origin IN ('external', 'base', 'pretrained', 'fine_tuned', 'adapter', 'quantized')
+                ),
+                artifact_sha256 TEXT NOT NULL CHECK (
+                    length(artifact_sha256) = 64 AND artifact_sha256 NOT GLOB '*[^0-9a-f]*'
+                ),
+                model_ref TEXT,
+                tokenizer_ref TEXT,
+                experiment_id TEXT,
+                license_id TEXT NOT NULL CHECK (length(license_id) BETWEEN 1 AND 160),
+                license_status TEXT NOT NULL DEFAULT 'needs_review' CHECK (
+                    license_status IN ('needs_review', 'approved', 'restricted', 'prohibited')
+                ),
+                license_evidence_ref TEXT,
+                evaluation_status TEXT NOT NULL DEFAULT 'not_evaluated' CHECK (
+                    evaluation_status IN ('not_evaluated', 'passed', 'failed')
+                ),
+                evaluation_evidence_ref TEXT,
+                safety_status TEXT NOT NULL DEFAULT 'not_assessed' CHECK (
+                    safety_status IN ('not_assessed', 'passed', 'failed')
+                ),
+                safety_evidence_ref TEXT,
+                lifecycle_status TEXT NOT NULL DEFAULT 'candidate' CHECK (
+                    lifecycle_status IN ('candidate', 'released', 'retired')
+                ),
+                release_evidence_ref TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(owner_user_id, name, version),
+                UNIQUE(artifact_id, owner_user_id),
+                FOREIGN KEY(experiment_id, owner_user_id)
+                    REFERENCES ml_experiments(experiment_id, owner_user_id) ON DELETE RESTRICT
+            )""",
+            "CREATE INDEX idx_ml_artifacts_owner_lifecycle ON ml_model_artifacts(owner_user_id, lifecycle_status, updated_at)",
+            """CREATE TABLE ml_benchmark_results (
+                benchmark_id TEXT PRIMARY KEY,
+                owner_user_id TEXT NOT NULL REFERENCES auth_users(user_id) ON DELETE CASCADE,
+                artifact_id TEXT NOT NULL,
+                dataset_id TEXT NOT NULL,
+                task_name TEXT NOT NULL CHECK (length(task_name) BETWEEN 1 AND 160),
+                metric_name TEXT NOT NULL CHECK (length(metric_name) BETWEEN 1 AND 100),
+                metric_value REAL NOT NULL CHECK (metric_value = metric_value AND metric_value BETWEEN -1000000000000 AND 1000000000000),
+                metric_unit TEXT NOT NULL CHECK (length(metric_unit) BETWEEN 1 AND 40),
+                evaluator_version TEXT NOT NULL CHECK (length(evaluator_version) BETWEEN 1 AND 80),
+                config_sha256 TEXT NOT NULL CHECK (
+                    length(config_sha256) = 64 AND config_sha256 NOT GLOB '*[^0-9a-f]*'
+                ),
+                random_seed INTEGER NOT NULL CHECK (random_seed BETWEEN 0 AND 2147483647),
+                verification_status TEXT NOT NULL DEFAULT 'reported' CHECK (
+                    verification_status IN ('reported', 'verified', 'rejected')
+                ),
+                verification_evidence_ref TEXT,
+                created_at TEXT NOT NULL,
+                verified_at TEXT,
+                FOREIGN KEY(artifact_id, owner_user_id)
+                    REFERENCES ml_model_artifacts(artifact_id, owner_user_id) ON DELETE RESTRICT,
+                FOREIGN KEY(dataset_id, owner_user_id)
+                    REFERENCES ml_datasets(dataset_id, owner_user_id) ON DELETE RESTRICT
+            )""",
+            "CREATE INDEX idx_ml_benchmarks_owner_artifact ON ml_benchmark_results(owner_user_id, artifact_id, verification_status)",
+            "CREATE INDEX idx_ml_benchmarks_owner_dataset ON ml_benchmark_results(owner_user_id, dataset_id, created_at)"
+        ),
+    ),
+
 )
 
 
