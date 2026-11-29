@@ -14,7 +14,6 @@ from mrhub.domain.tasks import TaskRecord
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.jobs.payload_envelope import decrypt_plan_payload
 
-
 KEY = b"p" * 32
 STEP_ONE = "Collect the approved input and record its identifier"
 STEP_TWO = "Review the collected input and map it to the acceptance criterion"
