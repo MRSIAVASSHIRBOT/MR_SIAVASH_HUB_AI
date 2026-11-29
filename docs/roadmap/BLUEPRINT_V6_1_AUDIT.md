@@ -34,6 +34,8 @@ The recomputed expanded count is:
 | F | F0–F18 | 19 |
 | **Total** | | **266** |
 
+A direct parse of the uploaded V6.0 source confirms 266 phase-table rows. The source has 257 distinct raw labels because `L0`–`L8` each appear twice (EL_AGENT and Autonomy); namespacing produces 266 unique canonical IDs. No formal `SEC0`–`SEC27` definition rows are present.
+
 ## 2. Source corrections
 
 | Reported issue | Finding from V6.0 | V6.1 treatment |
@@ -159,5 +161,6 @@ This WorkOrder is consistent with the current expanded H18 crosswalk. Note that 
 |---|---|---|
 | V6.0 | 2026-11-26 | Original national/global blueprint; retained unchanged. |
 | V6.1 draft.1 | 2026-11-29 | Recomputed phase count; namespaced L identifiers; corrected L2/W10/M1 findings; recorded undefined SEC references; separated compact vs expanded portfolios; corrected milestone gaps and N22 global bridge; refreshed GitHub/CI baseline; selected existing #672 as first technical WorkOrder. |
+| V6.1 draft.2 | 2026-11-29 | Refreshed exact HUB main baseline and synchronized draft branches; advanced WO-HUB-001 to IN_PROGRESS with migration 62 and owner/client-scoped binding repository evidence; recorded exact-head CI state and remaining API/EL_AI/verifier gates. |
 
 **Review state: UNDER_REVIEW / NOT_ACCEPTED.** Phase owners must still reconcile detailed dependencies, criteria, risks, evidence and ownership before this becomes the accepted V6.1 baseline.
