@@ -18,6 +18,7 @@ def _envelope(**overrides):
         "producer_product": EvidenceProducer.EL_AI,
         "owner_scope": "owner-123",
         "project_scope": "project-alpha",
+        "related_project_scope": "project-hub",
         "correlation_id": "corr-123",
         "work_order_id": "wo-123",
         "workflow_id": "12345678-1234-4234-8234-123456789abc",
@@ -86,6 +87,7 @@ def test_l5_requires_two_distinct_authenticated_products_and_linked_work_order()
     first, now = _envelope(producer_product=EvidenceProducer.EL_AI)
     second, _ = _envelope(
         producer_product=EvidenceProducer.EL_AGENT,
+        project_scope="project-beta",
         source_ref="hub://evidence/456",
         sha256="b" * 64,
     )
@@ -102,7 +104,7 @@ def test_l5_requires_two_distinct_authenticated_products_and_linked_work_order()
             (second, EvidenceProducer.EL_AGENT),
         ],
         authenticated_owner_scope="owner-123",
-        expected_project_scope="project-alpha",
+        expected_project_scope="project-hub",
         cross_project_grants_verified=True,
         now=now,
     )
