@@ -72,6 +72,7 @@ def _workflow_snapshot(*, status="succeeded", tool_status="succeeded"):
                 "step_id": "step-id-2",
                 "step_key": "tool-1",
                 "step_kind": "safe_tool",
+                "step_name": "text.echo",
                 "status": tool_status,
                 "depends_on": ["step-1"],
                 "input_digest": "b" * 64,
