@@ -275,11 +275,24 @@ Documentation-only change. Verify the changed-path list, namespace count, identi
 
 Repository evidence read for this overlay:
 
-- HUB main: cd166db6188385cffc5b811e8281836364206797 — current source advanced on 2026-11-29; the latest observed 14-check workflow still had Python test jobs in progress during the baseline read.
-- EL_AI main: 1de68a03b9e598c3140a4dda064f2e2207b979bf — latest observed commit added private Telegram notes commands; Todo commands are separately in open PR #159.
-- EL_AGENT main: d98aaff9593b7ffac996e0841c1232bae1dee4df — latest observed commit aligns the standalone D0–D14 portfolio.
-- MR_SIAVASH_AI main: 1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0 — latest observed commit aligns legacy content documentation with canonical phase IDs.
+- HUB main: cd166db6188385cffc5b811e8281836364206797 — 13/14 observed exact-head checks succeeded; one Python 3.12 test remained in progress at the latest readback.
+- EL_AI main: 1de68a03b9e598c3140a4dda064f2e2207b979bf — 5/5 observed exact-head checks succeeded; latest commit added private Telegram notes commands. Todo commands are separately in open PR #159.
+- EL_AGENT main: d98aaff9593b7ffac996e0841c1232bae1dee4df — 5/5 observed exact-head checks succeeded, including the Android debug build; this is not physical-device acceptance.
+- MR_SIAVASH_AI main: 1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0 — 8/8 observed exact-head checks succeeded. A successful Pages workflow is CI evidence, not a fresh independent production-source parity audit.
 - HUB PR #668: open documentation refresh; head 1ac1db62718c3a158e2c7680679fac2cd62d3980; base is older than current HUB main. Some checks passed and multiple checks were cancelled. It is not treated as accepted or merged.
-- HUB main branch metadata reports protected=false; changing that setting requires repository-owner/admin action and remains outside this Work Order.
+- All four default branches reported protected=false in the observed GitHub branch metadata. Enabling rulesets/required checks is the owner/admin responsibility tracked by WO-GOV-002; no branch settings were changed.
+- PR #676 exact-head check snapshot: 2/9 checks succeeded and 7/9 remained in progress at readback; none had failed. PR mergeability was reported true with mergeable_state unstable while checks were running.
 
 This is a source-backed baseline and documentation proposal. It does not establish live Cloudflare/Render state, production deployment parity, a working Telegram bot, physical-device acceptance, legal authorization, or completion of any phase.
+
+
+## 13. Canonical linked references
+
+- [Accepted four-product architecture — ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
+- [Governance and Product Strategy — G0–G12](../GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md)
+- [Compact four-product technical phase inventory](FOUR_PRODUCT_TECHNICAL_PHASES.md)
+- [Extended phase crosswalk](EXTENDED_PHASE_CROSSWALK.md)
+- [Repository baseline — G6](../governance/REPOSITORY_BASELINE_G6.md)
+- [Delivery management standard — G11](../management/DELIVERY_MANAGEMENT_STANDARD.md)
+- [Work Order registry](../management/ECOSYSTEM_WORK_ORDERS.md)
+- [Work Order template](../management/WORK_ORDER_TEMPLATE.md)
