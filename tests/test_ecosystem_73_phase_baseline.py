@@ -171,6 +171,8 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
 
     assert "6 success; 1 in progress; 7 queued; 3 cancelled" in audit
+    assert "6/6 success" in audit
+    assert "8 success; 1 queued" in audit
     assert "| HUB |" in audit and "| EL_AGENT |" in audit
     assert "EL_AGENT PR #37" in audit and "1 commit behind/diverged" in audit
     assert "62282a88ba8c772482d272621296815c01d6587e" in raci
