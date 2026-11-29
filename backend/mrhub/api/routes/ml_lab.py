@@ -137,6 +137,7 @@ def lab_status() -> dict[str, object]:
         "owner": "MR_SIAVASH_HUB_AI",
         "phase_range": ["ML0", "ML17"],
         "metadata_registry": True,
+        "offline_jsonl_dataset_inspection": True,
         "dataset_raw_content_storage": False,
         "training_execution_enabled": False,
         "model_downloads_enabled": False,
