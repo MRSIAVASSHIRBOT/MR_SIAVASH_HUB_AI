@@ -897,3 +897,21 @@ def test_default_task_scheduling_metadata_preserves_legacy_action_fingerprint():
     ).hexdigest()
     assert action_fingerprint(task) == expected
 
+
+
+def test_worker_leaves_personal_todos_queued_for_owner_management(tmp_path):
+    repository, worker = make_worker(tmp_path)
+    todo = TaskRecord(
+        task_type="personal.todo",
+        description="Review architecture notes",
+        status=TaskStatus.QUEUED,
+    )
+    repository.create(todo)
+
+    result = worker.run_once()
+
+    assert result is None
+    stored = repository.get(todo.task_id)
+    assert stored is not None
+    assert stored.status is TaskStatus.QUEUED
+    assert worker.get_result(todo.task_id) is None
