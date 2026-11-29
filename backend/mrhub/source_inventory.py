@@ -68,6 +68,8 @@ def _package_lock(path: Path) -> list[dict[str, Any]]:
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise InventoryError(f"Invalid npm package lock '{path}': {exc}") from exc
     found: dict[tuple[str, str], dict[str, Any]] = {}
+    if not isinstance(data, dict):
+        raise InventoryError(f"npm package lock must contain a JSON object: {path}")
     packages = data.get("packages", {})
     if isinstance(packages, dict):
         for lock_path, item in packages.items():
