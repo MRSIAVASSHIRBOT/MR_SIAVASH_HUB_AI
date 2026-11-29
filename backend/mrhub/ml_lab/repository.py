@@ -3,7 +3,7 @@
 This module records provenance and reproducibility metadata only. It never ingests
 raw datasets, downloads model files, starts training, or dispatches inference.
 """
-from __future__ import annotations
+from __future__ import annotations  # noqa: I001
 
 import hashlib
 import ipaddress
