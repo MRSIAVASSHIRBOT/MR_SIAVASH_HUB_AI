@@ -5,6 +5,7 @@ The model, request payload, and workflow cannot raise this ceiling.
 """
 from __future__ import annotations
 
+import hashlib
 from enum import IntEnum
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -200,14 +201,93 @@ def autonomy_assessment_for_verified_workflow_snapshot(
         and all_steps_succeeded
         and dependency_closed
     )
+
+    # L4 requires a complete, verifiable checkpoint digest chain and a durable
+    # interrupted-attempt -> later-success lineage. A high attempt_count alone
+    # is not recovery evidence.
+    checkpoints = workflow.get("checkpoints")
+    attempts = workflow.get("step_attempts")
+    multi_step_recovery_verified = False
+    if (
+        bounded_workflow_verified
+        and isinstance(checkpoints, list)
+        and len(checkpoints) >= len(valid_steps)
+        and isinstance(attempts, list)
+    ):
+        steps_by_key = {step["step_key"]: step for step in valid_steps}
+        previous_digest = workflow.get("request_digest")
+        checkpoint_keys: set[str] = set()
+        checkpoint_chain_valid = isinstance(previous_digest, str) and len(previous_digest) == 64
+        for expected_version, checkpoint in enumerate(checkpoints, start=1):
+            if not isinstance(checkpoint, dict):
+                checkpoint_chain_valid = False
+                break
+            key = checkpoint.get("step_key")
+            step = steps_by_key.get(key) if isinstance(key, str) else None
+            state_digest = checkpoint.get("state_digest")
+            output_digest = step.get("output_digest") if step else None
+            if (
+                checkpoint.get("checkpoint_version") != expected_version
+                or not isinstance(key, str)
+                or key in checkpoint_keys
+                or step is None
+                or not isinstance(output_digest, str)
+                or not isinstance(state_digest, str)
+                or len(state_digest) != 64
+            ):
+                checkpoint_chain_valid = False
+                break
+            expected_digest = hashlib.sha256(
+                f"{previous_digest}:{key}:{output_digest}".encode()
+            ).hexdigest()
+            if state_digest != expected_digest:
+                checkpoint_chain_valid = False
+                break
+            checkpoint_keys.add(key)
+            previous_digest = state_digest
+        checkpoint_chain_valid = checkpoint_chain_valid and checkpoint_keys == seen_keys
+
+        attempts_by_step: dict[str, list[dict[str, object]]] = {}
+        for attempt in attempts:
+            if not isinstance(attempt, dict):
+                checkpoint_chain_valid = False
+                break
+            key = attempt.get("step_key")
+            number = attempt.get("attempt_number")
+            if (
+                not isinstance(key, str)
+                or key not in seen_keys
+                or not isinstance(number, int)
+                or isinstance(number, bool)
+                or number < 1
+            ):
+                checkpoint_chain_valid = False
+                break
+            attempts_by_step.setdefault(key, []).append(attempt)
+
+        recovered_step = False
+        if checkpoint_chain_valid:
+            for step_attempts in attempts_by_step.values():
+                ordered = sorted(step_attempts, key=lambda item: item["attempt_number"])
+                for prior, later in zip(ordered, ordered[1:]):
+                    if (
+                        prior.get("status") == "failed"
+                        and prior.get("error_code") == "worker_interrupted"
+                        and later.get("status") == "succeeded"
+                        and later.get("attempt_number", 0) > prior.get("attempt_number", 0)
+                    ):
+                        recovered_step = True
+                        break
+                if recovered_step:
+                    break
+        multi_step_recovery_verified = checkpoint_chain_valid and recovered_step
+
     return assess_autonomy(
         AutonomyEvidence(
             recommendations_validated=True,
             single_step_execution_verified=single_step_verified,
             bounded_workflow_verified=bounded_workflow_verified,
-            # Recovery requires explicit checkpoint/reconciliation lineage, not
-            # merely a successful final status or attempt_count > 1.
-            multi_step_recovery_verified=False,
+            multi_step_recovery_verified=multi_step_recovery_verified,
             cross_project_coordination_verified=False,
             adaptive_replanning_verified=False,
             research_and_prototype_verified=False,
