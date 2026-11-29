@@ -18,7 +18,7 @@ This brief does not assume that a longer chain of reasoning is better. It tests 
 
 ## 2. Falsifiable hypothesis
 
-**H-F0-01:** On a preregistered, held-out set of synthetic multi-constraint tasks, a structured plan–execute-in-sandbox–verify–revise workflow will improve task success and reduce critical constraint violations relative to the strongest available baseline under a matched model, tool, context and resource budget, while not materially worsening calibration, latency or cost.
+**H-F0-01:** On a preregistered, held-out set of synthetic multi-constraint tasks, a structured plan–verify–revise workflow will improve task success and reduce critical constraint violations relative to the strongest available baseline under a matched model, context and resource budget, while not materially worsening calibration, latency or cost. Initial evaluation uses offline task-state simulation only; it does not execute tools, code, external actions or sandboxed workloads.
 
 The hypothesis is falsified or remains unsupported if:
 - gains disappear on held-out tasks or under independent scoring;
