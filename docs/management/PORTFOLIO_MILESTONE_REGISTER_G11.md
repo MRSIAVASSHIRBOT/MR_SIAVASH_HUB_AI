@@ -70,7 +70,7 @@ This checkpoint is retained as a historical pre-merge record of the original pro
 
 ## 3.1 Post-merge four-product evidence — 2026-11-29
 
-The following six governance/security/consumer integration PRs are merged to the four canonical default branches:
+The six core governance/security/consumer integration PRs are merged. Additional mainline follow-ups include EL_AGENT PR #39 (scheduler-log redaction tests) and Website PR #337 (semantic design-token foundation); exact current SHAs and CI are recorded below.
 
 | Product | PR | Outcome | Merge time (UTC) |
 |---|---|---|---|
