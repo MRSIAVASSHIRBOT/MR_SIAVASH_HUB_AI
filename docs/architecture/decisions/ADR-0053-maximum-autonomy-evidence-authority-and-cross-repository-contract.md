@@ -43,7 +43,8 @@ The Hub resolves producer identity from authentication, not from a caller-contro
 
 - MAF level model and fail-closed contiguous gate evaluator: implemented on the feature branch.
 - Plan response exposes MAF assessment based on server-side planning completion: implemented on the feature branch.
-- Durable execution evidence promotion for L2-L4: not yet integrated.
+- Owner-scoped durable workflow snapshot assessment for L2/L3: implemented on the feature branch; L4 remains gated.
+- Versioned cross-product evidence envelope with producer-principal matching and expiry checks: implemented as a contract foundation on the feature branch; authenticated service adapters are not yet connected.
 - Cross-product authenticated evidence adapters for L5: not yet integrated.
 - Budget/replanning evidence for L6: foundations exist; MAF verifier integration remains.
 - Reproducible research evidence for L7: model/research registry foundations exist; MAF verifier integration remains.
