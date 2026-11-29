@@ -86,3 +86,31 @@ def test_g0_g12_audit_and_work_order_registry_are_linked() -> None:
     assert "no G phase is declared DONE" in audit
     assert "WO-GOV-012" in work_orders
     assert "PORTFOLIO_MILESTONE_REGISTER_G11.md" in work_orders
+
+def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() -> None:
+    """Every catalogue requirement must have concrete source/test path references."""
+    docs = ROADMAP.parents[1]
+    requirements = (docs / "requirements" / "ECOSYSTEM_REQUIREMENTS.md").read_text(encoding="utf-8")
+    traceability = (docs / "traceability" / "REQUIREMENT_USECASE_TRACEABILITY.md").read_text(
+        encoding="utf-8"
+    )
+    section = traceability.split(
+        "## 7. Implementation-path reconciliation — 2026-11-29", 1
+    )[1]
+
+    expected = set(re.findall(r"^\\| ((?:FR|NFR)-[A-Z0-9-]+) \\|", requirements, re.MULTILINE))
+    actual = set(re.findall(r"^\\| ((?:FR|NFR)-[A-Z0-9-]+) \\|", section, re.MULTILINE))
+    assert len(expected) >= 40
+    assert actual == expected
+
+    for sha in (
+        "317f7d8feb33f7628e003573b703bc1bc0bed78a",
+        "e28c69f597dfa4a9ba3a080da16e187d0938c937",
+        "d98aaff9593b7ffac996e0841c1232bae1dee4df",
+        "1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0",
+    ):
+        assert sha in section
+
+    assert "not a claim that every listed test was executed successfully" in section
+    assert "Physical Windows/Android offline acceptance" in section
+    assert "production/Preview" in section or "Production/Preview" in section
