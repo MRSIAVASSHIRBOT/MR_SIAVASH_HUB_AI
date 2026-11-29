@@ -229,3 +229,8 @@ The owner-authorized Agent tool integration is merged into Hub `main` as PR #465
 ## Cloud deployment
 
 A single-instance Render deployment blueprint is available in `render.yaml`. It uses a persistent disk because the current runtime stores state in SQLite and runs the API and pull worker together. Review the plan and disk charges before deployment; see [Render deployment](docs/operations/render-deployment.md) for the one-time remote owner bootstrap and operational constraints.
+
+
+## Infrastructure Program (INF0-INF16)
+
+The INF0-INF16 program defines the infrastructure strategy, local/cloud/hybrid compute, deployment, data, networking, resilience, observability, capacity and evolution gates. See [the execution program](docs/infrastructure/INFRASTRUCTURE_PROGRAM_INF0_INF16.md) and its [machine-readable acceptance matrix](docs/infrastructure/INFRASTRUCTURE_ACCEPTANCE_MATRIX.json).
