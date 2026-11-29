@@ -14,10 +14,10 @@ This document records the engineering and CI practices observed in the four prod
 
 | Repository | Language/build | Automated checks observed in workflow definition | Platform matrix | Notable gap / follow-up |
 |---|---|---|---|---|
-| HUB | Python 3.11+ / setuptools; FastAPI; Node checks for bundled Worker gateway | pytest with coverage, Ruff, pip-audit in Backend CI, Node syntax and contract tests, wheel/package smoke | Python 3.11/3.12; Linux and Windows wheel smoke | Make required-check policy explicit; preserve immutable action pinning; establish exact-main evidence and reproducible dependency install |
-| EL_AI | Python 3.11+ / setuptools | pytest, Ruff selective lint rules | Python 3.11/3.12 | Verify format/type/security gates and coverage policy; map Telegram delivery requirements to exact tests |
-| EL_AGENT | Python 3.11+ / setuptools; Android Gradle/Kotlin | Candidate PR #36 adds pytest, pip-audit, Ruff, PowerShell syntax parser, zizmor workflow-security, OpenSSF Scorecard, Android unit tests and debug APK build | Ubuntu + Windows × Python 3.11/3.12; Android Java 17 / SDK 35 / Gradle 8.9 / NDK 27.2 | PR #36 pins all actions to immutable SHAs; exact-head Python matrix is green after correcting workflow-policy assertions; Android debug build remains in progress at last read |
-| MR_SIAVASH_AI | Static website; Cloudflare Worker Gateway (Node.js) | Gateway JS syntax checks and Node test runner; separate site Quality/Pages workflow is documented | Node.js 22 for Gateway CI; browser/Pages workflow is separate | Map full static build/accessibility/E2E workflow and exact artifact provenance; verify deployment configuration and lock strategy |
+| HUB | Python 3.11+ / setuptools; FastAPI; Node checks for bundled Worker gateway | pytest with coverage, Ruff, pip-audit in Backend CI, Bandit, workflow-security/zizmor, Scorecard, Node syntax/contracts, Windows wheel and FFmpeg smoke | Python 3.11/3.12; Linux and Windows wheel smoke | 8 mainline workflows include immutable action SHAs and CODEOWNERS; main post-merge CI still has 9 queued checks at SHA 479d5e2 |
+| EL_AI | Python 3.11+ / setuptools | pytest, Ruff, workflow-security/zizmor, OpenSSF Scorecard and Telegram Edge Worker checks | Python 3.11/3.12 | 4 mainline workflows; main SHA be5eb38 had 7 successful checks and one Python 3.12 job queued at last read; live bot acceptance remains separate |
+| EL_AGENT | Python 3.11+ / setuptools; Android Gradle/Kotlin | Mainline pytest, pip-audit, Ruff, PowerShell syntax parser, workflow-security/zizmor, OpenSSF Scorecard, Android unit tests and debug APK build | Ubuntu + Windows × Python 3.11/3.12; Android Java 17 / SDK 35 / Gradle 8.9 / NDK 27.2 | PR #36 merged; current main SHA 8c196cff has 6/6 completed successful post-merge checks; physical device acceptance remains separate |
+| MR_SIAVASH_AI | Static website; Cloudflare Worker Gateway (Node.js) | Gateway JS syntax/Node tests, static-site quality/accessibility, Pages, Preview/Production Gateway, runtime smoke, workflow-security/zizmor and Scorecard | Node.js 22 for Gateway CI; browser/Pages workflow is separate | PR #323 merged; current main SHA bcd5549 has 8/8 completed successful checks; live Cloudflare Worker/D1 read-back remains separate |
 
 ### Source files inspected
 
@@ -80,12 +80,23 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 ## 4. Current portfolio-level gaps
 
 1. **Branch governance:** all four default branches returned `protected=false` in the 2026-11-29 metadata read. Existing owner/admin issues remain open; effective rules must be configured and read back by repository administration.
-2. **Action pinning parity:** the audited mainline workflows of HUB, EL_AI, EL_AGENT and Website use full action commit SHAs. PR #36 adds an immutable-SHA regression test plus workflow-security/Scorecard gates for EL_AGENT; it remains a candidate until all its exact-head checks finish.
+2. **Action pinning parity:** all inspected mainline workflows use full action commit SHAs. EL_AGENT's immutable-SHA regression, pip-audit, Ruff, workflow-security and Scorecard gates are now merged; Website's regression test enforces immutable checkout pins and non-persistent credentials.
 3. **Dependency reproducibility:** root-level lock/constraints paths have not been exhaustively inventoried. Select a repository-appropriate reproducible install strategy only after complete tree inspection.
-4. **Python lint parity:** HUB and EL_AI mainline CI already invoke Ruff; EL_AGENT PR #36 adds an explicit narrow correctness baseline (`E4`, `E7`, `E9`, `F`, `B`) and dependency audit. Linux/Windows Python matrix is green on its candidate; Android remains a separate pending gate.
+4. **Python lint parity:** HUB, EL_AI and EL_AGENT mainline CI invoke Ruff; EL_AGENT mainline also runs pip-audit and the explicit correctness baseline (`E4`, `E7`, `E9`, `F`, `B`). Android build/unit tests passed in the current mainline post-merge run.
 5. **Website quality parity:** Gateway CI is explicit; the complete static site quality/accessibility/browser workflow still needs a separate file-level and exact-run inventory.
 6. **Required check policy:** workflow existence does not make a check mandatory. Admin read-back of protected-branch rules and exact required check names remains outstanding.
 7. **Named maintainers:** RACI records `@MRSIAVASSHIRBOT` as primary owner/maintainer account across all four products. Deputies, an independent security reviewer and environment-specific release operators remain unassigned or unverified.
+
+## 5.1 Post-merge exact-main verification — 2026-11-29
+
+| Repository | Current main SHA | Exact-main Actions state | Merge / acceptance status |
+|---|---|---|---|
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 1 success; 9 queued | G0–G12 and Trust & Provenance PRs merged; main CI is not yet complete until every queued check finishes |
+| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 7 success; 1 queued | Trust & Provenance consumer PR #164 merged; current Python 3.12 job still pending |
+| EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 6/6 success | PR #36 and consumer PR #35 merged; current mainline CI green |
+| Website | bcd5549c40b29f968ec73b657e8326cca28f2ae3 | 8/8 success | Four-product dashboard, CODEOWNERS and Trust & Provenance PR #323 merged; current mainline CI green |
+
+CODEOWNERS read-back exists on all four main branches. A separate post-merge repository metadata read still returned protected=false for all four main branches; branch protection and required-check enforcement remain an owner/admin action. Skipped manual deployment workflows are not live release evidence.
 
 ## 5. Work required to advance G7
 
