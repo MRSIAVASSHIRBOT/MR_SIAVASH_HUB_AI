@@ -98,7 +98,7 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 
 CODEOWNERS read-back exists on all four main branches. A separate post-merge repository metadata read still returned protected=false for all four main branches; branch protection and required-check enforcement remain an owner/admin action. Skipped manual deployment workflows are not live release evidence.
 
-## 5. Work required to advance G7
+## 6. Work required to advance G7
 
 - Inventory every workflow in each repository and classify it as test, security, package, preview, deployment or manual.
 - Compare action references, token permissions, secret exposure, checkout persistence, timeout and concurrency behavior.
@@ -107,7 +107,7 @@ CODEOWNERS read-back exists on all four main branches. A separate post-merge rep
 - Link each mandatory standard to a workflow file and exact run evidence on the current candidate.
 - Re-review the matrix after material CI/toolchain changes.
 
-## 6. Historical PR verification snapshot — pre-merge 2026-11-29
+## 7. Historical PR verification snapshot — pre-merge 2026-11-29
 
 The following table records what was observed on the candidate PR heads before merge. It is retained for audit history only. The current mainline merge and post-merge CI status is in Section 5; do not use this historical table as a current PR or release gate.
 
@@ -125,7 +125,7 @@ The following table records what was observed on the candidate PR heads before m
 The PR-specific gates above were closed by merge. G7 remains PARTIAL until enforced branch rules, independent review, reproducible dependency inputs and the required assurance checks are in place.
 
 
-## 7. Historical pre-governance-merge exact-main checkpoint — 2026-11-29
+## 8. Historical pre-governance-merge exact-main checkpoint — 2026-11-29
 
 | Product | Exact `main` SHA | Exact-head Actions observed |
 |---|---|---:|
