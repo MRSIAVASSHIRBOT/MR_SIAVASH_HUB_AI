@@ -20,9 +20,9 @@ This is the current post-merge source/CI snapshot fetched after HUB PR #679, EL_
 |---|---|---:|---:|---|
 | HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 10 success; 4 queued; 3 cancelled |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 4 | 8 success; 2 queued |
-| EL_AGENT | `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` | 92 | 4 | 6/6 success |
-| MR_SIAVASH_AI | `cf85162c04a69ef70e70a1ca02a8a311e3441dfc` | 215 | 8 | 7 success; 1 queued |
-The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95c4bf0ad033`. Its PR-head validation completed with 13/13 successful checks before merge. At this refresh, HUB has 10 successful, 4 queued and 3 cancelled checks; EL_AI has 8 successful and 2 queued; EL_AGENT has 6/6 successful; Website has 7 successful and 1 queued. These mutable states are an exact-head point-in-time snapshot, not a completed green result for HUB, EL_AI or EL_AGENT. The earlier PR #679 result is separate from these post-merge main checks.
+| EL_AGENT | `d3262894ce51e52d34c04b18090a2e3c3e1c9dd2` | 93 | 4 | 7/7 success |
+| MR_SIAVASH_AI | `1b91c6737565d9b83f1905e0fbfb0bbebc0631db` | 216 | 8 | 9/9 success |
+The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95c4bf0ad033`. Its PR-head validation completed with 13/13 successful checks before merge. At this refresh, HUB has 10 successful, 4 queued and 3 cancelled checks; EL_AI has 8 successful and 2 queued; EL_AGENT has 7/7 successful; Website has 9/9 successful. These mutable states are an exact-head point-in-time snapshot, not a completed green result for HUB, EL_AI or EL_AGENT. The earlier PR #679 result is separate from these post-merge main checks.
 
 ## 2. Portfolio-level snapshot
 
