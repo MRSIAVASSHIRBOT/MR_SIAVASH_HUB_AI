@@ -218,3 +218,23 @@ def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundari
     assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in matrix
     assert "PR #39" in matrix and "scheduler-log redaction tests" in matrix
     assert "PR #337" in matrix and "Design System" in matrix
+
+def test_a0_cloudflare_readback_preserves_preview_provenance_and_privacy_gates() -> None:
+    """A green CI snapshot must not imply Cloudflare Production/Preview source or D1 acceptance."""
+    docs = ROADMAP.parents[1]
+    readback = (docs / "audits" / "CLOUDFLARE_LIVE_READBACK_2026-11-29.md").read_text(
+        encoding="utf-8"
+    )
+    matrix = (docs / "architecture" / "FOUR_PRODUCT_INTEGRATION_MATRIX_G4.md").read_text(
+        encoding="utf-8"
+    )
+
+    assert "redact_query_string=false" in readback
+    assert "Query-string redaction | **Disabled**" in readback
+    assert "Neither active Worker deployment record supplied a repository Commit SHA" in readback
+    assert "D1 migration ledgers were not queried" in readback
+    assert "Mutations performed:** None" in readback
+    assert "A0 remains **EVIDENCE / ACCEPTANCE PENDING**" in readback
+    assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in matrix
+    assert "WO-GOV-015" in matrix
+    assert "Preview redaction is disabled" in matrix
