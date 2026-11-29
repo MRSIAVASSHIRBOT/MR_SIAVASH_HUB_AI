@@ -76,12 +76,12 @@ This snapshot supersedes the historical source identities above for current-main
 |---|---|---:|---:|---|
 | HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 579 | 8 | 10 success; 4 queued; 3 cancelled |
 | EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 122 | 4 | 8 success; 2 queued |
-| EL_AGENT | `2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86` | 92 | 4 | 6/6 success |
-| MR_SIAVASH_AI | `cf85162c04a69ef70e70a1ca02a8a311e3441dfc` | 215 | 8 | 7 success; 1 queued |
+| EL_AGENT | `d3262894ce51e52d34c04b18090a2e3c3e1c9dd2` | 93 | 4 | 7/7 success |
+| MR_SIAVASH_AI | `1b91c6737565d9b83f1905e0fbfb0bbebc0631db` | 216 | 8 | 9/9 success |
 
 Merged PR-head validation is recorded separately: HUB #679 13/13 and #683 14/14; EL_AI #164 3/3; EL_AGENT #35 4/4 and #36 6/6; Website #323 3 successful checks and 2 deploy-related skips. These PR-head results do not replace current-main check states.
 
-HUB `main` includes the governance audit and portfolio controls from #679 and the Trust & Provenance implementation from #683. Website `main` includes A11 agent/task dashboard readiness PR #333, A12 admin control center audit PR #334, A14 AI developer tools audit PR #336 and A2 semantic design-token foundation PR #337. Its latest commit is an unsigned revert that removed an accidentally committed, unreviewed autonomy-evidence module; that module is absent from current `main` and is not treated as an accepted implementation. At this observation, HUB and EL_AI had queued checks; EL_AGENT current main checks were 6/6 successful after PR #39; Website had one queued check.
+HUB `main` includes the governance audit and portfolio controls from #679 and the Trust & Provenance implementation from #683. Website `main` includes A11 agent/task dashboard readiness PR #333, A12 admin control center audit PR #334, A14 AI developer tools audit PR #336 and A2 semantic design-token foundation PR #337. Its latest commit is an unsigned revert that removed an accidentally committed, unreviewed autonomy-evidence module; that module is absent from current `main` and is not treated as an accepted implementation. At this observation, HUB and EL_AI had queued checks; EL_AGENT current main checks were 7/7 successful after PR #40; Website current main checks were 9/9 successful after PR #338.
 
 The last successful branch metadata snapshot recorded all four default branches as `protected=false`. A fresh admin-only branch-protection read was unavailable to this integration (403); repository owner/admin read-back remains required. No live Telegram, physical-device, cloud control-plane, production, legal or cost acceptance is inferred from CI.
 
@@ -89,7 +89,7 @@ The last successful branch metadata snapshot recorded all four default branches 
 
 - HUB PR #670 remains an unaccepted proposal conflicting with ADR-0051 and is on HOLD.
 - HUB PR #696 is a draft proposal for X0–X23 registries; it must be reconciled with the active X1–X10 inventory and explicitly approved before changing MS-06 scope.
-- EL_AGENT PR #37 is a Draft Windows task-consumer proposal with 6/6 checks on its current head; it is 1 commit behind/diverged from current main and requires synchronization, fresh CI, live HUB Staging and physical-device acceptance before MS-04 can advance.
+- EL_AGENT PR #37 remains a Draft Windows task-consumer proposal with 6/6 checks on its stale head; it is 2 commits behind/diverged and not mergeable against current main. Windows main is heartbeat-only; any future Windows consumer requires synchronization, fresh CI, live HUB Staging and physical-device acceptance before MS-04 can advance.
 - HUB PRs #675–#677 remain V6.1 proposals; they do not supersede the accepted four-product architecture or mark governance phases complete.
 
 ## 4. Dependency graph and execution sequence
