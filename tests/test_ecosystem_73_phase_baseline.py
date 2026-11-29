@@ -109,7 +109,7 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
         "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
-        "a0a859b92658c59dc11696cd2373f8636a5e5873",
+        "cf85162c04a69ef70e70a1ca02a8a311e3441dfc",
     ):
         assert sha in section
 
@@ -149,10 +149,10 @@ def test_g6_post_merge_snapshot_records_current_exact_main_heads() -> None:
         "479d5e26f4287638ddee349e2fff95c4bf0ad033",
         "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
         "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
-        "a0a859b92658c59dc11696cd2373f8636a5e5873",
+        "cf85162c04a69ef70e70a1ca02a8a311e3441dfc",
     ):
         assert sha in baseline
-    assert "6 success; 1 in progress; 7 queued; 3 cancelled" in baseline
+    assert "10 success; 4 queued; 3 cancelled" in baseline
     assert "6/6 success" in baseline
     assert "8 success; 1 queued" in baseline
     assert "8 success; 2 queued" in baseline
@@ -170,24 +170,27 @@ def test_post_merge_governance_evidence_is_current_and_scoped() -> None:
     adr_index = (docs / "architecture" / "ADR_INDEX.md").read_text(encoding="utf-8")
     work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(encoding="utf-8")
 
-    assert "6 success; 1 in progress; 7 queued; 3 cancelled" in audit
+    assert "10 success; 4 queued; 3 cancelled" in audit
     assert "6/6 success" in audit
-    assert "8 success; 1 queued" in audit
+    assert "7 success; 1 queued" in audit
     assert "| HUB |" in audit and "| EL_AGENT |" in audit
     assert "EL_AGENT PR #37" in audit and "1 commit behind/diverged" in audit
     assert "62282a88ba8c772482d272621296815c01d6587e" in raci
     assert "fb230fe9746167dfe27540d92ca0ac7506221e15" in raci
-    assert "6 successful, 1 in-progress, 7 queued and 3 cancelled checks" in g6
+    assert "10 successful, 4 queued and 3 cancelled checks" in g6
     assert "HUB #683 passed 14/14" in g7
     assert "PR #36 merged" in g7
     assert "Keep #670 on HOLD" in risks
     assert "Default accountable owner:" in g10
+    assert "A12 admin control center audit via #334" in g10
+    assert "A14 AI/developer tools audit via #336" in g10
+    assert "A2 semantic design-token foundation via #337" in g10
     assert "Android foreground consumer merged via EL_AGENT PR #25" in g10
     assert "Draft PR #37" in g10 and "1 commit behind current main" in g10
     assert "Post-merge exact-main checkpoint — 2026-11-29" in g11
     assert "X0–X23 registry PR #696 is proposed only" in g11
     assert "EL_AGENT PR #37" in g11 and "6/6 checks on its current head" in g11
-    assert "a0a859b92658c59dc11696cd2373f8636a5e5873" in g11
+    assert "cf85162c04a69ef70e70a1ca02a8a311e3441dfc" in g11
     assert "Website `main` includes A11 agent/task dashboard readiness PR #333" in g11
     assert "PR #3" in adr_index and "PR #15" in adr_index and "PR #4" in adr_index
     assert "PR #627" in adr_index and "PR #634" in adr_index
