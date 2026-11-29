@@ -355,8 +355,12 @@ def autonomy_assessment_for_verified_workflow_snapshot(
                 if (
                     event.get("event_type") != "agent.workflow.step.reconciled"
                     or event.get("outcome") != "succeeded"
-                    or event.get("actor_type") != "user"
-                    or event.get("actor_id") != owner_user_id
+                    or event.get("actor_type") != "system"
+                    or not isinstance(metadata.get("verifier_id"), str)
+                    or event.get("actor_id") != metadata.get("verifier_id")
+                    or not isinstance(metadata.get("verification_receipt_id"), str)
+                    or not isinstance(metadata.get("evidence_digest"), str)
+                    or len(metadata["evidence_digest"]) != 64
                     or step is None
                     or step.get("step_kind") not in {"external_tool", "non_replayable_tool"}
                     or metadata.get("output_digest") != step.get("output_digest")
