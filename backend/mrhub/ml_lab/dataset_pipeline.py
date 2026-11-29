@@ -118,9 +118,9 @@ def inspect_jsonl(
                         object_pairs_hook=_reject_duplicate_keys,
                         parse_constant=_reject_non_finite,
                     )
-                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
                     raise DatasetInspectionError(
-                        f"invalid UTF-8 JSON at line {line_number}"
+                        f"invalid or excessively nested JSON at line {line_number}"
                     ) from exc
                 if not isinstance(record, dict) or not record:
                     raise DatasetInspectionError(
