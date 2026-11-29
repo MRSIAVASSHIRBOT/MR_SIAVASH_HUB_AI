@@ -86,7 +86,7 @@ def test_distinct_versions_are_immutable_snapshots(store):
     second = store.create("owner-1", draft(version="v2"))
 
     assert first["profile_id"] != second["profile_id"]
-    assert first["policy_fingerprint"] == second["policy_fingerprint"]
+    assert first["policy_fingerprint"] != second["policy_fingerprint"]
     assert {item["policy_version"] for item in store.list(owner_user_id="owner-1")} == {
         "v1",
         "v2",
