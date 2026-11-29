@@ -203,7 +203,10 @@ def build_source_inventory(root: Path, *, max_hash_bytes: int = 50 * 1024 * 1024
         "inventory_id": "MR-SIAVASH-SOURCE-INVENTORY",
         "generated_at": datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
         "source_root_name": root.name,
-        "inventory_scope": "recognized npm package-lock.json and Gradle gradle.lockfile dependencies plus selected static, model and dataset file extensions",
+        "inventory_scope": (
+            "recognized npm package-lock.json and Gradle gradle.lockfile dependencies "
+            "plus selected static, model and dataset file extensions"
+        ),
         "legal_assessment": False,
         "dependency_counts_by_ecosystem": counts,
         "asset_counts_by_type": asset_counts,
@@ -212,11 +215,15 @@ def build_source_inventory(root: Path, *, max_hash_bytes: int = 50 * 1024 * 1024
         "dependencies": dependencies,
         "assets": assets,
         "limitations": [
-            "Every dependency and asset defaults to NOT_REVIEWED; metadata is not license approval.",
+            "Every dependency and asset defaults to NOT_REVIEWED; "
+            "metadata is not license approval.",
             "yarn.lock and pnpm-lock.yaml are detected but not parsed by this version.",
-            "Python installed-distribution inventory remains a separate command and must be run in the target build environment.",
-            "Gradle lockfiles do not contain authoritative license data; dependency coordinates require separate license research.",
-            "Assets above max_hash_bytes are recorded without a digest and must be hashed in a suitable controlled process.",
+            "Python installed-distribution inventory remains a separate command and "
+            "must be run in the target build environment.",
+            "Gradle lockfiles do not contain authoritative license data; dependency "
+            "coordinates require separate license research.",
+            "Assets above max_hash_bytes are recorded without a digest and must be "
+            "hashed in a suitable controlled process.",
             "Files outside the recognized extensions and lockfile formats are not represented.",
             "This report is discovery evidence, not a legal opinion or proof of ownership.",
         ],
@@ -226,7 +233,10 @@ def build_source_inventory(root: Path, *, max_hash_bytes: int = 50 * 1024 * 1024
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="mrhub-source-inventory",
-        description="Create a read-only dependency and asset inventory; no legal approval is inferred.",
+        description=(
+            "Create a read-only dependency and asset inventory; "
+            "no legal approval is inferred."
+        ),
     )
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path, required=True)
