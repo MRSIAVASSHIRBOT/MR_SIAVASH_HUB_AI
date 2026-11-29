@@ -35,7 +35,7 @@ The G0–G12 governance merge is included in HUB `479d5e26f4287638ddee349e2fff95
 
 ### Pre-governance-merge exact-main source/tree/CI checkpoint — 2026-11-29
 
-This checkpoint supersedes older SHA and exact-head CI tables below where they differ. It records the four mainline revisions audited before this governance PR merges; the merge will advance HUB `main` and its post-merge Actions must be verified separately. All four recursive Git trees completed with `truncated=false`; counts are blob entries only. Exact-head check-runs were refreshed after the product commits: HUB 17 successful with one duplicate scan cancelled, EL_AI 4/4 successful, EL_AGENT 5/5 successful and Website 8/8 successful.
+This section preserves historical repository-detail and pre-governance observations from 2026-11-28. Its SHAs, file counts and CI results are not current. Section 2.1 is the current exact-main source/CI snapshot; Section 8 is the current deeper recursive inventory. All historical check counts below are retained only for comparison and must not be substituted for current evidence.
 
 | Product | Exact `main` SHA | Blob files | Workflow files | Exact-head Actions |
 |---|---|---:|---:|---:|
@@ -87,7 +87,7 @@ HUB `main` now points to `4f684b8a8494ffe263db6769b312f884cd6df311`, which integ
 
 The PR-head validation suite passed before merge. The post-merge runtime smoke, Windows FFmpeg, backup/device and full test results remain separately tracked on the exact main SHA.
 
-## 3. Repository details
+## 3. Historical repository details and pre-governance baseline — 2026-11-28
 
 ### 3.1 HUB
 
