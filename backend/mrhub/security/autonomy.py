@@ -225,7 +225,14 @@ def autonomy_assessment_for_verified_workflow_snapshot(
                     and len(event["metadata"]["input_digest"]) == 64
                     and event["metadata"].get("output_digest") == output_digest
                 ]
-                if authorization_events and success_events:
+                if any(
+                    authorization_event["metadata"]["input_digest"]
+                    == success_event["metadata"]["input_digest"]
+                    and authorization_event.get("created_at", "")
+                    <= success_event.get("created_at", "")
+                    for authorization_event in authorization_events
+                    for success_event in success_events
+                ):
                     verified_tool_keys.add(step_key)
                     break
 
