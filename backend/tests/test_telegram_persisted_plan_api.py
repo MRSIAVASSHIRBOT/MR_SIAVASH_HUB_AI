@@ -245,6 +245,7 @@ def test_task_binding_is_derived_from_encrypted_plan_and_idempotent(tmp_path, mo
         UUID(str(plan.hub_plan_id)),
         request.el_ai_plan_id,
         identity,
+        Response(),
     )
     assert listed["count"] == 1
     assert listed["bindings"][0]["step_id"] == "collect"
