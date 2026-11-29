@@ -133,7 +133,7 @@ This section adds concrete source and test paths to the G2/G3 traceability basel
 | EL_AGENT | 2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86 | src/el_agent and android/src/main/java/ir/mrsiavash/elagent; tests/test_observability.py merged in PR #39 |
 | MR_SIAVASH_AI | a0a859b92658c59dc11696cd2373f8636a5e5873 | app.js, cloudflare/gateway/src, schemas, modules.json |
 
-All four recursive Git tree requests completed with truncated=false. Source identities were refreshed after HUB PR #679 merged; the exact-head Actions snapshot is not proof that every named test ran or passed.
+All four recursive Git tree requests completed with truncated=false. Source identities were refreshed after HUB PR #679, EL_AGENT PR #39 and Website PR #333 merged; the exact-head Actions snapshot is not proof that every named test ran or passed.
 
 ### 7.2 Functional requirements — source and executable test paths
 
