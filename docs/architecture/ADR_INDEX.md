@@ -81,7 +81,18 @@ The 2026-11-29 inbound-reference scan found:
 | 0046 | 7 files | EL_AI: docs/operations/portfolio-checkpoint-2026-11-26.md; no exact matches found in EL_AGENT or MR_SIAVASH_AI | docs/architecture/adr-0046-workorder-evidence-evaluation.md; docs/architecture/decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md |
 | 0047 | 3 files | No exact matches found in EL_AI, EL_AGENT or MR_SIAVASH_AI | docs/architecture/decisions/ADR-0047-process-local-http-request-metrics.md |
 
-The scan was a source-text search on the four current default branches, not a search of deleted Git history, private external citations, issues, comments or third-party copies. Paths are therefore the safe unique identifiers; the search result is not authority to rewrite historical IDs.
+### 5.1 GitHub PR and issue-reference inventory — 2026-11-29
+
+| Identifier | PR / issue references found | Observed disposition and meaning |
+|---|---|---|
+| 0041 | No exact GitHub PR/issue search match observed | Keep the filename/heading mismatch documented; absence of an indexed reference is not permission to rename the file |
+| 0042 | PR #3 (closed without merge), PR #4 (merged), PR #15 (merged implementation integration) | #3 was superseded; #15 includes worker-owned execution/recovery code and both ADR-0041/0042/0043 records; #4 merged the local-first knowledge/memory architecture proposal as documentation, not proof that every proposed capability is implemented |
+| 0046 | PR #627 (merged), PR #634 (merged) | #627 is a historical X4 boundary clarification referencing the former Agent/Bridge scope; #634 implements the separate H10 WorkOrder evidence evaluator decision. Keep both path-qualified ADR records distinct |
+| 0047 | PR #639 (merged); Issue #512 comment references PR #639 | #639 integrated the accepted metrics ADR into the governance baseline; ADR-0047 remains the single accepted decision with that ID |
+
+The GitHub issue search returned no additional indexed issue matches for 0041, 0042 or 0046. The issue search for 0047 surfaced Issue #512 through its 2026-11-27 comment referencing PR #639. These results cover accessible indexed GitHub references, not private or third-party external citations.
+
+The scan was a source-text search on the four current default branches, not a search of deleted Git history, private external citations, or third-party copies. Paths are therefore the safe unique identifiers; the search result is not authority to rewrite historical IDs.
 
 This is a traceability defect, not evidence that any decision should be deleted. WO-GOV-009 now tracks the compatibility work. Its next steps are:
 1. Complete the inbound-link inventory for GitHub PR/issue references and known external citations before changing any filename.
