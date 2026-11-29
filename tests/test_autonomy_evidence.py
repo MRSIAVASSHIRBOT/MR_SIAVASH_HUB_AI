@@ -145,6 +145,7 @@ def test_l5_rejects_duplicate_producer_and_mismatched_lineage():
 
     mismatched, _ = _envelope(
         producer_product=EvidenceProducer.EL_AGENT,
+        project_scope="project-beta",
         correlation_id="different-correlation",
         source_ref="hub://evidence/987",
         sha256="d" * 64,
