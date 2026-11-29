@@ -137,6 +137,10 @@ A phase status is separate from code status, CI status, deployment status and li
 
 ## 8. Initial execution order
 
+The first bounded candidate has a draft research brief: [F0 Advanced Reasoning Systems — Research Brief v0.1](F0_ADVANCED_REASONING_RESEARCH_BRIEF.md). It is **R0 draft / NOT APPROVED TO EXECUTE**; it does not authorize benchmark execution, paid compute, training or external actions.
+
+
+
 Do not implement all 19 tracks in parallel. First close the shared governance and evidence foundation, then run small experiments with the highest reuse and lowest dependency cost.
 
 1. **Portfolio mapping:** keep this document aligned with the compact H/I/ML/D/E/A/X phase inventories and ADR-0051.
