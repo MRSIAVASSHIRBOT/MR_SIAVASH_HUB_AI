@@ -186,8 +186,8 @@ def test_innovation_repository_is_strictly_owner_scoped(tmp_path):
     connection = sqlite3.connect(database_path)
     try:
         for user_id, username in (
-            ("innovation-owner-a", "innovation-a@example.test"),
-            ("innovation-owner-b", "innovation-b@example.test"),
+            ("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "innovation-a@example.test"),
+            ("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "innovation-b@example.test"),
         ):
             connection.execute(
                 """INSERT INTO auth_users
@@ -201,7 +201,7 @@ def test_innovation_repository_is_strictly_owner_scoped(tmp_path):
 
     repository = InnovationRepository(database_path)
     idea = repository.create_idea(
-        owner_user_id="innovation-owner-a",
+        owner_user_id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
         title="Private research idea",
         problem_statement="Owner-scoped data must remain isolated.",
         concept="Queries always bind the authenticated owner identifier.",
@@ -209,7 +209,7 @@ def test_innovation_repository_is_strictly_owner_scoped(tmp_path):
     )
     with pytest.raises(InnovationNotFound):
         repository.get_idea(
-            owner_user_id="innovation-owner-b",
+            owner_user_id="bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
             idea_id=str(idea["idea_id"]),
         )
     with pytest.raises(InnovationNotFound):
