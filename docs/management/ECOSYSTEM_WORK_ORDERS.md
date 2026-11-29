@@ -22,6 +22,7 @@
 | WO-GOV-010 | G3 | Reconcile logical use-case sequences against actual product APIs, schemas and state transitions | HUB coordinates / owning product maintainers | P2 | IN_PROGRESS | R-04, R-13; D-03, D-09 | [G3 sequence diagrams](../architecture/USE_CASE_SEQUENCE_DIAGRAMS.md) reviewed by each product; actual API/module names, denial/failure paths and executable test references linked |
 | WO-GOV-011 | G7 | Align CI and engineering standards across Python, Android and Website stacks | HUB coordinates / product maintainers + Security Assurance | P1 | IN_PROGRESS | R-01, R-10, R-15 | [G7 standards matrix](../governance/ENGINEERING_STANDARDS_MATRIX_G7.md) reviewed; full workflow inventory, immutable action pins, lint/test/security gates and required-check evidence reconciled per exact main SHA |
 | WO-GOV-009 | G8 | Reconcile duplicate historical ADR identifiers with a backward-compatible alias/index plan | HUB / architecture owner + product maintainers | P2 | PROPOSED | R-14 | Complete inbound-link inventory; decide canonical namespace; preserve historical files and citations; provide aliases/redirect notes and merge a separately reviewed compatibility change |
+| WO-GOV-012 | G4/G8/G10/G11, X0/X8 | Versioned V6.1 namespace and milestone compatibility overlay; preserve compact executable baseline | HUB / architecture | P2 | REVIEW | WO-GOV-003, WO-GOV-005, WO-GOV-009; ADR-0051; R-14 | V6.1 overlay, 14 namespaces/266 IDs, ELAG/AUT alias disambiguation, verified V6.0 corrections and exact-head documentation checks |
 
 ## 2. Work Order operating rules
 
@@ -54,3 +55,11 @@
 | 2026-11-27 | WO-GOV-001 | Accepted: ADR-0051 and G0–G12 baseline merged to HUB main; EL_AI, EL_AGENT and Website ownership/roadmap alignment merged to each main | [HUB PR #639](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/639) · [EL_AI PR #147](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/147) · [EL_AGENT PR #32](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/32) · [Website PR #319](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/319) |
 | 2026-11-27 | WO-GOV-006/007 | Added canonical G9 register and G11 delivery controls/templates as reviewable artifacts | Current branch PR #639; exact Actions evidence pending |
 | 2026-11-27 | WO-GOV-003/004/010/011 | Added G6 baseline, G2/G3 traceability map, G3 logical sequence diagrams and G7 standards matrix; follow-up evidence reconciliation remains in progress | Current branch PR #639; exact-head checks pending |
+
+
+## 5. V6.1 execution overlay — 2026-11-29
+
+- Added [WO-GOV-012 — Versioned V6.1 phase namespace and milestone compatibility overlay](../roadmap/ECOSYSTEM_BLUEPRINT_V6_1_EXECUTION_SPEC.md).
+- The Work Order is in REVIEW while its documentation PR is evaluated; it is not accepted or released.
+- This overlay extends the roadmap namespace without replacing the compact 76-phase implementation inventory or existing G6/G8/G10/G11 records.
+- Related identifier and baseline tasks remain WO-GOV-003, WO-GOV-005 and WO-GOV-009; no parallel registry was created.
