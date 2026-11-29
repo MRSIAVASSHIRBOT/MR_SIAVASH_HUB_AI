@@ -207,16 +207,16 @@ The following snapshot replaces the earlier pre-merge SHA/count snapshot for cur
 |---|---|---:|---:|---:|---:|---:|---|---|---|---:|
 | HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 8 | 190 | 160 | 0 | Python migration registry through version 61 | pyproject.toml | none found | 393 | .github/CODEOWNERS |
 | EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 4 | 43 | 26 | 2 | Cloudflare Telegram Edge SQL | pyproject.toml; cloudflare/telegram-edge/package.json | none found | 76 | .github/CODEOWNERS |
-| EL_AGENT | 2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86 | 92 | 4 | 23 | 12 | 0 | no SQL migration tree found | pyproject.toml; root/Android Gradle manifests and properties | none found | 63 | .github/CODEOWNERS |
+| EL_AGENT | d3262894ce51e52d34c04b18090a2e3c3e1c9dd2 | 93 | 4 | 24 | 12 | 0 | no SQL migration tree found | pyproject.toml; root/Android Gradle manifests and properties | none found | 64 | .github/CODEOWNERS |
 | MR_SIAVASH_AI | 1b91c6737565d9b83f1905e0fbfb0bbebc0631db | 216 | 8 | 38 | 43 | 9 | Cloudflare Gateway SQL migrations 0001–0009 | cloudflare/gateway/package.json | none found | 141 | .github/CODEOWNERS |
 
 ### 9.1 Post-merge Actions evidence at exact current main SHAs
 
 | Product | Last observed exact-main check state | Interpretation |
 |---|---|---|
-| HUB | 5 completed success; 3 cancelled; 4 queued; 1 in progress | Not yet a completed green mainline CI result; test, Windows backup/device regression, FFmpeg, security and supply-chain jobs were pending |
+| HUB | 10 completed success; 3 cancelled; 4 queued | Not yet a completed green mainline CI result; test, Windows backup/device regression, FFmpeg, security and supply-chain jobs were pending |
 | EL_AI | 8 completed success; 2 Python matrix jobs queued (the separate Python 3.11/3.12 run at the preceding main commit completed 2/2 successfully) | Current main test matrix is not yet fully green until the queued Python 3.12 job completes |
-| EL_AGENT | 6/6 completed success | Current main SHA 2a7d0fc includes merged PR #39 scheduler-log redaction regression tests; Python/Android and security checks green |
+| EL_AGENT | 2 completed success; 4 queued; 1 in progress | Current main SHA d326289 includes merged PR #40 Android/Windows status correction; CI on the new main head is still running |
 | MR_SIAVASH_AI | 9/9 completed success | Current main SHA 1b91c67 includes PR #338 read-only Cloudflare A0 audit; CI passed, but Preview redaction remains disabled, Worker source SHA is absent from deployment metadata and D1 migration ledgers were not queried |
 
 The G7 governance workflow set and CODEOWNERS files are now present on all four main branches. The branch metadata read still returned protected=false for all four; CODEOWNERS presence does not enforce reviews or required status checks.
