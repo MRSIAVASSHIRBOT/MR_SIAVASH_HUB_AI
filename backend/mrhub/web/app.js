@@ -312,6 +312,7 @@
     { value: "tasks:result", label: "دریافت نتیجهٔ نهایی وظایف" },
     { value: "tasks:create", label: "ثبت وظیفه از طریق Policy Engine" },
     { value: "tasks:cancel", label: "لغو وظایف در انتظار" },
+    { value: "tasks:manage", label: "تکمیل یا لغو فهرست کارهای شخصی" },
     { value: "memory:search", label: "جست‌وجو و مشاهدهٔ حافظهٔ خصوصی" },
     { value: "memory:write", label: "تأیید صریح یک یادداشت حافظه" },
     { value: "video:read", label: "مشاهدهٔ Providerها، Draftها، تاریخچه و وضعیت ویدئو" },
