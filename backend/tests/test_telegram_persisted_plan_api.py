@@ -260,6 +260,49 @@ def test_execution_evidence_marks_task_description_drift_as_conflicting(tmp_path
     assert step["execution_status"] == "not_trusted"
 
 
+def test_execution_evidence_keeps_succeeded_task_unknown_without_worker_result(tmp_path, monkeypatch):
+    owner = "telegram-execution-evidence-missing-result"
+    client_id = str(uuid4())
+    repository = _database(tmp_path, owner, client_id)
+    monkeypatch.setattr(
+        telegram_routes,
+        "get_settings",
+        lambda: SimpleNamespace(database_path=repository.database_path),
+    )
+    monkeypatch.setattr(telegram_routes, "load_payload_key", lambda: KEY)
+    monkeypatch.setattr(telegram_routes, "preview_telegram_agent_plan", lambda *_args: _preview())
+    monkeypatch.setattr(telegram_routes, "_tasks_repository", lambda: repository)
+    identity = SimpleNamespace(owner_user_id=owner, client_id=client_id)
+    plan = telegram_routes.create_telegram_agent_plan(
+        telegram_routes.TelegramAgentPlanPersistRequest(goal="Prepare a bounded review plan"),
+        identity,
+        Response(),
+    )
+    task = _create_telegram_task(repository, client_id, STEP_ONE)
+    el_plan_id = uuid4()
+    telegram_routes.bind_telegram_agent_plan_task(
+        UUID(str(plan.hub_plan_id)),
+        telegram_routes.TelegramAgentPlanTaskBindingRequest(
+            el_ai_plan_id=el_plan_id, step_id="collect", task_id=task.task_id
+        ),
+        identity,
+        Response(),
+    )
+    with repository._connection() as connection:
+        connection.execute(
+            "UPDATE tasks SET status = 'succeeded' WHERE task_id = ?",
+            (str(task.task_id),),
+        )
+
+    result = telegram_routes.get_telegram_agent_plan_execution_evidence(
+        UUID(str(plan.hub_plan_id)), el_plan_id, identity, Response()
+    )
+    step = next(item for item in result["steps"] if item["step_id"] == "collect")
+    assert step["status"] == "unknown"
+    assert step["execution_status"] == "unknown"
+    assert step["task_status"] == "succeeded"
+    assert step["result_digest"] is None
+
 def test_telegram_plan_is_encrypted_persisted_and_bound_to_exact_paired_client(tmp_path, monkeypatch):
     owner = "telegram-plan-owner"
     client_id = str(uuid4())
