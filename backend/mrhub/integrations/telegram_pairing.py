@@ -34,6 +34,7 @@ class TelegramPairingRepository:
         "tasks:result",
         "tasks:create",
         "tasks:cancel",
+        "tasks:manage",
         "memory:search",
         "memory:write",
         "video:read",
