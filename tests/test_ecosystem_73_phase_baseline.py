@@ -98,8 +98,8 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
         "## 7. Implementation-path reconciliation — 2026-11-29", 1
     )[1]
 
-    expected = set(re.findall(r"^\\| ((?:FR|NFR)-[A-Z0-9-]+) \\|", requirements, re.MULTILINE))
-    actual = set(re.findall(r"^\\| ((?:FR|NFR)-[A-Z0-9-]+) \\|", section, re.MULTILINE))
+    expected = set(re.findall(r"^\| ((?:FR|NFR)-[A-Z0-9-]+) \|", requirements, re.MULTILINE))
+    actual = set(re.findall(r"^\| ((?:FR|NFR)-[A-Z0-9-]+) \|", section, re.MULTILINE))
     assert len(expected) >= 40
     assert actual == expected
 
@@ -115,13 +115,14 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
     assert "Physical Windows/Android offline acceptance" in section
     assert "production/Preview" in section or "Production/Preview" in section
 
+
 def test_g3_has_sequence_diagrams_for_all_twelve_use_cases_and_verified_routes() -> None:
     """Keep all catalogue use cases represented and tie implemented paths to source."""
     docs = ROADMAP.parents[1]
     diagrams = (docs / "architecture" / "USE_CASE_SEQUENCE_DIAGRAMS.md").read_text(
         encoding="utf-8"
     )
-    actual = re.findall(r"^## UC-(\\d{2}) ", diagrams, re.MULTILINE)
+    actual = sorted(re.findall(r"^## UC-(\d{2}) ", diagrams, re.MULTILINE))
     assert actual == [f"{index:02d}" for index in range(1, 13)]
     for route in (
         "/agent/work-orders/analyze",
