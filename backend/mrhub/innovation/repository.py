@@ -54,6 +54,17 @@ def _now() -> str:
     return datetime.now(UTC).isoformat()
 
 
+_OWNED_QUERIES = {
+    ("research_opportunities", "opportunity_id"): "SELECT * FROM research_opportunities WHERE opportunity_id = ? AND owner_user_id = ?",
+    ("innovation_ideas", "idea_id"): "SELECT * FROM innovation_ideas WHERE idea_id = ? AND owner_user_id = ?",
+    ("innovation_experiments", "experiment_id"): "SELECT * FROM innovation_experiments WHERE experiment_id = ? AND owner_user_id = ?",
+    ("innovation_prototypes", "prototype_id"): "SELECT * FROM innovation_prototypes WHERE prototype_id = ? AND owner_user_id = ?",
+    ("innovation_benchmarks", "benchmark_id"): "SELECT * FROM innovation_benchmarks WHERE benchmark_id = ? AND owner_user_id = ?",
+    ("innovation_adoption_decisions", "decision_id"): "SELECT * FROM innovation_adoption_decisions WHERE decision_id = ? AND owner_user_id = ?",
+    ("innovation_invention_records", "record_id"): "SELECT * FROM innovation_invention_records WHERE record_id = ? AND owner_user_id = ?",
+}
+
+
 class InnovationRepository:
     """Persist a bounded, owner-isolated innovation portfolio."""
 
@@ -79,11 +90,10 @@ class InnovationRepository:
 
     @staticmethod
     def _owned(connection: sqlite3.Connection, table: str, key: str, value: str, owner: str):
-        # Table and key names are internal constants at call sites, never request input.
-        row = connection.execute(
-            f"SELECT * FROM {table} WHERE {key} = ? AND owner_user_id = ?",
-            (value, owner),
-        ).fetchone()
+        query = _OWNED_QUERIES.get((table, key))
+        if query is None:
+            raise RuntimeError("Unsupported internal innovation lookup")
+        row = connection.execute(query, (value, owner)).fetchone()
         if row is None:
             raise InnovationNotFound("Innovation resource not found")
         return row
