@@ -5,7 +5,7 @@ authorize an execution by itself, or determine what the law requires in a jurisd
 """
 
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import datetime, UTC
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Annotated, Literal
@@ -245,15 +245,14 @@ class RegionalPolicyEngine:
                     request, RegionalPolicyDecision.REQUIRE_REVIEW, reason, now, versions
                 )
 
-        if source.region_id != destination.region_id:
-            if (
-                destination.region_id not in source.allowed_outbound_regions
-                or source.region_id not in destination.allowed_inbound_regions
-            ):
-                return self._result(
-                    request, RegionalPolicyDecision.DENY,
-                    RegionalPolicyReason.CROSS_BORDER_NOT_ALLOWED, now, versions,
-                )
+        if source.region_id != destination.region_id and (
+            destination.region_id not in source.allowed_outbound_regions
+            or source.region_id not in destination.allowed_inbound_regions
+        ):
+            return self._result(
+                request, RegionalPolicyDecision.DENY,
+                RegionalPolicyReason.CROSS_BORDER_NOT_ALLOWED, now, versions,
+            )
 
         for profile in profiles:
             checks = (
