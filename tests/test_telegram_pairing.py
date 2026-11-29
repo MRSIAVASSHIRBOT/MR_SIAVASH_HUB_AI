@@ -1803,6 +1803,7 @@ def test_telegram_personal_todo_lifecycle_is_idempotent_and_never_executable(tmp
     assert todo["task_type"] == "personal.todo"
     assert todo["status"] == "queued"
     assert todo["priority"] == "high"
+    assert todo["created"] is True
 
     replay = client.post(
         "/integrations/telegram/todos",
@@ -1811,6 +1812,7 @@ def test_telegram_personal_todo_lifecycle_is_idempotent_and_never_executable(tmp
     )
     assert replay.status_code == 200
     assert replay.json()["task_id"] == todo["task_id"]
+    assert replay.json()["created"] is False
 
     conflict = client.post(
         "/integrations/telegram/todos",
