@@ -1665,14 +1665,14 @@ def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(
 
 
 
-def test_v62_creates_owner_scoped_jurisdiction_policy_store(tmp_path):
+def test_v63_creates_owner_scoped_jurisdiction_policy_store(tmp_path):
     from mrhub.infrastructure.database import TaskRepository
 
     database_path = tmp_path / "regional-policy-v62.sqlite3"
     connection = connect(database_path)
     applied = SchemaMigrator(connection).migrate()
 
-    assert applied[-1] == 62
+    assert applied[-1] == 63
     assert connection.execute(
         "SELECT MAX(version) FROM schema_migrations"
     ).fetchone()[0] == 63
@@ -1816,5 +1816,5 @@ def test_v63_upgrades_v61_database_without_changing_existing_ml_records(
     assert tuple(preserved) == ("owner-1", "legacy-dataset", "v1", "b" * 64)
     assert connection.execute(
         "SELECT MAX(version) FROM schema_migrations"
-    ).fetchone()[0] == 62
+    ).fetchone()[0] == 63
     connection.close()
