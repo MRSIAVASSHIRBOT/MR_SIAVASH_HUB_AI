@@ -127,18 +127,18 @@ All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exac
 
 | Product | Exact `main` SHA | Workflow files | Exact-head check-runs at observation |
 |---|---|---:|---|
-| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 8 | 1 success; 9 queued; 2 cancelled duplicate scans |
-| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 4 | 7 success; 1 queued |
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | 8 | 5 success; 1 in progress; 4 queued; 3 cancelled |
+| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | 4 | 8 success; 2 queued |
 | EL_AGENT | `8c196cff7b1c4b696b81a3c5d578272f477b6401` | 4 | 6/6 success |
-| MR_SIAVASH_AI | `bcd5549c40b29f968ec73b657e8326cca28f2ae3` | 8 | 8/8 success |
+| MR_SIAVASH_AI | `a0a859b92658c59dc11696cd2373f8636a5e5873` | 8 | 1 success; 2 in progress; 3 queued |
 
 The recursive tree requests for these four SHAs returned `truncated=false`. HUB #679 passed 13/13 exact-head checks and HUB #683 passed 14/14; EL_AI #164 passed 3/3; EL_AGENT #35 passed 4/4 and #36 passed 6/6; Website #323 passed 3 checks with two deploy-related workflows skipped. Merged PR checks are not substitutes for the current main SHA checks shown above.
 
-The exact current main SHAs and workflow counts were re-read from GitHub on 2026-11-29. HUB and EL_AI still had queued checks at the observation time. A current branch-protection read was not available to this integration (GitHub returned 403 for the admin-only endpoint); the last successful metadata snapshot recorded all four branches as `protected=false`. Repository administration must read back rulesets/required checks before G7 can advance.
+The exact current main SHAs and workflow counts were re-read from GitHub on 2026-11-29. HUB, EL_AI and Website had queued/in-progress checks at the observation time. A current branch-protection read was not available to this integration (GitHub returned 403 for the admin-only endpoint); the last successful metadata snapshot recorded all four branches as `protected=false`. Repository administration must read back rulesets/required checks before G7 can advance.
 
 ## 6.2 Remaining G7 acceptance gates
 
-- Fresh exact-main Actions must complete successfully for HUB and EL_AI; queued checks are not PASS.
+- Fresh exact-main Actions must complete successfully for HUB, EL_AI and Website; queued/in-progress checks are not PASS.
 - Effective branch rulesets and required status-check names must be read back by a repository administrator.
 - Independent security reviewer and deputy maintainers remain unassigned.
 - Dependency reproducibility, full Website accessibility/E2E inventory and live/device acceptance remain open.
