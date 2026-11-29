@@ -8,7 +8,9 @@ An integrated, modular AI workspace designed for local-first and hybrid executio
 
 ## Product direction
 
-**Current coordinated source/CI checkpoint:** [2026-11-25 repository status and integration gates](docs/PROJECT_STATUS.md).
+**Governance audit:** [G0–G12 Implementation & Integration Audit](docs/governance/G0_G12_AUDIT_2026-11-29.md) · **Governance & portfolio:** [G0–G12 baseline](docs/GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md) · [G10 Product Portfolio Catalogue](docs/product/PRODUCT_PORTFOLIO_CATALOG_G10.md) · [G11 Milestone Register](docs/management/PORTFOLIO_MILESTONE_REGISTER_G11.md) · [G6 Repository Baseline](docs/governance/REPOSITORY_BASELINE_G6.md) · [G7 Engineering Standards](docs/governance/ENGINEERING_STANDARDS_MATRIX_G7.md) · [G8 ADR Index](docs/architecture/ADR_INDEX.md) · [G9 Risk Register](docs/governance/ECOSYSTEM_RISK_DEPENDENCY_REGISTER.md)
+
+**Pre-merge coordinated source/CI snapshot:** [2026-11-29 repository status and integration gates](docs/PROJECT_STATUS.md).
 MR_SIAVASH_HUB_AI combines a shared intelligence core with specialist capabilities for agents, memory, workflows, developer assistance, content production, integrations, and defensive security.
 
 The initial release is designed for one primary user while keeping clean boundaries for future multi-user support.
@@ -19,6 +21,8 @@ The initial release is designed for one primary user while keeping clean boundar
 **Product & requirements:** [G0/G1 product strategy](docs/product/PRODUCT_STRATEGY_G0_G1.md) · [FR/NFR requirements](docs/requirements/ECOSYSTEM_REQUIREMENTS.md) · [Use cases](docs/architecture/USE_CASE_CATALOG.md) · [Ownership RACI](docs/governance/OWNERSHIP_RACI.md).
 
 **Technical roadmap:** [76-phase four-product inventory](docs/roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md).
+
+**Foundation Model & AI Research Lab:** [ML0–ML17 research strategy](docs/research/FOUNDATION_MODEL_RESEARCH_STRATEGY_2026_2030.md) · [2026-11-29 implementation audit](docs/operations/ML0_ML17_IMPLEMENTATION_AUDIT_2026-11-29.md) · authenticated metadata API at `/ml-lab` (no training/download execution).
 
 
 

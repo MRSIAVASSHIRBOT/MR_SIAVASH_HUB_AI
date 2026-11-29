@@ -1,6 +1,6 @@
 # Architecture Decision Index — G8
 
-- **Baseline:** 2026-11-27
+- **Baseline:** 2026-11-29
 - **Owner:** HUB architecture / ecosystem owner
 - **Scope:** HUB, EL_AI, EL_AGENT, MR_SIAVASH_AI and shared contracts
 - **Authority:** [ADR-0051 — four-product ecosystem scope](decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
@@ -30,7 +30,11 @@ Rules:
 | [decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md](decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md) | Four-repository scope and Agent/Bridge boundary | Accepted historically; **superseded for current portfolio scope** | **Identifier collision:** shares number 0046 with WorkOrder evidence ADR; its EL_IR_BOT scope is historical only |
 | [decisions/ADR-0047-process-local-http-request-metrics.md](decisions/ADR-0047-process-local-http-request-metrics.md) | Bounded process-local HTTP request metrics | Accepted | H15; **retain ADR-0047 for this existing decision** |
 | [decisions/ADR-0050-paios-product-boundaries-and-agent-runtime.md](decisions/ADR-0050-paios-product-boundaries-and-agent-runtime.md) | PAIOS product boundaries and replaceable agent runtime | Proposed (runtime architecture only) | Product-taxonomy/legacy-Bridge assumptions superseded by ADR-0051; remaining runtime proposal remains reviewable |
-| [decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md](decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) | Four-product ecosystem scope and Telegram ownership | Accepted by ecosystem owner; repository integration pending review | Current portfolio authority; supersedes conflicting product-scope assumptions in ADR-0046 and ADR-0050 |
+| [decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md](decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md) | Four-product ecosystem scope and Telegram ownership | Accepted by ecosystem owner; merged to HUB main in PR #639 on 2026-11-27 | Current portfolio authority; supersedes conflicting product-scope assumptions in ADR-0046 and ADR-0050 |
+
+### Unmerged proposal requiring explicit scope reconciliation
+
+HUB PR [#670](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/670) proposes ADR-0052 to add `MR_SIAVASH_EL_IR_BOT` as a supporting capability repository. This proposal is **not merged or accepted** and conflicts with the current accepted ADR-0051 boundary, which excludes that repository from active execution. Keep PR #670 on HOLD. It must not change the portfolio, capability ownership or integration plan unless the ecosystem owner explicitly accepts a superseding ADR after review.
 
 ## 3. Other HUB decisions
 
@@ -64,23 +68,32 @@ These records retain their repository-local IDs and are not renumbered into the 
 
 ## 5. Known identifier collisions and cleanup plan
 
-The current repository history contains these collisions:
-- **0042:** knowledge/memory architecture and worker-owned workflow execution.
-- **0046:** WorkOrder evidence evaluation (architecture root) and four-repository scope/Agent-Bridge boundary (decisions subfolder).
-- **0047:** bounded process-local request metrics is the pre-existing accepted decision. The new four-product portfolio decision is **ADR-0051**, not ADR-0047.
-- adr-0041-unified-job-recovery.md uses ADR-004.1 in its heading rather than the filename's 0041 form.
+The current source inventory confirms two actual duplicate numeric IDs and one legacy heading/filename mismatch:
+- **0042 — actual duplicate:** knowledge/memory architecture and worker-owned workflow execution.
+- **0046 — actual duplicate:** WorkOrder evidence evaluation (architecture root) and four-repository scope/Agent-Bridge boundary (decisions subfolder).
+- **0047 — not an actual duplicate in the current tree:** bounded process-local HTTP request metrics is the sole indexed ADR-0047 file and remains an accepted decision. ADR-0051 is the current four-product portfolio decision; do not reuse or renumber 0047.
+- **0041 heading/filename mismatch:** adr-0041-unified-job-recovery.md uses ADR-004.1 in its heading.
 
-This is a traceability defect, not evidence that either decision should be deleted. A future dedicated ADR-ID governance Work Order should:
-1. Inventory inbound relative links, GitHub PR/issue references and external citations.
+The 2026-11-29 inbound-reference scan found:
+| Numeric ID | HUB references | Other active-product references | Canonical path-qualified records |
+|---|---:|---|---|
+| 0042 | 6 files | No exact matches found in EL_AI, EL_AGENT or MR_SIAVASH_AI | docs/architecture/adr-0042-knowledge-memory.md; docs/architecture/adr-0042-worker-owned-workflow-execution.md |
+| 0046 | 7 files | EL_AI: docs/operations/portfolio-checkpoint-2026-11-26.md; no exact matches found in EL_AGENT or MR_SIAVASH_AI | docs/architecture/adr-0046-workorder-evidence-evaluation.md; docs/architecture/decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md |
+| 0047 | 3 files | No exact matches found in EL_AI, EL_AGENT or MR_SIAVASH_AI | docs/architecture/decisions/ADR-0047-process-local-http-request-metrics.md |
+
+The scan was a source-text search on the four current default branches, not a search of deleted Git history, private external citations, issues, comments or third-party copies. Paths are therefore the safe unique identifiers; the search result is not authority to rewrite historical IDs.
+
+This is a traceability defect, not evidence that any decision should be deleted. WO-GOV-009 now tracks the compatibility work. Its next steps are:
+1. Complete the inbound-link inventory for GitHub PR/issue references and known external citations before changing any filename.
 2. Decide a stable ID namespace and canonical index owner.
 3. Add immutable aliases or redirect notes for duplicate historical identifiers.
-4. Change links only in a separate reviewed PR with a complete reference audit.
+4. Change links only in a separately reviewed PR with a complete reference audit.
 5. Keep original files and historical decision meaning intact.
 
-Until that Work Order is accepted, use the full relative path (or GitHub file URL) as the unique identifier.
+Until a compatibility change is accepted, use the full relative path (or GitHub file URL) as the unique identifier.
 
 ## 6. New ADR reservation
 
-- Highest newly assigned portfolio ADR: **ADR-0051**.
-- Next available candidate for a new HUB-wide ADR: **ADR-0052**, subject to confirming no concurrent reservation before creation.
+- Highest accepted portfolio ADR: **ADR-0051**.
+- ADR-0052 is reserved by unmerged proposal PR #670 and must not be reused while that proposal is open. Reserve a new portfolio ADR only after its disposition is explicit.
 - Product-local ADR sequences remain local to their repositories.
