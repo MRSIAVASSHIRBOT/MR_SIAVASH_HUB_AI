@@ -195,6 +195,32 @@ The recursive inventory matched these lockfile patterns and found none in the fo
 2. Reconcile backend modules, schema migrations, configuration, feature flags, generated artifacts, test-fixture inventories and runtime entry points at the new post-merge SHAs.
 3. Re-read production/preview/staging control planes and deployment source parity using authorized read-only access; do not infer them from GitHub CI.
 4. Perform authorized backup/restore rehearsals, including HUB database plus matching workflow-encryption key; keep device acceptance separate from hosted CI.
-5. Refresh all four main SHAs and exact-head workflow identities after the pending governance and product PRs merge.
+5. Refresh all four main SHAs and exact-head workflow identities after every subsequent merge; the 2026-11-29 post-merge reconciliation is recorded in Section 9.
 
 G6 remains PARTIAL until reproducible dependency installation, deeper module/config/migration review and applicable live/backup/device evidence are recorded. A complete Git tree scan and successful CI do not alone close this phase.
+
+## 9. Post-merge exact-main audit — 2026-11-29
+
+The following snapshot replaces the earlier pre-merge SHA/count snapshot for current-main traceability. Every recursive tree was complete (truncated=false). Counts use Git blobs/paths and do not imply that every file was deeply reviewed.
+
+| Product | Current audited main SHA | Blobs | Workflows | Test/fixture paths | Docs paths | SQL migration files | Other migration evidence | Build manifests | Recognized lockfiles | Code files | CODEOWNERS |
+|---|---|---:|---:|---:|---:|---:|---|---|---|---:|
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 8 | 190 | 160 | 0 | Python migration registry through version 61 | pyproject.toml | none found | 393 | .github/CODEOWNERS |
+| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 4 | 43 | 26 | 2 | Cloudflare Telegram Edge SQL | pyproject.toml; cloudflare/telegram-edge/package.json | none found | 76 | .github/CODEOWNERS |
+| EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 91 | 4 | 22 | 12 | 0 | no SQL migration tree found | pyproject.toml; root/Android Gradle manifests and properties | none found | 62 | .github/CODEOWNERS |
+| MR_SIAVASH_AI | bcd5549c40b29f968ec73b657e8326cca28f2ae3 | 198 | 8 | 37 | 27 | 9 | Cloudflare Gateway SQL migrations 0001–0009 | cloudflare/gateway/package.json | none found | 139 | .github/CODEOWNERS |
+
+### 9.1 Post-merge Actions evidence at exact current main SHAs
+
+| Product | Last observed exact-main check state | Interpretation |
+|---|---|---|
+| HUB | 1 completed success; 9 checks queued | Not yet a completed green mainline CI result; test, Windows backup/device regression, FFmpeg, security and supply-chain jobs were pending |
+| EL_AI | 7 completed success; Python 3.12 test queued (the separate Python 3.11/3.12 run at the preceding main commit completed 2/2 successfully) | Current main test matrix is not yet fully green until the queued Python 3.12 job completes |
+| EL_AGENT | 6/6 completed success | Current main post-merge CI checks green, including Python/Android and added security gates |
+| MR_SIAVASH_AI | 8/8 completed success | Current main post-merge CI checks green; this is not live Cloudflare Worker/D1 evidence |
+
+The G7 governance workflow set and CODEOWNERS files are now present on all four main branches. The branch metadata read still returned protected=false for all four; CODEOWNERS presence does not enforce reviews or required status checks.
+
+### 9.2 Current G6 closure status
+
+G6 remains PARTIAL. The recursive source/test/workflow/manifest/migration inventory is refreshed, but no recognized package lockfile was found in any product tree, reproducible clean-install evidence is not yet universal, two product mainline CI runs still have queued checks, and production/preview source parity, backup/restore drills, physical-device acceptance and live-service evidence remain separate gates. No runtime or production health is inferred from GitHub Actions.
