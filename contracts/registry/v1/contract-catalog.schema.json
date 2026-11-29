@@ -105,21 +105,21 @@
             ]
           },
           "owner_project": {
-            "type": "string"
+            "enum": ["MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI", "MR_SIAVASH_EL_AGENT", "MR_SIAVASH_AI"]
           },
           "provider_projects": {
             "type": "array",
             "minItems": 1,
             "uniqueItems": true,
             "items": {
-              "type": "string"
+              "enum": ["MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI", "MR_SIAVASH_EL_AGENT", "MR_SIAVASH_AI"]
             }
           },
           "consumers": {
             "type": "array",
             "uniqueItems": true,
             "items": {
-              "type": "string"
+              "enum": ["MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI", "MR_SIAVASH_EL_AGENT", "MR_SIAVASH_AI"]
             }
           },
           "canonical_source": {
@@ -178,7 +178,7 @@
             "type": "string"
           },
           "product": {
-            "type": "string"
+            "enum": ["MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI", "MR_SIAVASH_EL_AGENT", "MR_SIAVASH_AI"]
           },
           "status": {
             "const": "not_registered"
@@ -190,7 +190,7 @@
             "type": "string"
           },
           "owner": {
-            "type": "string"
+            "enum": ["MR_SIAVASH_HUB_AI", "MR_SIAVASH_EL_AI", "MR_SIAVASH_EL_AGENT", "MR_SIAVASH_AI"]
           }
         }
       }
