@@ -63,6 +63,7 @@ The review branch adds an owner-scoped metadata/evidence foundation:
 | Evaluation | Knowledge retrieval evaluation uses synthetic/local fixtures and an authenticated endpoint. | It is not an evaluation suite for general model quality or safety. |
 | Website | `MR_SIAVASH_AI` contains public research/learning pages and Gateway code. | It does not own private model datasets, training or artifact lifecycle. |
 | Telegram agent | `MR_SIAVASH_EL_AI` owns Telegram interaction under ADR-0051. | It is not a second ML research control plane. |
+| Local device agent | `MR_SIAVASH_EL_AGENT` has an Android offline model catalog/store: owner-initiated import into app-private storage, CPU-only llama.cpp/whisper.cpp runtime, Qwen3 Farsi and Whisper candidates, structural size/header checks. | This is local inference, not dataset research or model training. Model authenticity is not cryptographically verified and target-device quality/latency/thermal behavior remain unverified. Future consumption of HUB release metadata must be an explicit versioned contract; no shared DB, automatic download, or silent installation. |
 
 ## 5. Review-branch implementation map
 
@@ -90,7 +91,7 @@ The review branch adds an owner-scoped metadata/evidence foundation:
 
 ## 7. Integration and remaining work
 
-HUB is the single producer of ML research contracts. EL_AI, EL_AGENT and MR_SIAVASH_AI remain consumers only where needed. No cross-repository database or duplicated registry is introduced. Public website material must be explicitly curated and de-identified; owner-only experiment and dataset metadata stay in HUB.
+HUB is the single producer of ML research contracts. EL_AI, EL_AGENT and MR_SIAVASH_AI remain consumers only where needed. No cross-repository database or duplicated registry is introduced. Public website material must be explicitly curated and de-identified; owner-only experiment and dataset metadata stay in HUB. EL_AGENT's existing owner-initiated offline model import remains device-local. A future consumer contract may supply a signed release manifest (artifact digest, license evidence, runtime/engine compatibility and device constraints) for a user-reviewed import, but it must not auto-download or install. The current HUB registry stores metadata only and does not yet issue signed manifests or binary artifacts.
 
 The implementation on this review branch still requires exact-head CI. After CI, review the new API/migration and strategy, then merge through the repository's normal protected process. Do not update the currently open, overlapping Crosswalk audit PR by editing its main-branch target in parallel; reconcile the phase status overlay after that review lands.
 
