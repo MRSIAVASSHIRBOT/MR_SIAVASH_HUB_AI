@@ -99,7 +99,7 @@ This records the repository-owner identity as the accountable maintainer account
 
 ### 6.1 Repository review-control mapping
 
-- All four canonical repositories now contain `.github/CODEOWNERS` on `main`: HUB blob `62282a8`; EL_AI, EL_AGENT and Website blob `fb230fe`. The files were read back from the exact 2026-11-29 main SHAs. The integration landed through HUB #683, EL_AI #164, EL_AGENT #35 and Website #323.
+- All four canonical repositories now contain `.github/CODEOWNERS` on `main`: HUB blob `62282a88ba8c772482d272621296815c01d6587e`; EL_AI, EL_AGENT and Website blob `fb230fe9746167dfe27540d92ca0ac7506221e15`. The files were read back from the exact 2026-11-29 main SHAs. The integration landed through HUB #683, EL_AI #164, EL_AGENT #35 and Website #323.
 - The CODEOWNERS entries route repository review requests to `@MRSIAVASSHIRBOT`; HUB also scopes `/backend/`, `/docs/`, and `/tests/`. These files are routing metadata, not enforcement. Effective branch rules and required-check settings still need administrator read-back.
 - The last successful 2026-11-29 GitHub metadata snapshot recorded all four default branches as `protected=false`. A fresh admin-only branch-protection endpoint read was unavailable to this integration (403), so current ruleset state must be confirmed by the repository owner/admin. CODEOWNERS alone does not enforce review or prevent direct pushes.
 - Until an independent reviewer is assigned and a ruleset is effective, high-risk security changes remain review-gated and cannot self-approve.
