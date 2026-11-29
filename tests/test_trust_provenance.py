@@ -108,6 +108,11 @@ def test_license_inventory_requires_exact_review_and_is_not_legal_advice(tmp_pat
     assert report["distributions"][0]["review_status"] == "APPROVED"
 
 
+def test_package_name_normalization_matches_pep503_separators():
+    names = ["Example_Lib", "example.lib", "EXAMPLE---LIB", "example.._lib"]
+    normalized = {tp._normalize_name(name) for name in names}
+    assert normalized == {"example-lib"}
+
 def test_approved_license_record_requires_reviewer_and_evidence(tmp_path, monkeypatch):
     policy = tmp_path / "policy.json"
     policy.write_text(json.dumps({"reviews": [{
