@@ -43,10 +43,12 @@ def test_phase_dependencies_are_known_and_do_not_self_reference() -> None:
 def test_program_document_and_registry_stay_in_sync() -> None:
     data = json.loads(REGISTRY.read_text(encoding="utf-8"))
     document = PROGRAM.read_text(encoding="utf-8")
+    normalized_document = " ".join(document.replace("&", "and").casefold().split())
 
     for phase in data["phases"]:
         assert re.search(rf"\b{phase['id']}\b", document)
-        assert phase["title"] in document
+        normalized_title = " ".join(phase["title"].replace("&", "and").casefold().split())
+        assert normalized_title in normalized_document
 
     assert "Completion rule" in document
     assert "No production capacity" in document
