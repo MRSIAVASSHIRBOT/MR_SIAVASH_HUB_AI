@@ -238,6 +238,9 @@ def _recovered_workflow_snapshot():
             "error_code": None,
         },
     ]
+    for event in snapshot["tool_lifecycle_events"]:
+        event["metadata"]["attempt_id"] = "tool-attempt-2"
+        event["metadata"]["attempt_number"] = 2
     return snapshot
 
 
