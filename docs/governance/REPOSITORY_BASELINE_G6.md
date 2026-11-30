@@ -169,9 +169,9 @@ Until those items are reconciled, G6 remains PARTIAL.
 - Website: `README.md`, `cloudflare/gateway/package.json`, `cloudflare/gateway/src/index.js`, `.github/workflows/ci.yml`, `docs/ROADMAP.md`.
 
 
-## 8. Deeper recursive source-tree inventory — 2026-11-29
+## 8. Historical pre-merge recursive source-tree inventory — 2026-11-29
 
-Counts below are exact Git blob/path counts from the four complete recursive trees. “Test/fixture paths” is a path inventory count, not a test-case count. “Docs paths” counts files under docs/. No source file content, secret value, cloud runtime, production database or physical device was bulk-inspected.
+These counts describe the pre-merge tree identities in the historical snapshot and are superseded for current-main traceability by Section 9. “Test/fixture paths” is a path inventory count, not a test-case count. “Docs paths” counts files under docs/. No secret value, cloud runtime, production database or physical device was bulk-inspected.
 
 | Product | Blobs | Workflow files | Test/fixture paths | Docs paths | SQL migration files | Build/package manifests | Recognized lockfiles |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -186,7 +186,7 @@ The recursive inventory matched these lockfile patterns and found none in the fo
 
 - HUB defines Python 3.11/3.12 CI, backend checks, Ruff, pip-audit, Bandit, Windows wheel smoke, video-render integration and startup/runtime checks. Exact-main GitHub Actions evidence at HUB 317f7d8 records 17 successful checks and one duplicate scan run cancelled. The CI install step proves installation worked in the runner for that run; it does not pin the full transitive dependency graph.
 - EL_AI defines Python 3.11/3.12 tests, workflow security, Scorecard and the separate Telegram-edge Worker workflow. Exact-main Actions at e28c69f were 4/4 successful. The edge Worker CI is not live Telegram bot acceptance and is not evidence that the historic external Bridge is an active deployment dependency.
-- EL_AGENT main at d98aaff had Python 3.11/3.12 on Ubuntu/Windows and Android debug build/unit-test workflows; 5/5 exact-head checks passed. The G7 candidate PR #36 adds immutable Action SHAs, pip-audit, Ruff, workflow-security and Scorecard gates, but those candidate controls are not part of main until the PR passes and merges.
+- At the pre-merge EL_AGENT SHA d98aaff, Python 3.11/3.12 Ubuntu/Windows and Android debug build/unit-test workflows had 5/5 checks passed. Since then, PR #36 merged the immutable Action pins, pip-audit, Ruff, workflow-security and Scorecard gates; these controls are now on current main SHA 8c196cff (see Section 9).
 - Website defines Node-based Gateway CI, static-site quality/accessibility checks, Pages deployment workflow, Preview/Production Gateway workflows, runtime smoke, workflow security and Scorecard. Exact-main Actions at 1bdd35a were 8/8 successful; this does not prove a fresh Cloudflare Production/Preview Worker or D1 control-plane readback.
 
 ### 8.2 Remaining G6 closure gates
@@ -195,6 +195,32 @@ The recursive inventory matched these lockfile patterns and found none in the fo
 2. Reconcile backend modules, schema migrations, configuration, feature flags, generated artifacts, test-fixture inventories and runtime entry points at the new post-merge SHAs.
 3. Re-read production/preview/staging control planes and deployment source parity using authorized read-only access; do not infer them from GitHub CI.
 4. Perform authorized backup/restore rehearsals, including HUB database plus matching workflow-encryption key; keep device acceptance separate from hosted CI.
-5. Refresh all four main SHAs and exact-head workflow identities after the pending governance and product PRs merge.
+5. Refresh all four main SHAs and exact-head workflow identities after every subsequent merge; the 2026-11-29 post-merge reconciliation is recorded in Section 9.
 
 G6 remains PARTIAL until reproducible dependency installation, deeper module/config/migration review and applicable live/backup/device evidence are recorded. A complete Git tree scan and successful CI do not alone close this phase.
+
+## 9. Post-merge exact-main audit — 2026-11-29
+
+The following snapshot replaces the earlier pre-merge SHA/count snapshot for current-main traceability. Every recursive tree was complete (truncated=false). Counts use Git blobs/paths and do not imply that every file was deeply reviewed.
+
+| Product | Current audited main SHA | Blobs | Workflows | Test/fixture paths | Docs paths | SQL migration files | Other migration evidence | Build manifests | Recognized lockfiles | Code files | CODEOWNERS |
+|---|---|---:|---:|---:|---:|---:|---|---|---|---:|
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 8 | 190 | 160 | 0 | Python migration registry through version 61 | pyproject.toml | none found | 393 | .github/CODEOWNERS |
+| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 4 | 43 | 26 | 2 | Cloudflare Telegram Edge SQL | pyproject.toml; cloudflare/telegram-edge/package.json | none found | 76 | .github/CODEOWNERS |
+| EL_AGENT | d3262894ce51e52d34c04b18090a2e3c3e1c9dd2 | 93 | 4 | 24 | 12 | 0 | no SQL migration tree found | pyproject.toml; root/Android Gradle manifests and properties | none found | 64 | .github/CODEOWNERS |
+| MR_SIAVASH_AI | 1b91c6737565d9b83f1905e0fbfb0bbebc0631db | 216 | 8 | 38 | 43 | 9 | Cloudflare Gateway SQL migrations 0001–0009 | cloudflare/gateway/package.json | none found | 141 | .github/CODEOWNERS |
+
+### 9.1 Post-merge Actions evidence at exact current main SHAs
+
+| Product | Last observed exact-main check state | Interpretation |
+|---|---|---|
+| HUB | 10 completed success; 3 cancelled; 4 queued | Not yet a completed green mainline CI result; test, Windows backup/device regression, FFmpeg, security and supply-chain jobs were pending |
+| EL_AI | 8 completed success; 2 Python matrix jobs queued (the separate Python 3.11/3.12 run at the preceding main commit completed 2/2 successfully) | Current main test matrix is not yet fully green until the queued Python 3.12 job completes |
+| EL_AGENT | 2 completed success; 4 queued; 1 in progress | Current main SHA d326289 includes merged PR #40 Android/Windows status correction; CI on the new main head is still running |
+| MR_SIAVASH_AI | 9/9 completed success | Current main SHA 1b91c67 includes PR #338 read-only Cloudflare A0 audit; CI passed, but Preview redaction remains disabled, Worker source SHA is absent from deployment metadata and D1 migration ledgers were not queried |
+
+The G7 governance workflow set and CODEOWNERS files are now present on all four main branches. The branch metadata read still returned protected=false for all four; CODEOWNERS presence does not enforce reviews or required status checks.
+
+### 9.2 Current G6 closure status
+
+G6 remains PARTIAL. The recursive source/test/workflow/manifest/migration inventory is refreshed, but no recognized package lockfile was found in any product tree, reproducible clean-install evidence is not yet universal, HUB and EL_AI have outstanding/queued checks, while Website has 9/9 checks completed successfully following PR #338; the Cloudflare A0 readback still records Preview redaction/source-provenance/D1 evidence gaps, and production/preview source parity, backup/restore drills, physical-device acceptance and live-service evidence remain separate gates. No runtime or production health is inferred from GitHub Actions.

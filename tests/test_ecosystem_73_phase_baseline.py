@@ -104,10 +104,10 @@ def test_g2_g3_traceability_maps_every_requirement_to_source_and_test_paths() ->
     assert actual == expected
 
     for sha in (
-        "317f7d8feb33f7628e003573b703bc1bc0bed78a",
-        "e28c69f597dfa4a9ba3a080da16e187d0938c937",
-        "d98aaff9593b7ffac996e0841c1232bae1dee4df",
-        "1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0",
+        "479d5e26f4287638ddee349e2fff95c4bf0ad033",
+        "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
+        "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86",
+        "1b91c6737565d9b83f1905e0fbfb0bbebc0631db",
     ):
         assert sha in section
 
@@ -136,3 +136,102 @@ def test_g3_has_sequence_diagrams_for_all_twelve_use_cases_and_verified_routes()
     ):
         assert route in diagrams
     assert "Missing or stale evidence is never interpreted as success" in diagrams
+
+
+def test_g2_g3_traceability_uses_root_relative_source_and_test_paths() -> None:
+    """Prevent ambiguous basename-only paths in the cross-product traceability matrix."""
+    docs = ROADMAP.parents[1]
+    traceability = (docs / "traceability" / "REQUIREMENT_USECASE_TRACEABILITY.md").read_text(
+        encoding="utf-8"
+    )
+    section = traceability.split(
+        "## 7. Implementation-path reconciliation — 2026-11-29", 1
+    )[1]
+    root_level_files = {
+        "index.html",
+        "app.js",
+        "styles.css",
+        "modules.json",
+        "hub-status.json",
+        "academy.js",
+    }
+    path_pattern = re.compile(
+        r"[A-Za-z0-9_./-]+\.(?:py|kt|mjs|js|sql|json|css|html)\b"
+    )
+    file_refs = []
+    for line in section.splitlines():
+        if not line.startswith(("| FR-", "| NFR-")):
+            continue
+        columns = line.split("|")
+        for column_index in (2, 3):
+            file_refs.extend(path_pattern.findall(columns[column_index]))
+
+    assert len(file_refs) >= 300
+    assert all("/" in path or path in root_level_files for path in file_refs)
+    assert "479d5e26f4287638ddee349e2fff95c4bf0ad033" in section
+    assert "be5eb388cfca7da5ef0ada0b3177cd51e7fac406" in section
+    assert "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86" in section
+    assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in section
+
+
+def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundaries() -> None:
+    """Record actual platform differences; do not promote proposed relays to live integrations."""
+    docs = ROADMAP.parents[1]
+    matrix = (docs / "architecture" / "FOUR_PRODUCT_INTEGRATION_MATRIX_G4.md").read_text(
+        encoding="utf-8"
+    )
+    work_orders = (docs / "management" / "ECOSYSTEM_WORK_ORDERS.md").read_text(
+        encoding="utf-8"
+    )
+    use_cases = (docs / "architecture" / "USE_CASE_SEQUENCE_DIAGRAMS.md").read_text(
+        encoding="utf-8"
+    )
+
+    for product in (
+        "MR_SIAVASH_HUB_AI",
+        "MR_SIAVASH_EL_AI",
+        "MR_SIAVASH_EL_AGENT",
+        "MRSIAVASSHIRBOT/MR_SIAVASH_AI",
+    ):
+        assert product in matrix
+
+    assert "HUB ↔ EL_AGENT Windows companion" in matrix
+    assert "PARTIAL — HEARTBEAT ONLY" in matrix
+    assert "HUB ↔ EL_AGENT Android companion" in matrix
+    assert "LIMITED CONSUMER IMPLEMENTED; PREVIEW" in matrix
+    assert "HubClient.claimTask()" in matrix
+    assert "HubClient.completeTask()" in matrix
+    assert "foreground-only" in matrix
+    assert "screen.capture" in matrix
+    assert "Website private-HUB relay" in matrix
+    assert "NOT IMPLEMENTED" in matrix
+    assert "1.0.0" in matrix and "1.1.0" in matrix
+    assert "Approved baseline" in matrix and "proposed" in matrix
+    assert "does **not** choose which version/status is authoritative" in matrix
+    assert "WO-GOV-014" in matrix
+    assert "WO-GOV-014" in work_orders
+    assert "EL_AGENT PR #25" in matrix
+    assert "physical Android acceptance" in matrix
+    assert "Windows" in use_cases and "Android" in use_cases
+    assert "does not prove" in matrix or "does not claim" in matrix
+    assert "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86" in matrix
+    assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in matrix
+    assert "PR #39" in matrix and "scheduler-log redaction tests" in matrix
+    assert "PR #337" in matrix and "semantic design tokens" in matrix
+
+def test_a0_cloudflare_readback_preserves_preview_provenance_and_privacy_gates() -> None:
+    """A green CI snapshot must not imply Cloudflare Production/Preview source or D1 acceptance."""
+    docs = ROADMAP.parents[1]
+    matrix = (docs / "architecture" / "FOUR_PRODUCT_INTEGRATION_MATRIX_G4.md").read_text(
+        encoding="utf-8"
+    )
+
+    assert "Query-string redaction | Enabled | **Disabled**" in matrix
+    assert "Repository source SHA in active deployment metadata | Not supplied | Not supplied" in matrix
+    assert "neither remote migration ledger was queried" in matrix
+    assert "The readback was read-only; no Worker upload" in matrix
+    assert "A0 remains **EVIDENCE / ACCEPTANCE PENDING**" in matrix
+    assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in matrix
+    assert "WO-GOV-015" in matrix
+    assert "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md" in matrix
+    assert "MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md" in matrix

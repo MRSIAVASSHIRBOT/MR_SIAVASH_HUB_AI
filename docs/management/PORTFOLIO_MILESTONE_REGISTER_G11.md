@@ -26,13 +26,13 @@ A milestone is an outcome and exit gate, not a calendar promise. It can contain 
 | MS-02 | HUB planning, evidence and operator core increment | H10 priority/deadline scheduling (#663), WorkOrder revision/evidence binding (#660), owner-scoped task lifecycle (#661), shared root/specialist budget and Kimi request quota (#658/#665), read-only Telegram tool catalogue (#662), specialist coordination (#654), metadata reranking (#655), bounded memory lifecycle stages (#648), memory expiry cleanup (#656), memory lifecycle UI (#653), versioned immutable prompt-template registry and trusted workflow evidence/correction proposals (#652) | IN_PROGRESS | MS-00; identity, API and workflow foundations H0/H7/H8/H11/H12/H16 | Exact-head CI and verifier-negative tests pass for merged slices; first-class owner-column migration/backfill, overdue/SLA notifications, rescheduling/fairness/cancellation, universal provider budgets, full operator console, trusted production evidence-source adapters, the complete negative evidence matrix and cross-product consumer contracts remain independently gated |
 | MS-03 | EL_AI personal-agent and Telegram end-to-end path | E1–E10/E13/E14; durable outbound outbox; Telegram 429 recovery PR #152; guarded Business update opt-in PR #153; pinned HUB hybrid contract sync PR #154; FR-ELAI-01…07; UC-03/04 | IN_PROGRESS — owner/environment gate | HUB scoped API contract; test-bot identity and isolated configuration | Duplicate/update-cursor, confirmed-chunk resume, changed-response quarantine, interrupted/unknown send and bounded 429 retry tests pass in CI; Business updates remain disabled by default and require explicit owner opt-in on local polling; semantic goal-satisfaction/evidence-quality evaluation, the bridge from EL_AI TaskPlan steps to HUB's persisted WorkOrder verifier, and full tool invocation remain open; controlled live test-bot round trip and secret/revocation acceptance remain owner/environment gates |
 | MS-04 | EL_AGENT independent Windows/Android acceptance | D0–D14; FR-AGENT-01…07; UC-05/06/07 | IN_PROGRESS — device gate | Stable local policy, packaging and device matrix; optional HUB pairing must not be a core dependency | Offline/local core acceptance with network/HUB disabled; Windows and supported Android physical-device install/permission/session/recovery checks; package provenance, rollback and support runbook |
-| MS-05 | Public Website quality and release readiness | A0–A14; FR-WEB-01…06; UC-08/09/10 | IN_PROGRESS — release gate | Public/private boundary and static/Gateway build contracts | Responsive/RTL/accessibility and browser acceptance; public Gateway negative isolation tests; data/consent/retention acceptance; current Preview/Production/D1 readback and backup/rollback approval before production mutation |
-| MS-06 | Cross-product contract and security integration | X1–X10; FR-X-01…04; NFR-SEC/PRIV/REL/OBS | PLANNED — dependency gated | Producer/consumer schemas and identity owners from MS-02…MS-05 | Producer and consumer contract suites pass on exact SHAs; identity/scope/revocation, idempotency, timeout, error envelope, correlation and public/private boundaries verified across all enabled integrations |
+| MS-05 | Public Website quality and release readiness | A0–A14; FR-WEB-01…06; UC-08/09/10 | IN_PROGRESS — release gate | Public/private boundary and static/Gateway build contracts | Responsive/RTL/accessibility and browser acceptance; public Gateway negative isolation tests; data/consent/retention acceptance; Cloudflare readback is now recorded: Production redaction is enabled, Preview redaction is disabled, active Worker source SHAs are absent and D1 migration ledgers remain unqueried; authorized remediation/readback plus backup/rollback approval are required before production mutation |
+| MS-06 | Cross-product contract and security integration | X1–X10; FR-X-01…04; NFR-SEC/PRIV/REL/OBS; merged Trust & Provenance provider and consumer foundations | IN_PROGRESS | Stable producer/consumer schemas and identity owners from MS-02…MS-05 | Trust & Provenance core and consumer boundary records are merged across all four products; remaining producer/consumer contract suites, identity/scope/revocation, idempotency, timeout, error envelope, correlation and public/private boundaries must pass on exact SHAs |
 | MS-07 | Portfolio release and operating readiness | H19, E14, D14, A14, X10; G11/G12; WO-GOV-002/008 | OWNER GATE | MS-01…MS-06 accepted; named release operators and authorized environments | Required branch rules verified; operational owners/runbooks/alerts/backup restore/incident/rollback accepted; legal/privacy and provider-cost decisions recorded; only then authorize release candidates |
 
-## 3. Current evidence checkpoint — 2026-11-29
+## 3. Historical pre-merge evidence checkpoint — 2026-11-29
 
-This checkpoint records GitHub source/tree and exact-head Actions evidence observed on 2026-11-29. It is not a live cloud/provider, Telegram test-bot or physical-device acceptance report. The HUB and EL_AI checks listed below were still running/queued at observation time.
+This checkpoint is retained as a historical pre-merge record of the original product baseline. It is not the current source/CI state and is not a live cloud/provider, Telegram test-bot or physical-device acceptance report. Current exact main identities and Actions evidence appear in Section 3.1.
 
 | Product | Exact main SHA | Repository blobs | Exact-head Actions |
 |---|---|---:|---:|
@@ -60,13 +60,39 @@ This checkpoint records GitHub source/tree and exact-head Actions evidence obser
 ### Website
 
 - Exact-main static-site/Pages, Gateway tests, Preview smoke, workflow-security and supply-chain checks completed successfully.
-- A fresh Cloudflare Production/Preview/D1 control-plane inventory was not performed. Successful CI/Pages checks are not evidence that current Gateway source and D1 state are deployed or production-ready.
+- A read-only Cloudflare control-plane inventory is recorded in [A0 readback](../audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md): Production query redaction is enabled, Preview query redaction is disabled, active Worker deployment metadata omits a repository Commit SHA, and remote D1 migration ledgers were not queried. Successful CI/Pages checks are not evidence that current Gateway source and D1 state are deployed or production-ready.
 
 ### Governance, open proposals and live-service boundary
 
 - All four `main` branches returned `protected=false`; required-check enforcement and PR review policy remain owner/admin actions.
 - HUB PRs #675, #676 and #677 are V6.1 documentation proposals, not accepted changes to the canonical 76-phase baseline or G0–G12 status. HUB PR #670 proposes a scope change that conflicts with ADR-0051 and remains on HOLD.
 - No Render provisioning, Cloudflare Worker/D1 mutation, secret/access-policy change, live Telegram activation/message, physical-device operation or production-data mutation is claimed by this checkpoint.
+
+## 3.1 Post-merge four-product evidence — 2026-11-29
+
+The six core governance/security/consumer integration PRs are merged. Additional mainline follow-ups include EL_AGENT PR #39 (scheduler-log redaction tests), Website PR #337 (semantic design-token foundation) and Website PR #338 (read-only A0 Cloudflare control-plane evidence); exact current SHAs and CI are recorded below.
+
+| Product | PR | Outcome | Merge time (UTC) |
+|---|---|---|---|
+| HUB | [#683](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/683) | Trust & Provenance core | 12:35:58 |
+| EL_AGENT | [#36](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/36) | Immutable Actions, pip-audit, Ruff, Zizmor and Scorecard controls | 12:35:22 |
+| EL_AI | [#164](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/164) | Trust & Provenance consumer boundary | 12:38:14 |
+| HUB | [#679](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/679) | G0–G12 governance and G2/G3 reconciliation | 12:45:18 |
+| EL_AGENT | [#35](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/35) | Trust & Provenance consumer boundary | 12:45:22 |
+| MR_SIAVASH_AI | [#323](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/323) | Four-product public status v2 and trust boundary | 12:55:27 |
+
+| Product | Exact main SHA | Recursive blobs | Exact-head Actions at last read |
+|---|---|---:|---|
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 579 | 5 success, 3 cancelled, 8 queued, 1 in progress; incomplete |
+| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 122 | 8 success, 2 queued; Python matrix rerun in progress |
+| EL_AGENT | 8c196cff7b1c4b696b81a3c5d578272f477b6401 | 91 | 6/6 success |
+| MR_SIAVASH_AI | 1b91c6737565d9b83f1905e0fbfb0bbebc0631db | 216 | 9/9 success |
+
+G2/G3 path-level reconciliation maps 44/44 FR/NFR IDs, all 12 UC sequences and 303 source/test file references to current main trees. Presence of a source/test path is not evidence that every test ran or passed.
+
+The HUB main history briefly contained a direct, unreviewed autonomy-evidence module addition, followed by a revert that removed exactly that file. The G0–G12 governance and Trust & Provenance files remain present. HUB PR #682 also merged a governed ML metadata registry with migration v61; it does not start training or download models.
+
+CODEOWNERS is now present on all four main branches. Branch metadata still returns `protected=false` on all four; branch protection and mandatory-check enforcement remain an owner/admin gate. No Telegram live acceptance, device operation, production deployment, paid resource provisioning, destructive database operation or legal approval is claimed.
 
 ## 4. Dependency graph and execution sequence
 

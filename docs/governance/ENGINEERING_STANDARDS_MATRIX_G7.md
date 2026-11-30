@@ -14,10 +14,10 @@ This document records the engineering and CI practices observed in the four prod
 
 | Repository | Language/build | Automated checks observed in workflow definition | Platform matrix | Notable gap / follow-up |
 |---|---|---|---|---|
-| HUB | Python 3.11+ / setuptools; FastAPI; Node checks for bundled Worker gateway | pytest with coverage, Ruff, pip-audit in Backend CI, Node syntax and contract tests, wheel/package smoke | Python 3.11/3.12; Linux and Windows wheel smoke | Make required-check policy explicit; preserve immutable action pinning; establish exact-main evidence and reproducible dependency install |
-| EL_AI | Python 3.11+ / setuptools | pytest, Ruff selective lint rules | Python 3.11/3.12 | Verify format/type/security gates and coverage policy; map Telegram delivery requirements to exact tests |
-| EL_AGENT | Python 3.11+ / setuptools; Android Gradle/Kotlin | Candidate PR #36 adds pytest, pip-audit, Ruff, PowerShell syntax parser, zizmor workflow-security, OpenSSF Scorecard, Android unit tests and debug APK build | Ubuntu + Windows × Python 3.11/3.12; Android Java 17 / SDK 35 / Gradle 8.9 / NDK 27.2 | PR #36 pins all actions to immutable SHAs; exact-head Python matrix is green after correcting workflow-policy assertions; Android debug build remains in progress at last read |
-| MR_SIAVASH_AI | Static website; Cloudflare Worker Gateway (Node.js) | Gateway JS syntax checks and Node test runner; separate site Quality/Pages workflow is documented | Node.js 22 for Gateway CI; browser/Pages workflow is separate | Map full static build/accessibility/E2E workflow and exact artifact provenance; verify deployment configuration and lock strategy |
+| HUB | Python 3.11+ / setuptools; FastAPI; Node checks for bundled Worker gateway | pytest with coverage, Ruff, pip-audit in Backend CI, Bandit, workflow-security/zizmor, Scorecard, Node syntax/contracts, Windows wheel and FFmpeg smoke | Python 3.11/3.12; Linux and Windows wheel smoke | 8 mainline workflows include immutable action SHAs and CODEOWNERS; main post-merge CI has 10 completed successes, 3 cancelled and 4 queued checks at SHA 479d5e2 |
+| EL_AI | Python 3.11+ / setuptools | pytest, Ruff, workflow-security/zizmor, OpenSSF Scorecard and Telegram Edge Worker checks | Python 3.11/3.12 | 4 mainline workflows; main SHA be5eb38 has 8 successful checks and 2 Python matrix jobs queued at last read; live bot acceptance remains separate |
+| EL_AGENT | Python 3.11+ / setuptools; Android Gradle/Kotlin | Mainline pytest, pip-audit, Ruff, PowerShell syntax parser, workflow-security/zizmor, OpenSSF Scorecard, Android unit tests and debug APK build | Ubuntu + Windows × Python 3.11/3.12; Android Java 17 / SDK 35 / Gradle 8.9 / NDK 27.2 | PR #36, #35, #39 and #40 are merged; current main SHA d326289 has 2 completed successes, 4 queued and 1 in progress; physical-device acceptance remains separate |
+| MR_SIAVASH_AI | Static website; Cloudflare Worker Gateway (Node.js) | Gateway JS syntax/Node tests, static-site quality/accessibility, Pages, Preview/Production Gateway, runtime smoke, workflow-security/zizmor and Scorecard | Node.js 22 for Gateway CI; browser/Pages workflow is separate | Current main SHA 1b91c67 includes PR #323, A11 audit #333, A2 tokens #337 and A0 read-only Cloudflare readback #338; 9/9 Actions pass. Preview redaction is disabled and active Worker source SHAs/remote D1 migration ledgers remain unverified. |
 
 ### Source files inspected
 
@@ -26,8 +26,8 @@ This document records the engineering and CI practices observed in the four prod
 | HUB | `.github/workflows/ci.yml` | `dc9e899dd80c5a04478a3c65a81334fe6694b919` |
 | HUB | `.github/workflows/backend-ci.yml` | `9fa0f27967e31d4b50406714746115fb12f205bd` |
 | EL_AI | `.github/workflows/ci.yml` | `8245a10535eecf04438a3fee3e9b0cbe0a69e0d6` |
-| EL_AGENT | `.github/workflows/ci.yml` | `5b45b2ec32b65acea86ad6fe25a1c7539cd0ea82` |
-| EL_AGENT | `.github/workflows/android.yml` | `1ba45b9c849e52f5e5876f13601fa52b4b05d980` |
+| EL_AGENT | `.github/workflows/ci.yml` | `a0e85613912f64eadab06bc97248ce4b7c6526e1` |
+| EL_AGENT | `.github/workflows/android.yml` | `d7e4c45d31fa2e866b33b0000b4810524e904cae` |
 | MR_SIAVASH_AI | `.github/workflows/ci.yml` (Gateway CI) | `1ceb0538463bf8f773fbdceb089097f90641805a` |
 
 A blob SHA identifies the fetched workflow file content; it is not the commit SHA on which an Actions run executed.
@@ -80,14 +80,25 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 ## 4. Current portfolio-level gaps
 
 1. **Branch governance:** all four default branches returned `protected=false` in the 2026-11-29 metadata read. Existing owner/admin issues remain open; effective rules must be configured and read back by repository administration.
-2. **Action pinning parity:** the audited mainline workflows of HUB, EL_AI, EL_AGENT and Website use full action commit SHAs. PR #36 adds an immutable-SHA regression test plus workflow-security/Scorecard gates for EL_AGENT; it remains a candidate until all its exact-head checks finish.
+2. **Action pinning parity:** all inspected mainline workflows use full action commit SHAs. EL_AGENT's immutable-SHA regression, pip-audit, Ruff, workflow-security and Scorecard gates are now merged; Website's regression test enforces immutable checkout pins and non-persistent credentials.
 3. **Dependency reproducibility:** root-level lock/constraints paths have not been exhaustively inventoried. Select a repository-appropriate reproducible install strategy only after complete tree inspection.
-4. **Python lint parity:** HUB and EL_AI mainline CI already invoke Ruff; EL_AGENT PR #36 adds an explicit narrow correctness baseline (`E4`, `E7`, `E9`, `F`, `B`) and dependency audit. Linux/Windows Python matrix is green on its candidate; Android remains a separate pending gate.
+4. **Python lint parity:** HUB, EL_AI and EL_AGENT mainline CI invoke Ruff; EL_AGENT mainline also runs pip-audit and the explicit correctness baseline (`E4`, `E7`, `E9`, `F`, `B`). Android build/unit tests passed in the current mainline post-merge run.
 5. **Website quality parity:** Gateway CI is explicit; the complete static site quality/accessibility/browser workflow still needs a separate file-level and exact-run inventory.
 6. **Required check policy:** workflow existence does not make a check mandatory. Admin read-back of protected-branch rules and exact required check names remains outstanding.
 7. **Named maintainers:** RACI records `@MRSIAVASSHIRBOT` as primary owner/maintainer account across all four products. Deputies, an independent security reviewer and environment-specific release operators remain unassigned or unverified.
 
-## 5. Work required to advance G7
+## 5. Current post-merge exact-main verification — 2026-11-29
+
+| Repository | Current main SHA | Exact-main Actions state | Merge / acceptance status |
+|---|---|---|---|
+| HUB | 479d5e26f4287638ddee349e2fff95c4bf0ad033 | 10 success; 3 cancelled; 4 queued | G0–G12 and Trust & Provenance PRs merged; main CI remains incomplete until queued checks finish |
+| EL_AI | be5eb388cfca7da5ef0ada0b3177cd51e7fac406 | 8 success; 2 queued | Trust & Provenance consumer PR #164 merged; Python 3.11/3.12 tests remain queued |
+| EL_AGENT | d3262894ce51e52d34c04b18090a2e3c3e1c9dd2 | 2 success; 4 queued; 1 in progress | PR #40 docs/test guard merged; new main CI has not completed |
+| Website | 1b91c6737565d9b83f1905e0fbfb0bbebc0631db | 9/9 success | PR #338 Cloudflare readback is merged; Preview redaction is disabled and active Worker source SHA/D1 migration evidence are not yet verified |
+
+CODEOWNERS read-back exists on all four main branches. A separate post-merge repository metadata read still returned protected=false for all four main branches; branch protection and required-check enforcement remain an owner/admin action. Skipped manual deployment workflows are not live release evidence.
+
+## 6. Work required to advance G7
 
 - Inventory every workflow in each repository and classify it as test, security, package, preview, deployment or manual.
 - Compare action references, token permissions, secret exposure, checkout persistence, timeout and concurrency behavior.
@@ -96,7 +107,9 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 - Link each mandatory standard to a workflow file and exact run evidence on the current candidate.
 - Re-review the matrix after material CI/toolchain changes.
 
-## 5.1 Candidate PR verification snapshot — 2026-11-29
+## 7. Historical PR verification snapshot — pre-merge 2026-11-29
+
+The following table records what was observed on the candidate PR heads before merge. It is retained for audit history only. The current mainline merge and post-merge CI status is in Section 5; do not use this historical table as a current PR or release gate.
 
 | Repository / control | Candidate PR | Last observed exact-head checks | Remaining merge gate |
 |---|---|---|---|
@@ -107,10 +120,10 @@ A blob SHA identifies the fetched workflow file content; it is not the commit SH
 | EL_AGENT Trust & Provenance consumer docs | [#35](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/35) | 4/4 success | Wait for HUB core #683 and keep the same provider contract revision |
 | Website Trust & Provenance and checkout credential regression | [#323](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/323) | 3 successful, 2 skipped on the latest observed run | Test passed on exact head; skipped deploy workflows are not release evidence |
 
-Until effective branch rules, independent review and applicable exact-head checks are enforced and verified, G7 remains PARTIAL.
+The PR-specific gates above were closed by merge. G7 remains PARTIAL until enforced branch rules, independent review, reproducible dependency inputs and the required assurance checks are in place.
 
 
-## 6. Pre-governance-merge exact-main evidence refresh — 2026-11-29
+## 8. Historical pre-governance-merge exact-main checkpoint — 2026-11-29
 
 | Product | Exact `main` SHA | Exact-head Actions observed |
 |---|---|---:|
@@ -119,6 +132,6 @@ Until effective branch rules, independent review and applicable exact-head check
 | EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | 5/5 successful |
 | MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | 8/8 successful |
 
-All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exact-head CI was complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. The governance merge will advance HUB `main`; that new SHA requires its own post-merge CI read. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
+All four branches were `protected=false` at this 2026-11-29 pre-merge read. Exact-head CI was complete for all four observed SHAs: HUB 17 successful check runs plus one duplicate scan cancelled; EL_AI 4/4, EL_AGENT 5/5 and Website 8/8 successful. The governance and product PRs subsequently advanced all four default branches. Current post-merge SHAs and check states are recorded in Section 5 above. Green checks still do **not** satisfy mandatory-check enforcement, independent review, named-maintainer acceptance or live/device release gates.
 
 Previously recorded standards gaps remain active: owner/admin rulesets and required-check read-back are unavailable; independent security assurance and deputies are not assigned; dependency lock/reproducibility strategy remains open; Website's full accessibility/E2E inventory still needs exact path/test mapping; and physical-device acceptance remains separate from hosted Android CI.

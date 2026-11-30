@@ -99,9 +99,9 @@ This records the repository-owner identity as the accountable maintainer account
 
 ### 6.1 Repository review-control mapping
 
-- CODEOWNERS proposals exist in the open trust-provenance integration PRs for EL_AI, EL_AGENT and MR_SIAVASH_AI; they are not yet mainline controls until their PRs merge.
-- HUB review ownership and all four CODEOWNERS paths must be read back after the integration changes.
-- All four default branches returned unprotected in the 2026-11-29 GitHub metadata snapshot. CODEOWNERS alone does not enforce review or prevent direct pushes; the repository owner/admin must configure and read back branch rulesets and required checks.
+- CODEOWNERS files are now present on all four main branches: HUB `.github/CODEOWNERS` scopes `.github/`, `backend/`, `docs/` and `tests/`; EL_AI, EL_AGENT and MR_SIAVASH_AI each declare `* @MRSIAVASSHIRBOT`.
+- Read-back completed against the current main branches after PR merges; all four files route ownership to the repository maintainer account. This establishes review routing, not an independent reviewer.
+- A fresh post-merge GitHub metadata read still returned `protected=false` for all four default branches. CODEOWNERS alone does not enforce review or prevent direct pushes; the repository owner/admin must configure and read back branch rulesets and required checks. No branch-protection write operation is exposed in the active GitHub tool connection.
 - Until an independent reviewer is assigned and a ruleset is effective, high-risk security changes remain review-gated and cannot self-approve.
 
 ### 6.2 G5 remaining acceptance

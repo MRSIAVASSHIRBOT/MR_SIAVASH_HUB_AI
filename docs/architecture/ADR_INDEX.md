@@ -68,21 +68,37 @@ These records retain their repository-local IDs and are not renumbered into the 
 
 ## 5. Known identifier collisions and cleanup plan
 
-The current source inventory confirms two actual duplicate numeric IDs and one legacy heading/filename mismatch:
+The current source inventory confirms two actual duplicate numeric IDs. ADR-0041 uses compact filename notation and a dotted display heading, which is a formatting distinction rather than a second decision:
 - **0042 — actual duplicate:** knowledge/memory architecture and worker-owned workflow execution.
 - **0046 — actual duplicate:** WorkOrder evidence evaluation (architecture root) and four-repository scope/Agent-Bridge boundary (decisions subfolder).
 - **0047 — not an actual duplicate in the current tree:** bounded process-local HTTP request metrics is the sole indexed ADR-0047 file and remains an accepted decision. ADR-0051 is the current four-product portfolio decision; do not reuse or renumber 0047.
-- **0041 heading/filename mismatch:** adr-0041-unified-job-recovery.md uses ADR-004.1 in its heading.
+- **0041 notation:** `adr-0041-unified-job-recovery.md` displays `ADR-004.1` in its heading. This is the compact filename versus dotted display form of the same decision; preserve the existing path and cite it exactly.
 
 The 2026-11-29 inbound-reference scan found:
 | Numeric ID | HUB references | Other active-product references | Canonical path-qualified records |
 |---|---:|---|---|
 | 0042 | 6 files | No exact matches found in EL_AI, EL_AGENT or MR_SIAVASH_AI | docs/architecture/adr-0042-knowledge-memory.md; docs/architecture/adr-0042-worker-owned-workflow-execution.md |
-| 0046 | 7 files | EL_AI: docs/operations/portfolio-checkpoint-2026-11-26.md; no exact matches found in EL_AGENT or MR_SIAVASH_AI | docs/architecture/adr-0046-workorder-evidence-evaluation.md; docs/architecture/decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md |
+| 0046 | 7 files | No exact current-main text match in EL_AI, EL_AGENT or MR_SIAVASH_AI after direct file read-back | docs/architecture/adr-0046-workorder-evidence-evaluation.md; docs/architecture/decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md |
 | 0047 | 3 files | No exact matches found in EL_AI, EL_AGENT or MR_SIAVASH_AI | docs/architecture/decisions/ADR-0047-process-local-http-request-metrics.md |
 
-The scan was a source-text search on the four current default branches, not a search of deleted Git history, private external citations, issues, comments or third-party copies. Paths are therefore the safe unique identifiers; the search result is not authority to rewrite historical IDs.
+The numeric-ID inventory table is a source-text search on the four current default branches; Section 5.1 adds the PR/issue provenance that was found by GitHub search and direct history reads. This combined inventory is still not exhaustive for deleted Git history, every historical comment, private external citations, forks or third-party mirrors. Paths are therefore the safe unique identifiers; the search result is not authority to rewrite historical IDs.
 
+### 5.1 GitHub PR/issue provenance inventory — 2026-11-29
+
+The PR/issue search was extended beyond current source files. This identifies the historical origin of the duplicate records; it does not authorize renumbering or rewriting accepted decisions.
+
+| Identifier / file | Historical source | Exact outcome observed | Interpretation |
+|---|---|---|---|
+| ADR-0042 — `adr-0042-knowledge-memory.md` | PR [#4](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/4) | Merged 2026-11-01 at `ca5bc51871a85bf4c1ad22baed60a1ce84569907` | Local-first knowledge/memory record; its own document status remains Proposed |
+| ADR-0042 — `adr-0042-worker-owned-workflow-execution.md` | Main commit `0caa50637800c470b1d52f4ebd2ada78f9196ab8`; related PR [#3](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/3) and Issue [#5](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/issues/5) | Commit `0caa506` added the file to main on 2026-11-01; PR #3 is **closed without merge**; Issue #5 is closed | Do not describe PR #3 as merged. The source entered main through the separate integration commit |
+| ADR-0046 — `adr-0046-workorder-evidence-evaluation.md` | PR [#634](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/634) | Merged 2026-11-25 at `7cbfaf2150a1d6330d824020e550bb6a372584d9` | Accepted digest-bound WorkOrder evidence decision |
+| ADR-0046 — `decisions/ADR-0046-four-repository-scope-and-agent-bridge-boundary.md` | PR [#627](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/627) | Merged 2026-11-25 at `2a7eca2cc583b2750abc3e1c39509388e78bea99` | Historical four-repository/Bridge scope; current portfolio scope is superseded by ADR-0051 |
+| ADR-0047 — `decisions/ADR-0047-process-local-http-request-metrics.md` | PR [#628](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/628) | Merged 2026-11-25 at `032d6d913e80845f59b9b98e2777440232f4207f` | One accepted metrics decision only; not a numeric collision |
+
+GitHub issue search found no separate current issue that introduces a second ADR-0042 or ADR-0046 decision. Issue #512 contains a historical comment referring to the G0–G12 / ADR-0047 governance checkpoint and PR #639; it is an inbound mention, not another ADR-0047 file or decision. PR #628's changed-file list also touches the ADR-0046 scope record, but its new decision is ADR-0047 metrics and does not create a third ADR-0046 record.
+
+The source search found no exact current-main ADR-0042, ADR-0046 or ADR-0047 text references in EL_AGENT or MR_SIAVASH_AI. A phrase-level match previously surfaced in the EL_AI 2026-11-26 checkpoint, but direct current-main file read-back contains no literal ADR-0046 citation; do not count that stale search hit as an active external reference. Private external citations, deleted Git history, forks and third-party mirrors remain outside this inventory.
+ 
 This is a traceability defect, not evidence that any decision should be deleted. WO-GOV-009 now tracks the compatibility work. Its next steps are:
 1. Complete the inbound-link inventory for GitHub PR/issue references and known external citations before changing any filename.
 2. Decide a stable ID namespace and canonical index owner.
