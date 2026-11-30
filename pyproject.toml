@@ -22,6 +22,7 @@ mrhub-hardware-diagnostics = "mrhub.diagnostics.hardware:main"
 mrhub-db = "mrhub.operations.backup:main"
 mrhub-mcp = "mrhub.mcp_service:main"
 mrhub-provenance = "mrhub.trust_provenance:main"
+mrhub-source-inventory = "mrhub.source_inventory:main"
 
 [project.optional-dependencies]
 dev = [
