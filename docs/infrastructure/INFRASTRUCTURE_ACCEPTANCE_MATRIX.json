@@ -1,0 +1,461 @@
+{
+  "program_id": "INFRASTRUCTURE_PROGRAM",
+  "schema_version": 1,
+  "program_version": "1.0.0",
+  "baseline_date": "2026-11-29",
+  "baseline_repository": "MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+  "baseline_commit": "479d5e26f4287638ddee349e2fff95c4bf0ad033",
+  "authority": "Operational refinement of the proposed Ecosystem Blueprint V6.1 INF horizontal workstream; does not override accepted ADRs or authorize spending/deployment.",
+  "status_semantics": {
+    "PARTIAL": "Implementation evidence exists, but one or more phase acceptance requirements remain open.",
+    "GATED": "The phase is intentionally not started or not promoted until workload, measurement, governance, or dependency evidence exists.",
+    "OWNER_GATE": "Source preparation exists, but only the owner can approve the external, financial, legal, or production action."
+  },
+  "phases": [
+    {
+      "id": "INF0",
+      "title": "Infrastructure Strategy",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [],
+      "existing_evidence": [
+        "Local-first strategy and cost-aware architecture are documented.",
+        "Master Blueprint V6.1 proposes INF as a horizontal capacity track."
+      ],
+      "remaining_gaps": [
+        "Approved workload classes and measured demand baseline are missing.",
+        "Availability, recovery, cost and capacity objectives need owner review."
+      ],
+      "acceptance_criteria": [
+        "Record workload classes, privacy classification and service objectives.",
+        "Name the infrastructure decision owner and review cadence.",
+        "Approve explicit cost and environment boundaries."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF1",
+      "title": "Development Infrastructure",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF0"
+      ],
+      "existing_evidence": [
+        "Python 3.11+ setup and Windows local startup scripts exist.",
+        "Separate API and pull-worker processes; pytest, Ruff and CI are present."
+      ],
+      "remaining_gaps": [
+        "No reproducible Python dependency lock was found in the inspected baseline.",
+        "Clean-install and supported OS acceptance require completion."
+      ],
+      "acceptance_criteria": [
+        "Pin or freeze the approved dependency set.",
+        "Pass clean install, tests, API/worker startup and readiness on supported platforms.",
+        "Document setup, reset and recovery for a clean developer host."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF2",
+      "title": "Testing & Staging Infrastructure",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF1"
+      ],
+      "existing_evidence": [
+        "Automated unit/integration suites and CI matrices are present.",
+        "Security scans and platform-specific checks exist."
+      ],
+      "remaining_gaps": [
+        "No currently accepted isolated live staging environment was verified.",
+        "Deployment, migration, restore and rollback smoke evidence remains incomplete."
+      ],
+      "acceptance_criteria": [
+        "Isolate staging identity, secrets, database and network from production.",
+        "Use synthetic or sanitized staging data.",
+        "Attach exact-commit deployment, smoke, restore and rollback evidence."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF3",
+      "title": "Production Infrastructure",
+      "status": "OWNER_GATE",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF2",
+        "INF10",
+        "INF11",
+        "INF13",
+        "INF14",
+        "INF15"
+      ],
+      "existing_evidence": [
+        "An optional single-instance paid Render blueprint with persistent storage exists."
+      ],
+      "remaining_gaps": [
+        "No production provisioning or production acceptance is claimed.",
+        "Owner cost approval, ingress review, recovery drill, monitoring and rollback evidence are still required."
+      ],
+      "acceptance_criteria": [
+        "Owner approves exact recurring cost and service settings.",
+        "Deploy exact reviewed commit and pass API, worker, data and integration acceptance.",
+        "Record incident owner, backup, rollback and post-release observation evidence."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF4",
+      "title": "Local Compute Infrastructure",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF0",
+        "INF1"
+      ],
+      "existing_evidence": [
+        "Read-only host hardware diagnostics and RAM-fit resource advisor exist.",
+        "Ollama is optional and local-only routing fails closed."
+      ],
+      "remaining_gaps": [
+        "GPU VRAM/compute is not reliably measured on all supported hosts.",
+        "Representative CPU, memory, thermal and storage workload baselines are missing."
+      ],
+      "acceptance_criteria": [
+        "Collect representative local workload metrics.",
+        "Use verified exact-model resource profiles and report unknown GPU capacity as unknown.",
+        "Prove no automatic model download, launch or remote fallback."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF5",
+      "title": "Cloud & Hybrid Infrastructure",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF0",
+        "INF2",
+        "INF9",
+        "INF11",
+        "INF14",
+        "INF15"
+      ],
+      "existing_evidence": [
+        "Local and remote provider adapters are separated.",
+        "Remote inference is opt-in and local requests do not silently fall back to cloud."
+      ],
+      "remaining_gaps": [
+        "Live hybrid deployment, network policy and provider data-flow acceptance are not established.",
+        "Current provider terms, regional handling and recurring cost require verification before use."
+      ],
+      "acceptance_criteria": [
+        "Approve workload-by-workload data egress policy.",
+        "Bound remote provider allow-list, timeouts, quotas and spend.",
+        "Verify private ingress/egress, credentials and explicit opt-out."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF6",
+      "title": "GPU & Accelerator Strategy",
+      "status": "GATED",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF4",
+        "INF9",
+        "INF12",
+        "INF15"
+      ],
+      "existing_evidence": [
+        "Some GPU adapter identity probing exists in hardware diagnostics."
+      ],
+      "remaining_gaps": [
+        "Reliable dedicated VRAM and compute capability are not available on every host.",
+        "No representative accelerator benchmark or total-cost comparison is accepted."
+      ],
+      "acceptance_criteria": [
+        "Measure exact device, driver, VRAM and runtime compatibility.",
+        "Benchmark the target workload and compare owned/rented/hosted options.",
+        "Obtain explicit approval before any purchase or paid accelerator usage."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF7",
+      "title": "Distributed Compute",
+      "status": "GATED",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF2",
+        "INF10",
+        "INF11",
+        "INF13",
+        "INF14",
+        "INF15"
+      ],
+      "existing_evidence": [
+        "Single-host durable jobs, pull workers, leases, fencing, idempotency and recovery foundations exist."
+      ],
+      "remaining_gaps": [
+        "No measured multi-host bottleneck is established.",
+        "SQLite is not an accepted shared multi-writer database or distributed worker coordination layer."
+      ],
+      "acceptance_criteria": [
+        "Demonstrate workload saturation or availability need.",
+        "Design and test shared transactional storage, queue, lease/fencing and backpressure.",
+        "Pass worker-loss, duplicate-delivery, partition and recovery acceptance before scale-out."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF8",
+      "title": "Model Training Infrastructure",
+      "status": "GATED",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF0",
+        "INF6",
+        "INF10",
+        "INF12",
+        "INF13",
+        "INF14",
+        "INF15"
+      ],
+      "existing_evidence": [
+        "Model inference/provider abstractions exist; a dedicated training platform is not established."
+      ],
+      "remaining_gaps": [
+        "No approved training workload, governed dataset, training pipeline or compute budget is accepted."
+      ],
+      "acceptance_criteria": [
+        "Approve research hypothesis and lawful data provenance.",
+        "Define reproducible pipeline, evaluation, checkpoint recovery and resource budget.",
+        "Isolate training execution and verify artifact provenance before release."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF9",
+      "title": "Inference Infrastructure",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF4",
+        "INF5",
+        "INF10",
+        "INF14",
+        "INF15"
+      ],
+      "existing_evidence": [
+        "Typed provider registry, deterministic stub, optional Ollama and explicit remote adapter exist.",
+        "Provider quotas and shared execution budgets are implemented in source."
+      ],
+      "remaining_gaps": [
+        "Representative latency/throughput and peak resource benchmarks are missing.",
+        "Live provider availability, retention and billing are not established by tests."
+      ],
+      "acceptance_criteria": [
+        "Benchmark representative workload classes and cold/warm behavior.",
+        "Enforce provider/model allow-list and aggregate quotas before calls.",
+        "Prove local-only routing and safe failure under provider outage/quota exhaustion."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF10",
+      "title": "Storage & Data Infrastructure",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF0",
+        "INF1",
+        "INF13"
+      ],
+      "existing_evidence": [
+        "SQLite migrations, owner-scoped data, local assets, and separate database/media backup utilities exist."
+      ],
+      "remaining_gaps": [
+        "Growth baselines, retention/quota policy and large-scale storage design are incomplete.",
+        "Object storage or PostgreSQL need is not established by measured demand."
+      ],
+      "acceptance_criteria": [
+        "Assign owner, access, retention, size limits and recovery to each data class.",
+        "Measure DB/media growth and backup size.",
+        "Prove integrity, migration, deletion and recovery on representative data."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF11",
+      "title": "Networking & Connectivity",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF0",
+        "INF2"
+      ],
+      "existing_evidence": [
+        "Local runtime is loopback-first; typed adapters, scoped contracts and public Gateway separation exist."
+      ],
+      "remaining_gaps": [
+        "Complete production ingress/egress, TLS, DNS, firewall and trusted-proxy acceptance is incomplete.",
+        "A live production network topology is not claimed."
+      ],
+      "acceptance_criteria": [
+        "Review data-flow diagrams and destination allow-lists.",
+        "Require authenticated service identity, TLS and bounded timeout/redirect/proxy behavior.",
+        "Prove the public Gateway cannot reach private Hub routes or credentials."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF12",
+      "title": "Energy & Capacity Efficiency",
+      "status": "GATED",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF4",
+        "INF6",
+        "INF9",
+        "INF14",
+        "INF15"
+      ],
+      "existing_evidence": [
+        "Bounded requests, concurrency and execution budgets provide initial resource controls."
+      ],
+      "remaining_gaps": [
+        "Reliable power and thermal telemetry are not established.",
+        "No measured energy-aware scheduling or optimization baseline exists."
+      ],
+      "acceptance_criteria": [
+        "Measure power/thermal data only where reliable sensors exist.",
+        "Compare before/after utilization, power and latency for each optimization.",
+        "Keep unknown readings explicitly unknown and preserve service quality."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF13",
+      "title": "Backup & Disaster Recovery",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF10",
+        "INF11",
+        "INF14"
+      ],
+      "existing_evidence": [
+        "Explicit SQLite backup/restore and separate media backup/restore with manifests/checksums exist.",
+        "Documentation separates encryption keys and provider secrets from data backups.",
+        "End-to-end disposable recovery test now exercises SQLite backup/restore and the media backup, manifest verification and clean-destination restore helpers, then checks API startup, owner login, asset listing and byte-for-byte authenticated download."
+      ],
+      "remaining_gaps": [
+        "RPO/RTO, isolated copies and recovery ownership need approval.",
+        "Workflow-key decryption/recovery, worker readiness, measured RTO and a real target-host recovery drill remain unverified."
+      ],
+      "acceptance_criteria": [
+        "Define RPO/RTO and protected backup locations.",
+        "Restore DB, media and required key/configuration on a clean disposable host.",
+        "Start API/worker, validate integrity/readiness and record measured recovery time."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF14",
+      "title": "Infrastructure Observability",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF1",
+        "INF2"
+      ],
+      "existing_evidence": [
+        "Health/readiness, worker heartbeat, request metrics, structured audit, provider probes and operator UI exist."
+      ],
+      "remaining_gaps": [
+        "End-to-end trace propagation and operational SLO alert delivery remain incomplete.",
+        "Redaction and incident-response acceptance need a full path review."
+      ],
+      "acceptance_criteria": [
+        "Trace a representative request across API, worker, workflow and provider.",
+        "Alert on worker loss, queue stall, provider failure and storage pressure.",
+        "Prove logs/metrics redact secrets, prompts and private payloads."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF15",
+      "title": "Capacity Planning & Cost",
+      "status": "PARTIAL",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF0",
+        "INF4",
+        "INF5",
+        "INF9",
+        "INF10",
+        "INF14"
+      ],
+      "existing_evidence": [
+        "RAM-fit resource advisor, verified/unverified model profile labels, shared agent budgets and provider quotas exist."
+      ],
+      "remaining_gaps": [
+        "Representative system benchmarks, infrastructure cost ledger and storage/compute forecasts are missing.",
+        "Unknown price and provider-side billing limits require explicit treatment."
+      ],
+      "acceptance_criteria": [
+        "Collect real workload rates, p50/p95/p99, utilization, growth and error data.",
+        "Use current dated price/usage evidence and record uncertainty.",
+        "Enforce hard budgets and safe stop behavior before expensive work."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    },
+    {
+      "id": "INF16",
+      "title": "Infrastructure Evolution",
+      "status": "GATED",
+      "owner": "MR_SIAVASH_HUB_AI (shared infrastructure); consuming products retain runtime ownership.",
+      "depends_on": [
+        "INF0",
+        "INF1",
+        "INF2",
+        "INF3",
+        "INF4",
+        "INF5",
+        "INF6",
+        "INF7",
+        "INF8",
+        "INF9",
+        "INF10",
+        "INF11",
+        "INF12",
+        "INF13",
+        "INF14",
+        "INF15"
+      ],
+      "existing_evidence": [
+        "Modular architecture and staged deployment principles provide an evolution baseline."
+      ],
+      "remaining_gaps": [
+        "No measured case for multi-region, distributed compute, training cluster or high-availability redesign is established."
+      ],
+      "acceptance_criteria": [
+        "Tie each topology change to a measured bottleneck or service requirement.",
+        "Publish alternatives, costs, risks, data flow, migration and rollback in an ADR.",
+        "Require exact tests, dependent-product acceptance and owner approval."
+      ],
+      "promotion_rule": "Promote only after every acceptance criterion has exact evidence, dependent-consumer checks where applicable, and the required owner/environment approval."
+    }
+  ],
+  "global_invariants": [
+    "No production or paid resource is provisioned by this program without explicit owner approval.",
+    "No horizontal scaling against a shared SQLite file.",
+    "No silent local-to-cloud fallback or unapproved data egress.",
+    "No GPU, distributed compute, or training investment without measured workload evidence.",
+    "A backup is not accepted as recovery until a restore drill succeeds.",
+    "CI success is not equivalent to live environment or product-level acceptance."
+  ]
+}
