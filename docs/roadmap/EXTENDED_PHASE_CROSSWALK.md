@@ -52,22 +52,22 @@ The existing [G0–G12 governance baseline](../GOVERNANCE_PRODUCT_STRATEGY_G0_G1
 | H5 | Tool, skill and plugin intelligence | Compact H6 and X5; tool manifest, validation, lifecycle and grants | EVIDENCE / ACCEPTANCE PENDING |
 | H6 | GPI intelligence engine | Compact H3; intent, context and WorkOrder generation | EVIDENCE / ACCEPTANCE PENDING |
 | H7 | AWI planning engine | Compact H2; DAG planning, dependency checks and plan revision | EVIDENCE / ACCEPTANCE PENDING |
-| H8 | Decision intelligence | Compact H5; planning readiness and policy-aware selection. PR #657 is open and must not be duplicated | PARTIAL |
+| H8 | Decision intelligence | Compact H5; planning readiness and policy-aware selection. PR #657 merged 2026-11-27; broader strategy/risk evaluation remains | PARTIAL |
 | H9 | Workflow engine | Compact H1; durable DAG execution, checkpoint and state transitions | EVIDENCE / ACCEPTANCE PENDING |
 | H10 | Task lifecycle engine | Compact H1/H7; durable task identity, transitions, cancellation and history | EVIDENCE / ACCEPTANCE PENDING |
 | H11 | Execution engine | Compact H7; pull worker, leases, fencing and bounded registered handlers | EVIDENCE / ACCEPTANCE PENDING |
 | H12 | Recovery and fault tolerance | Compact H8; idempotency, retry, leases, recovery and unknown-outcome handling | EVIDENCE / ACCEPTANCE PENDING |
 | H13 | Model intelligence and routing | Compact H14; provider registry, local/remote routing and adapter boundaries | EVIDENCE / ACCEPTANCE PENDING |
 | H14 | Prompt and context intelligence | Prompt registry, versioned templates and bounded context assembly | PARTIAL |
-| H15 | Knowledge and RAG intelligence | Compact H9; ingestion, chunk integrity, retrieval and owner-declared reranking (PR #655 merged) | PARTIAL |
-| H16 | Memory intelligence | Compact H9; owner-scoped memory CRUD/search and lifecycle; bounded owner-scoped expiry cleanup merged in PR #656 | PARTIAL |
+| H15 | Knowledge and RAG intelligence | Compact H9; ingestion, chunk integrity, retrieval and owner-declared metadata reranking (PR #655 merged); phase-level retrieval-quality acceptance remains | PARTIAL |
+| H16 | Memory intelligence | Compact H9; owner-scoped memory CRUD/search and lifecycle; bounded owner-scoped expiry cleanup merged in PR #656; full memory taxonomy/lifecycle acceptance remains | PARTIAL |
 | H17 | Memory governance and consolidation | Memory review/deduplication/contradiction proposals; selective cross-project ACL remains incomplete | PARTIAL |
-| H18 | Evaluation and verification | Compact H10; digest-bound evidence evaluator and owner-scoped read-only API merged; production verifier coverage remains | PARTIAL |
+| H18 | Evaluation and verification | Compact H10; digest-bound evidence evaluator and owner-scoped read-only API merged in PRs #640/#641; production verifier coverage remains | PARTIAL |
 | H19 | Self-correction and replanning | Compact H10; bounded review-only plan revisions exist; end-to-end correction and approved learning remain | PARTIAL |
 | H20 | Agent registry and lifecycle | Frozen specialist registry, profile fingerprints, authenticated discovery and traceable profile versions on HUB main | EVIDENCE / ACCEPTANCE PENDING |
 | H21 | Multi-agent orchestration | Bounded specialist handoff and shared-context/result aggregation in the orchestrator | PARTIAL |
 | H22 | Agent coordination and conflict resolution | Two-specialist handoff and disagreement preservation are tested; broader coordination and quality metrics remain | PARTIAL |
-| H23 | Resource and budget management | Existing per-run limits plus this branch's shared input/output/model-call/tool/delegation/deadline ledger; PR acceptance pending | IN_PROGRESS |
+| H23 | Resource and budget management | Shared root/delegated-agent execution budget merged in PR #658 and durable owner-scoped Kimi request limits merged in PR #665; unified compute/storage/API quota allocation and cost accounting remain | PARTIAL |
 | H24 | Scheduler and event-driven automation | Durable jobs/workers and content scheduling exist; generalized recurring/event-triggered workflows need a unified contract | PARTIAL |
 | H25 | Observability and operations | Compact H15; health/readiness, logs, metrics and task/audit records exist; end-to-end trace coverage remains | PARTIAL |
 | H26 | Admin and control center | Compact H17; operator APIs/UI exist in slices; unified authorized control-center acceptance remains | PARTIAL |
