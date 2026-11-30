@@ -69,7 +69,7 @@ This is the current compact source/test ownership baseline. It is not a statemen
 
 ### 3.2 Extended V6.1 capability registry
 
-The V6.1 extended registry contains **265 canonical roadmap identifiers across 14 namespaces**. These IDs describe the full capability and program map. They are not 266 independent services, repositories, or currently executable workstreams.
+The V6.1 extended registry contains **265 canonical roadmap identifiers across 14 namespaces**. These IDs describe the full capability and program map. They are not 265 independent services, repositories, or currently executable workstreams.
 
 | Namespace | Canonical range | Count | Primary owner / coordination |
 |---|---|---:|---|
@@ -90,7 +90,7 @@ The V6.1 extended registry contains **265 canonical roadmap identifiers across 1
 
 Count verification: 13 + 33 + 22 + 19 + 23 + 24 + 16 + 18 + 13 + 23 + 9 + 16 + 17 + 19 = **265**.
 
-The 76 compact phases and the 266 extended identifiers overlap by design. Never add their counts together or interpret the extended count as a completion percentage.
+The 76 compact phases and the 265 extended identifiers overlap by design. Never add their counts together or interpret the extended count as a completion percentage.
 
 ### 3.3 Existing crosswalk
 
@@ -135,7 +135,7 @@ The following findings were checked against the located V6.0 source document, no
 | W10 was missing | The V6.0 Global AI Platform table contains W10 Global Security Assurance (source line 640). | Finding not reproduced. Keep W10; audit its dependencies and acceptance criteria rather than creating a duplicate. |
 | M1 was missing | V6.0 Master Development Sequence defines M1 as Independent Security Foundation (source line 762). | Finding not reproduced as an omission. V6.1 intentionally changes M1 to Architecture & Engineering Foundation; preserve M1@V6.0 and M1@V6.1 as versioned milestone records. |
 | Definition of Done tables were corrupt | The located V6.0 core Definition of Done table at source lines 707–723 is readable and contains 16 criteria. | The core table corruption claim was not reproduced in this copy. Other V6.0 tables still require a complete structural audit before declaring the whole document clean. |
-| Phase totals were inconsistent | V6.0 and the later four-product implementation baseline use different scope layers and counting rules. | Keep counts separate: 76 compact implementation phases; 266 extended V6.1 identifiers. Publish namespace arithmetic explicitly. |
+| Phase totals were inconsistent | V6.0 and the later four-product implementation baseline use different scope layers and counting rules. | Keep counts separate: 76 compact implementation phases; 265 extended V6.1 identifiers. Publish namespace arithmetic explicitly. |
 
 The 16 core V6.0 DoD dimensions are Functional, Architecture, Security, Data, Unit Testing, Integration, E2E, AI Evaluation, Regression, Performance, Observability, Recovery, Compliance, Provenance, Documentation and Acceptance. V6.1 may add criteria, but must not weaken applicable criteria. Record N/A with a reason where a criterion does not apply.
 
@@ -232,9 +232,9 @@ G11 RELEASED remains separate from COMPLETED/ACCEPTED: release requires the inte
 ### Scope
 
 - Add a versioned V6.1 execution overlay in canonical HUB documentation.
-- Record all 14 namespaces and verify the arithmetic for 266 extended IDs.
+- Record all 14 namespaces and verify the arithmetic for 265 extended IDs.
 - Keep the compact 76-phase inventory distinct from extended capability IDs.
-- Qualify legacy EL_AGENT L0–L19 as ELAG-L0–L19 and Autonomy L0–L8 as AUT-L0–L8.
+- Qualify EL_AGENT L1–L19 as canonical ELAG-L1–L19, retain V6.0 L0 as a source-only historical alias, and qualify Autonomy L0–L8 as AUT-L0–L8.
 - Version the M1 transition while preserving the V6.0 meaning and security obligations.
 - Record the W10, EL_AGENT L2, M1 and core DoD source checks.
 - Link to existing G6/G8/G10/G11 registries instead of creating parallel control stores.
@@ -251,7 +251,7 @@ G11 RELEASED remains separate from COMPLETED/ACCEPTED: release requires the inte
 | ID | Acceptance criterion | Verification |
 |---|---|---|
 | AC-01 | Four canonical product boundaries and both exclusions are explicit | Architecture/source review |
-| AC-02 | All 14 namespaces are present and the extended count equals 266 | Deterministic range arithmetic |
+| AC-02 | All 14 namespaces are present and the extended count equals 265 | Deterministic range arithmetic |
 | AC-03 | The compact implementation inventory remains 76 and is not added to the extended count | Reconcile the canonical technical phase inventory |
 | AC-04 | ELAG-L and AUT-L IDs are distinct; bare legacy L aliases are scoped, never canonical | Alias/collision audit |
 | AC-05 | V6.0 M1 is preserved and V6.1 M1 is versioned, with prior security scope retained | Source comparison and mapping review |
@@ -270,7 +270,7 @@ Documentation-only change. Verify the changed-path list, namespace count, identi
 | Version | Date | Change |
 |---|---|---|
 | V6.0 | 2026-11-26 | Original national/global vision and extended phase/milestone design |
-| V6.1 | 2026-11-29 | Added an execution overlay; reconciled the accepted four-product architecture; distinguished compact 76-phase implementation inventory from 266 extended roadmap IDs; qualified ELAG/AUT L namespaces; versioned M1; recorded source-verified corrections for L2, W10 and DoD |
+| V6.1 | 2026-12-01 | Added a current-main execution overlay; reconciled the accepted four-product architecture; distinguished the compact 76-phase inventory from 265 extended roadmap IDs; canonicalized ELAG-L1–L19 and AUT-L0–L8; retained V6.0 L0 as a historical alias; versioned M1 and recorded source-verified corrections |
 
 ## 12. Evidence and limitations at the 2026-12-01 refresh
 
