@@ -1,55 +1,59 @@
-# IP0–IP12 Evidence Audit — 2026-11-29
+# IP0–IP12 Evidence Audit — refreshed 2026-11-29
 
-**Portfolio baseline:** Four canonical products  
-**Canonical home:** `MR_SIAVASH_HUB_AI`  
-**Method:** read-only GitHub repository metadata, recursive default-branch trees, selected manifests, workflows and governance files. Findings are tied to the observed heads listed below; evidence must be refreshed before release.
+**Canonical policy home:** `MR_SIAVASH_HUB_AI`  
+**Portfolio scope:** HUB, EL_AI, EL_AGENT, MR_SIAVASH_AI  
+**Review method:** inspect the canonical main heads, merged PRs, relevant registries, CLI, tests and release workflows.  
+**Status vocabulary:** IMPLEMENTED means a technical control exists and relevant tests/verification passed; PARTIAL means useful controls exist but coverage or adoption is incomplete; OWNER_ACTION_REQUIRED means a legal, identity, administrative or financial decision cannot be made by automation.
 
-## Source baseline
+## Exact source baseline
 
-| Product | Observed `main` SHA | GitHub commit verification | Current limitations |
+| Product | Main SHA observed | Latest commit signature | Provenance PR |
 |---|---|---|---|
-| HUB | `317f7d8feb33f7628e003573b703bc1bc0bed78a` | `verified=true`, reason `valid` | `main` is not protected; Actions had running/queued checks; current release/attestation pipeline absent |
-| EL_AI | `e28c69f597dfa4a9ba3a080da16e187d0938c937` | `verified=true`, reason `valid` | `main` is not protected; no canonical copyright/license/citation registry found in its tree |
-| EL_AGENT | `d98aaff9593b7ffac996e0841c1232bae1dee4df` | `verified=true`, reason `valid` | `main` is not protected; package metadata says MIT but root LICENSE file was not found |
-| MR_SIAVASH_AI | `1bdd35afb2a538b4ac9d3129d627d2bbc051a8f0` | `verified=true`, reason `valid` | `main` is not protected; existing signature-experience test is a visual/CSS test, not a cryptographic signature feature |
+| HUB | `479d5e26f4287638ddee349e2fff95c4bf0ad033` | Unverified, unsigned (latest revert commit) | [#683](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/683), merged as `541f613fb841c428c2e8662dcd3f250dd9e7e350` |
+| EL_AI | `be5eb388cfca7da5ef0ada0b3177cd51e7fac406` | Verified, reason valid; latest head is Dependabot | [#164](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/164), merged as `80d911d34266c93419bac97691a12d7aa713a280` |
+| EL_AGENT | `d3262894ce51e52d34c04b18090a2e3c3e1c9dd2` | Verified, reason valid; latest head reconciles Android task-consumer and Windows heartbeat-only status | [#40](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/40), merged as `d3262894ce51e52d34c04b18090a2e3c3e1c9dd2` |
+| MR_SIAVASH_AI | `65dfc5b693280c752e5a2aebe0b6a82421917fcc` | Verified, reason valid; latest head extends semantic design tokens across route families | [#339](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/339), merged as `65dfc5b693280c752e5a2aebe0b6a82421917fcc` |
 
-A GitHub `verified` commit result confirms the platform's commit signature verification for that commit. It does not establish that every commit was signed, identify a legally authorized signer for all future releases, or attest a built artifact.
+Since the initial baseline was captured, HUB main advanced through two unsigned commits: `a5a451e83032df8038fcc600097adb4f03522246` added `backend/mrhub/security/autonomy_evidence.py` (102 lines), then `479d5e26f4287638ddee349e2fff95c4bf0ad033` reverted that file (102 deletions). The file is absent from the current main tree. The current HUB head is therefore the unsigned revert commit, not the earlier verified baseline. These commits are recorded as historical source movement, not as an accepted autonomy implementation. Since the initial baseline, EL_AGENT advanced through signed PR #39/#40 and MR_SIAVASH_AI advanced through signed PR #337/#338; their current main heads are recorded above. PR #338's read-only Cloudflare control-plane snapshot records Preview query-string redaction disabled, missing active Worker source SHAs and an unqueried D1 migration ledger; no Cloudflare mutation was performed.
 
-## Phase-by-phase status
+GitHub commit verification is not a legal authorship adjudication and does not imply that every commit or release artifact is signed. Exact merged PR-head checks were: HUB #683 14/14 success; EL_AI #164 3/3 success; EL_AGENT #35 4/4, #36 6/6, #39 6/6 and #40 6/6 success; Website #323/#334/#336 each 3 success and 2 deploy-related skips, #337 4 success and 2 deploy-related skips, #338 3 success and 2 deploy-related skips, and #339 4 success and 2 deploy-related skips. Skipped deployment workflows are not counted as successful deployments. The Trust & Provenance release workflow has been committed but has not yet been dispatched; therefore no actual SBOM/attestation output is claimed.
 
-| Phase | Title | Status | Existing evidence | Gap / exit gate |
-|---|---|---|---|---|
-| IP0 | Brand Identity Registry | PARTIAL | Four canonical product identities and roles are defined in HUB governance; HUB has `COPYRIGHT.md` and `CITATION.cff`. | This program adds a machine-readable registry. Owner must verify official domains, social handles, logos, brand variants and identity-to-key bindings. |
-| IP1 | Intellectual Property Governance | PARTIAL | HUB `COPYRIGHT.md`, G12 legal readiness checklist, ownership RACI and risk register. | Adopt one cross-product policy, contribution intake process, approval records and exception handling. Legal/IP review remains owner action. |
-| IP2 | Copyright & Licensing | OWNER_ACTION_REQUIRED | HUB notice reserves all rights and states no project-wide open-source license selected; EL_AGENT `pyproject.toml` declares MIT. | Resolve per-repository/file license status, especially EL_AGENT metadata versus missing root LICENSE. Do not infer rights from GitHub visibility or choose a license automatically. Obtain qualified review where needed. |
-| IP3 | Contribution & Authorship Ledger | PARTIAL | Git history, verified commits, HUB `CITATION.cff`, HUB `pyproject` authors and HUB CODEOWNERS. | This program adds a dated baseline ledger. Contributor agreements/permissions, reviewed authorship attribution, co-authored work and external contribution receipts remain unrecorded. |
-| IP4 | Source Provenance | PARTIAL | Git history, exact main SHAs, selected source manifests and GitHub commit verification. | Extend to every source/release record; retain source refs, tree/commit SHA, content hashes, third-party source and modification evidence. Current implementation adds file-level signed sidecars, not automatic signatures on every file. |
-| IP5 | Cryptographic Signature System | PARTIAL | All four observed latest `main` commits returned `verified=true` from GitHub. HUB already depends on `cryptography`. | Add usable Ed25519 signing and verification for files. Commit-signature coverage, authorized public-key registry, key custody/revocation and signed release policy remain separate gates. |
-| IP6 | Build Provenance & Attestation | NOT_IMPLEMENTED | CI, OpenSSF Scorecard, `pip-audit` and workflow-security audits exist in parts of portfolio. | These do not create an SBOM or signed build attestation. Add a HUB release workflow for SBOM + GitHub/Sigstore provenance, verify by artifact digest, then roll out product-specific build workflows. |
-| IP7 | Document & Content Provenance | PARTIAL | HUB `CITATION.cff`, copyright notice and release-evidence template. | Add canonical signed envelope schema and CLI; adopt for official documents/content. Human review of owner identity and source reference remains required. |
-| IP8 | Brand Asset Protection | NOT_IMPLEMENTED | Product/brand names and selected public identities exist in repository docs. | Create an asset inventory with owner, source, creation date, approvals, license, hashes, approved use and revocation status. Verify official channels/marks and impersonation response process. |
-| IP9 | Trademark Strategy | NOT_IMPLEMENTED | No trademark register, search record or filing evidence found in the reviewed source trees. | Strategy document is added. Owner/counsel must search relevant jurisdictions/classes and decide whether to file. No registration or clearance is claimed. |
-| IP10 | License Compliance | PARTIAL | HUB backend CI runs `pip-audit`; manifests declare Python/Node/Android dependencies; some supply-chain workflows exist. | `pip-audit` is vulnerability analysis, not license analysis. Add environment metadata inventory and explicit exact-version review records. Extend review to assets/fonts/models/datasets and full transitive dependency graph. |
-| IP11 | Publication & Distribution Integrity | PARTIAL | Product CI/deploy workflows, GitHub verified commits, release gate documents. | Tie published website/packages/APKs/videos/documents to exact source commit and digest; attest actual release outputs and verify before promotion. Main branches currently unprotected. |
-| IP12 | Ownership Audit & Evidence Archive | PARTIAL | HUB G12 checklist, G9 risk register, release evidence template, GitHub history and current Actions records. | Add a single indexed evidence archive with immutable references, reviewer/date, hash, decision and retention. The archive must be backed up and reviewed periodically. |
+## Phase-by-phase findings
 
-## Program implementation in this change
+| Phase | Status | Implemented evidence | Remaining acceptance gate |
+|---|---|---|---|
+| IP0 Brand Identity Registry | PARTIAL | Machine-readable four-product identity registry and required asset fields exist. | Owner must approve legal rightsholder identity, exact official channels/domains, logo variants and identity-to-key binding. Channel and asset inventories are intentionally empty pending confirmation. |
+| IP1 Intellectual Property Governance | PARTIAL | Canonical governance home, policy authority, phase definitions, status vocabulary, evidence rules and owner/legal gates documented. | Adopt signed cross-product contributor terms, exception/approval workflow, retention and dispute process; legal review is still needed. |
+| IP2 Copyright & Licensing | OWNER_ACTION_REQUIRED | Copyright/license policy records unresolved states; EL_AGENT license metadata discrepancy remains explicitly documented. | Owner/legal counsel must select per-product terms and reconcile metadata with actual LICENSE files. No license is silently chosen or approved. |
+| IP3 Contribution & Authorship Ledger | PARTIAL | Dated repository-head/commit verification baseline and contribution evidence schema/index are being added. | Add real contributor-by-contributor records, consent/assignment/permission evidence and reviewed role attribution. Git author strings alone are insufficient. |
+| IP4 Source Provenance | PARTIAL | Exact source SHA baseline, Git history, commit verification and file-level signed provenance sidecars are supported. | Extend automated source inventory to all products, generated assets and third-party modifications; publish trusted key binding and preserve source snapshots. |
+| IP5 Cryptographic Signature System | PARTIAL | HUB CLI supports encrypted Ed25519 key generation, SHA-256 digest, sidecar signing and public-key verification; tests cover round-trip, tampering, wrong key and overwrite refusal. | Owner must generate and protect the official key, publish approved key fingerprint, establish revocation/rotation custody, and decide commit/release signing policy. No official owner key has been generated by this work. |
+| IP6 Build Provenance & Attestation | PARTIAL | HUB workflow builds sdist/wheel, generates SPDX SBOM, creates Sigstore/GitHub attestations and verifies them. Workflow is restricted to manual dispatch or published release. | Run it on an approved source, inspect and archive actual attestations; add product-specific pipelines for EL_AI, EL_AGENT (including Android signing) and MR_SIAVASH_AI Pages/Worker outputs. |
+| IP7 Document & Content Provenance | PARTIAL | Versioned JSON Schema and local CLI support signed sidecars for arbitrary files. | Adopt on official documents/media, maintain document IDs and reviewer/source records, and verify owner key binding. No official content has yet been signed. |
+| IP8 Brand Asset Protection | PARTIAL | Brand registry defines mandatory provenance, rights-basis, digest, creator, reviewer and allowed-use fields. | Inventory actual logo, visual system, domains and channel assets; calculate digests and verify source/rights evidence. Empty inventory is not protection. |
+| IP9 Trademark Strategy | PARTIAL | Clearance, filing, monitoring and evidence workflow documented; no registration is claimed. | Owner/counsel must choose jurisdictions/classes, perform dated searches, assess conflicts and decide on filing. No filing or legal clearance has occurred. |
+| IP10 License Compliance | PARTIAL | CLI inventories installed Python distribution license metadata and joins exact package/version decisions; default is NOT_REVIEWED. SPDX SBOM workflow is defined. | Execute inventory on clean release builds; review Python transitive, npm, Gradle, fonts, images, models, datasets and media. Metadata is not a legal conclusion. |
+| IP11 Publication & Distribution Integrity | PARTIAL | Product CI/deploy systems exist; HUB has an attestation workflow; product repositories carry citation metadata and owner-routing CODEOWNERS. | Attest exact website/Worker/APK/package/media outputs and verify before promotion. CODEOWNERS is not enforced unless branch protection/rulesets require it. |
+| IP12 Ownership Audit & Evidence Archive | PARTIAL | Canonical dated audit, machine-readable registries and indexed evidence archive are being added. | Back up evidence independently, preserve immutable artifact/attestation references, assign reviewer/date and run periodic audits. Repository files alone are not immutable storage. |
 
-- Canonical policy, phase audit, registries, key-management, document-signing and release-attestation guidance are added under `docs/trust-provenance/`.
-- `mrhub-provenance` provides encrypted Ed25519 key generation, artifact hashing, signed JSON sidecars, signature verification and Python distribution license-metadata inventory.
-- Tests cover round-trip verification, artifact tampering, wrong key, overwrite prevention and exact package/version license-review matching.
-- A dispatch/release workflow creates a Python distribution, generates an SPDX SBOM, attaches Sigstore-backed build and SBOM attestations, and verifies attestations.
+## Merged implementation
 
-## Non-negotiable owner/legal gates
+- HUB PR [#683](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/683): canonical program, machine-readable registries, Ed25519/SHA-256 CLI, license metadata inventory, schema, key custody and trademark guidance, SBOM/attestation workflow and tests. All reported PR checks passed.
+- EL_AI PR [#164](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI/pull/164): citation metadata, CODEOWNERS and product integration guide. All reported PR checks passed.
+- EL_AGENT PR [#35](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_EL_AGENT/pull/35): same integration controls; all reported PR checks passed. The existing MIT metadata versus missing root LICENSE remains unresolved.
+- MR_SIAVASH_AI PR [#323](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/pull/323): same integration controls; all reported PR checks passed.
 
-1. Choose and approve the license/terms separately for each product and third-party asset; no license change is made by this implementation.
-2. Confirm contributor permissions and the accuracy of author attribution.
-3. Approve official brand names, channels, logos and cryptographic signer identity bindings.
-4. Decide trademark jurisdictions/classes and obtain qualified legal advice as appropriate.
-5. Protect and back up signing keys; disclose revocation and key-compromise procedures.
-6. Review all dependency, font, image, model, dataset and content licenses before distributing affected outputs.
-7. Configure branch protection and release approval policy in GitHub settings. This code change cannot change repository administrative policy.
+## Required owner/legal decisions
+
+1. Confirm the legal rightsholder/applicant and approve public attribution.
+2. Decide product-specific licenses and reconcile metadata/files.
+3. Confirm contributor permission and assignment evidence.
+4. Approve official domains, handles, logos, brand assets and usage policy.
+5. Generate and protect the official signing key; approve key identity binding and recovery.
+6. Approve trademark search scope, jurisdictions/classes and any filing budget.
+7. Approve publication/release gates and GitHub branch protection/rulesets.
+8. Approve retention and independent backup of provenance evidence.
 
 ## Completion rule
 
-No IP phase is `DONE` solely because files were added. A phase advances only with exact-revision evidence, accepted owner decisions, relevant tests/cryptographic verification and explicit residual-risk disposition. The current program implementation does not constitute legal certification or prove ownership against third parties.
+No phase is complete merely because documentation exists or a PR merged. Completion requires exact revision and artifact references, passing verification, recorded reviewer/date, owner decision where required, and disposition of residual risks. This program improves evidence and tamper detection; it cannot guarantee that copying never occurs or establish legal ownership by itself.
