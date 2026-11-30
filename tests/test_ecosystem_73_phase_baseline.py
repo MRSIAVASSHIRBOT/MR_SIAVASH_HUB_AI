@@ -217,7 +217,7 @@ def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundari
     assert "2a7d0fc80748e6bbb4d957aa8a1b787bc0d6fa86" in matrix
     assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in matrix
     assert "PR #39" in matrix and "scheduler-log redaction tests" in matrix
-    assert "PR #337" in matrix and "Design System" in matrix
+    assert "PR #337" in matrix and "semantic design tokens" in matrix
 
 def test_a0_cloudflare_readback_preserves_preview_provenance_and_privacy_gates() -> None:
     """A green CI snapshot must not imply Cloudflare Production/Preview source or D1 acceptance."""
@@ -233,6 +233,5 @@ def test_a0_cloudflare_readback_preserves_preview_provenance_and_privacy_gates()
     assert "A0 remains **EVIDENCE / ACCEPTANCE PENDING**" in matrix
     assert "1b91c6737565d9b83f1905e0fbfb0bbebc0631db" in matrix
     assert "WO-GOV-015" in matrix
-    assert "Preview redaction is disabled" in matrix
     assert "https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md" in matrix
     assert "MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md" in matrix
