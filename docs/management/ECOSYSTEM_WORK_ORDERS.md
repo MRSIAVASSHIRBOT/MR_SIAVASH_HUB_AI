@@ -30,6 +30,8 @@
 | WO-GOV-015 | A0/G12 | Close Cloudflare Preview observability, Worker source provenance and remote D1 migration evidence gaps | Website / Website maintainer + Cloudflare operator / account owner | P1 | OWNER GATE | R-03, R-16; D-11 | [A0 readback](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_AI/blob/main/docs/audits/CLOUDFLARE_LIVE_READBACK_2026-11-29.md) confirms Production query redaction enabled, Preview query redaction disabled, both Worker deployments lack a source commit SHA, and D1 migration ledgers were not queried. Any Preview setting change or deployment requires reviewed release procedure and explicit authorized owner approval; verify fresh readbacks and keep Production/Preview D1 ledgers separate. No mutation is authorized by this Work Order. |
 | WO-GOV-016 | G4/G8/G10/G11, X0/X8, IP4–IP6 | Reconcile the V6.1 extended roadmap, canonical namespaces and milestone overlay against the current four-product authority | HUB / ecosystem owner + architecture | P1 | IN_PROGRESS | WO-GOV-003/005/009; R-14 | Corrected 265-ID registry uses ELAG-L1–L19; the compact 76-phase baseline and existing registries remain authoritative. Exact-head documentation CI and namespace/overlap review are required before acceptance; no runtime implementation is implied. |
 
+| WO-HUB-001 | F0–F18 (HUB research governance) | Establish governed future R&D portfolio and prepare bounded F0 evaluation design | HUB / product owner + research engineering | P1 | IN_PROGRESS | PR #682 governed ML registry; PR #690; independent reviewer assignment | All F0–F18 criteria mapped; F0 brief reviewed; exact-head CI and independent review evidence recorded; no training, paid compute or new runtime authority |
+
 ## 2. Work Order operating rules
 
 1. The ID is stable for the lifetime of the item. If scope becomes materially different, supersede it and create a linked Work Order.
@@ -56,6 +58,8 @@
 10. Continue WO-GOV-014 to reconcile G4 provider/consumer contract versions and platform-specific implementation states; create separately reviewed implementation Work Orders before widening any device or Website relay capability.
 11. Keep WO-GOV-015 behind the Cloudflare account/Website owner gate; Preview redaction, source-SHA deployment provenance and D1 migration-ledger readback require separate authorization and must not be inferred from CI.
 12. Continue WO-GOV-016 as a documentation-only V6.1 overlay; do not mark it ACCEPTED until the corrected namespace arithmetic, unique Work Order IDs, current-main links and exact-head checks have been reviewed.
+
+| 2026-11-29 | WO-HUB-001 | Opened bounded Future R&D governance Work Order; F0 remains research-design only pending independent review | [WO-HUB-001](WO-HUB-001_FUTURE_RD_GOVERNANCE.md) · [PR #690](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/690) |
 
 ## 4. Status change log
 
