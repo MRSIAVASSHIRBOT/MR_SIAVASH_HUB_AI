@@ -21,8 +21,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from starlette.background import BackgroundTask
 
 from mrhub.agents.awi_planner import ExecutionPlan, PlanningError, generate_execution_plan
-from mrhub.agents.gpi import WorkOrderGenerationError, derive_server_risk_class, generate_work_order
 from mrhub.agents.context import AgentContextAssembler
+from mrhub.agents.gpi import WorkOrderGenerationError, derive_server_risk_class, generate_work_order
 from mrhub.agents.plan_repository import AgentWorkOrderPlanError, AgentWorkOrderPlanRepository
 from mrhub.agents.telegram_task_plan_bindings import (
     TelegramTaskPlanBindingConflict,
