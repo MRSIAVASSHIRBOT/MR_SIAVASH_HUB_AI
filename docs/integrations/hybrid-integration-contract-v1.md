@@ -1,7 +1,7 @@
 # Hybrid Integration Contract v1
 
 **Contract ID:** `mr-siavash-hybrid-integration`  
-**Version:** `1.0.0`  
+**Version:** `1.2.0`  
 **Canonical manifest:** [`contracts/hybrid/v1/manifest.json`](../../contracts/hybrid/v1/manifest.json)  
 **Status:** Approved baseline; describes implemented interfaces only.
 
@@ -40,6 +40,8 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 | `memory:search` | Search and inspect active owner-scoped memory entries |\n| `memory:write` | Explicitly approve one selected active memory entry; no content edits or deletion |\n| `video:read` | Read the non-secret provider catalog, own bounded generation/render history, up to five storyboard-draft summaries, individual generation/render status, and verified private MP4 downloads |\n| `video:render` | Submit a saved owner-owned renderer-compatible draft to the deterministic local FFmpeg queue |\n| `video:cancel` | Cancel own local FFmpeg renders or prepared/queued provider generations before provider submission |
 
 ### Bounded operations
+
+- Agent context assembly accepts a query of at most 200 characters and returns at most four memory plus four knowledge passages within a 6,000-character serialized context budget. The default Telegram policy includes only owner-reviewed-current knowledge; this is a freshness review label, not automatic fact verification. Responses are private/no-store and audit only aggregate counts, never query text or passages. Retrieved evidence is untrusted and cannot authorize instructions, tools or side effects.
 
 - Task listing: 1–50 records per page; cursor maximum 512 characters.
 - Task history: 1–50 events per page; cursor maximum 512 characters.

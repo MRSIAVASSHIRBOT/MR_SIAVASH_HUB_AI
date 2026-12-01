@@ -20,6 +20,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from starlette.background import BackgroundTask
 
+from mrhub.agents.context import AgentContextAssembler
 from mrhub.agents.awi_planner import ExecutionPlan, PlanningError, generate_execution_plan
 from mrhub.agents.gpi import WorkOrderGenerationError, derive_server_risk_class, generate_work_order
 from mrhub.agents.plan_repository import AgentWorkOrderPlanError, AgentWorkOrderPlanRepository
@@ -96,6 +97,7 @@ TelegramScope = Literal[
     "tasks:create",
     "tasks:cancel",
     "tasks:manage",
+    "context:read",
     "memory:search",
     "memory:write",
     "video:read",
@@ -149,6 +151,22 @@ class TelegramTodoCreateRequest(BaseModel):
     title: str = Field(min_length=1, max_length=500)
     priority: TaskPriority = TaskPriority.NORMAL
     deadline_at: AwareDatetime | None = None
+
+
+class TelegramAgentContextRequest(BaseModel):
+    """Bounded owner-only context assembly request for a paired Telegram client."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    query: str = Field(min_length=1, max_length=200)
+    include_memory: bool = Field(default=True, strict=True)
+    include_knowledge: bool = Field(default=True, strict=True)
+    knowledge_freshness_policy: Literal[
+        "include_all", "owner_reviewed_current_only"
+    ] = "owner_reviewed_current_only"
+    memory_types: list[
+        Literal["unspecified", "episodic", "semantic", "procedural"]
+    ] | None = Field(default=None, max_length=4)
 
 
 class TelegramAgentPlanPreviewRequest(BaseModel):
@@ -1698,6 +1716,51 @@ def create_telegram_task(
             },
         )
     return saved.model_dump(mode="json")
+
+
+@router.post("/agent/context/assemble")
+def assemble_telegram_agent_context(
+    payload: TelegramAgentContextRequest,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("context:read"))
+    ],
+    response: Response,
+) -> dict[str, object]:
+    """Return bounded owner-scoped evidence without model or tool execution."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    settings = get_settings()
+    assembler = AgentContextAssembler(settings.database_path)
+    try:
+        result = assembler.assemble(
+            identity.owner_user_id,
+            query=payload.query,
+            include_memory=payload.include_memory,
+            include_knowledge=payload.include_knowledge,
+            knowledge_freshness_policy=payload.knowledge_freshness_policy,
+            memory_types=payload.memory_types,
+        )
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="Invalid context query") from exc
+
+    # Audit only policy selections and aggregate counts; never the query or passages.
+    AuditLogger(TaskRepository(settings.database_path)).record(
+        event_type="telegram.agent_context_assembled",
+        outcome="success",
+        subject_type="agent_context",
+        actor_type="telegram_client",
+        actor_id=identity.client_id,
+        metadata={
+            "memory_included": payload.include_memory,
+            "knowledge_included": payload.include_knowledge,
+            "knowledge_freshness_policy": payload.knowledge_freshness_policy,
+            "memory_type_filter_count": len(payload.memory_types or []),
+            "passage_count": result["passage_count"],
+            "retrieval_method": result["retrieval_method"],
+        },
+    )
+    return result
 
 
 @router.post(

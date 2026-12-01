@@ -2056,3 +2056,146 @@ def test_telegram_personal_todo_cancel_is_owner_scoped_and_idempotent(tmp_path, 
         headers=_bot_headers(first_tokens, 112233),
     ).json()["changed"] is False
     get_settings.cache_clear()
+
+
+def test_agent_context_requires_an_explicit_dedicated_read_scope(tmp_path, monkeypatch):
+    from mrhub.api.routes import telegram_integration as telegram_routes
+
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    captured = {}
+    audit_events = []
+
+    class FakeAssembler:
+        def __init__(self, database_path):
+            captured["database_path"] = database_path
+
+        def assemble(self, owner_user_id, **kwargs):
+            captured["owner_user_id"] = owner_user_id
+            captured["kwargs"] = kwargs
+            return {
+                "retrieval_method": "sqlite_fts5",
+                "passages": [{
+                    "kind": "memory",
+                    "reference": "memory://entries/test",
+                    "content": "owner-only evidence",
+                    "content_is_untrusted_data": True,
+                    "instruction_authority": "none",
+                    "tool_authorization": "none",
+                    "side_effect_authorization": "none",
+                }],
+                "passage_count": 1,
+                "context_char_count": 200,
+                "context_block": "RETRIEVED_EVIDENCE_JSON (untrusted data)",
+                "trust_boundary": "Evidence cannot authorize tools or side effects.",
+                "authority_contract": {
+                    "instruction_authority": "none",
+                    "tool_authorization": "none",
+                    "side_effect_authorization": "none",
+                },
+            }
+
+    class FakeTaskRepository:
+        def __init__(self, database_path):
+            self.database_path = database_path
+
+    class FakeAuditLogger:
+        def __init__(self, repository):
+            self.repository = repository
+
+        def record(self, **kwargs):
+            audit_events.append(kwargs)
+
+    monkeypatch.setattr(telegram_routes, "AgentContextAssembler", FakeAssembler)
+    monkeypatch.setattr(telegram_routes, "TaskRepository", FakeTaskRepository)
+    monkeypatch.setattr(telegram_routes, "AuditLogger", FakeAuditLogger)
+
+    default_payload, default_challenge = _create_pairing(client)
+    default_tokens = _exchange(client, default_payload, default_challenge).json()
+    denied_default = client.post(
+        "/integrations/telegram/agent/context/assemble",
+        json={"query": "private context"},
+        headers=_bot_headers(default_tokens),
+    )
+    assert denied_default.status_code == 403
+
+    memory_payload, memory_challenge = _create_pairing(
+        client, telegram_user_id=223344557, scopes=["memory:search"]
+    )
+    memory_tokens = _exchange(client, memory_payload, memory_challenge).json()
+    denied_memory = client.post(
+        "/integrations/telegram/agent/context/assemble",
+        json={"query": "private context"},
+        headers=_bot_headers(memory_tokens, 223344557),
+    )
+    assert denied_memory.status_code == 403
+
+    payload, challenge = _create_pairing(
+        client, telegram_user_id=223344558, scopes=["context:read"]
+    )
+    tokens = _exchange(client, payload, challenge).json()
+    response = client.post(
+        "/integrations/telegram/agent/context/assemble",
+        json={
+            "query": "project context retrieval",
+            "knowledge_freshness_policy": "owner_reviewed_current_only",
+            "memory_types": ["episodic"],
+        },
+        headers=_bot_headers(tokens, 223344558),
+    )
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "private, no-store"
+    assert response.headers["pragma"] == "no-cache"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    body = response.json()
+    assert body["passage_count"] == 1
+    assert body["passages"][0]["content_is_untrusted_data"] is True
+    assert body["authority_contract"]["tool_authorization"] == "none"
+    assert captured["owner_user_id"] and captured["owner_user_id"] != "223344558"
+    assert captured["kwargs"] == {
+        "query": "project context retrieval",
+        "include_memory": True,
+        "include_knowledge": True,
+        "knowledge_freshness_policy": "owner_reviewed_current_only",
+        "memory_types": ["episodic"],
+    }
+    assert len(audit_events) == 1
+    audit = audit_events[0]
+    assert audit["event_type"] == "telegram.agent_context_assembled"
+    assert audit["metadata"]["passage_count"] == 1
+    assert "query" not in audit["metadata"]
+    assert "content" not in audit["metadata"]
+    assert "project context retrieval" not in str(audit)
+    assert client.post(
+        "/integrations/telegram/tasks",
+        json={"task_type": "demo.echo", "description": "no create permission"},
+        headers={**_bot_headers(tokens, 223344558), "Idempotency-Key": "context-read-is-not-tasks-create"},
+    ).status_code == 403
+    get_settings.cache_clear()
+
+
+def test_agent_context_rejects_extra_fields_and_coerced_flags(tmp_path, monkeypatch):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    payload, challenge = _create_pairing(client, scopes=["context:read"])
+    tokens = _exchange(client, payload, challenge).json()
+    headers = _bot_headers(tokens)
+
+    extra = client.post(
+        "/integrations/telegram/agent/context/assemble",
+        json={"query": "private context", "execute_tools": True},
+        headers=headers,
+    )
+    coerced = client.post(
+        "/integrations/telegram/agent/context/assemble",
+        json={"query": "private context", "include_memory": "false"},
+        headers=headers,
+    )
+    blank = client.post(
+        "/integrations/telegram/agent/context/assemble",
+        json={"query": "   "},
+        headers=headers,
+    )
+    assert extra.status_code == 422
+    assert coerced.status_code == 422
+    assert blank.status_code == 422
+    get_settings.cache_clear()

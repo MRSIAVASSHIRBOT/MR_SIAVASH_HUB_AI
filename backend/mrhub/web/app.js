@@ -313,6 +313,7 @@
     { value: "tasks:create", label: "ثبت وظیفه از طریق Policy Engine" },
     { value: "tasks:cancel", label: "لغو وظایف در انتظار" },
     { value: "tasks:manage", label: "تکمیل یا لغو فهرست کارهای شخصی" },
+    { value: "context:read", label: "خواندن بافت خصوصی حافظه و دانش" },
     { value: "memory:search", label: "جست‌وجو و مشاهدهٔ حافظهٔ خصوصی" },
     { value: "memory:write", label: "تأیید صریح یک یادداشت حافظه" },
     { value: "video:read", label: "مشاهدهٔ Providerها، Draftها، تاریخچه و وضعیت ویدئو" },
@@ -369,6 +370,10 @@
               const nextScopes = Array.from(
                 scopeEditor.querySelectorAll('input[name="telegram-client-scopes"]:checked')
               ).map((input) => input.value).sort();
+              if (nextScopes.length > 12) {
+                message("#telegram-pairing-message", "حداکثر ۱۲ مجوز می‌توان به یک اتصال داد.", "error");
+                return;
+              }
               if (!nextScopes.length) {
                 message("#telegram-pairing-message", "حداقل یک مجوز باید باقی بماند.", "error");
                 return;
@@ -431,6 +436,10 @@
     const values = new FormData(form);
     const scopes = Array.from(form.querySelectorAll('input[name="scopes"]:checked'))
       .map((input) => input.value);
+    if (scopes.length > 12) {
+      message("#telegram-pairing-message", "حداکثر ۱۲ مجوز می‌توان به یک اتصال داد.", "error");
+      return;
+    }
     if (!scopes.length) {
       message("#telegram-pairing-message", "حداقل یک مجوز باید انتخاب شود.", "error");
       return;
