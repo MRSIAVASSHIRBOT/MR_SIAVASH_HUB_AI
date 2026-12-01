@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+import json
 from uuid import UUID
 
 import pytest
@@ -586,3 +587,54 @@ def test_resume_decision_returns_stable_id_for_next_eligible_step(tmp_path):
     assert decision.decision == "resume"
     assert decision.next_step_id == "step-original-second"
     assert decision.next_step == 3
+
+
+def test_owner_reconciliation_persists_attributed_audit_evidence(tmp_path):
+    repository = make_repository(tmp_path)
+    owner_user_id = "reconciliation-owner"
+    task = TaskRecord(task_type="agent.workflow", description="reconciliation audit")
+    workflow_id = repository.create_run(
+        "a" * 64,
+        [
+            {"step_number": 1, "kind": "provider_selection", "name": "provider"},
+            {"step_number": 2, "kind": "external_tool", "name": "external.action"},
+        ],
+        task=task,
+        owner_user_id=owner_user_id,
+        definition_version=3,
+    )
+    repository.start_run(workflow_id)
+    provider = repository.start_step(workflow_id, 1)
+    repository.complete_step(workflow_id, provider, "b" * 64)
+    external = repository.start_step(workflow_id, 2)
+    repository.fail_step(
+        workflow_id, external, "external_result_uncertain", unknown_outcome=True
+    )
+
+    checkpoint = repository.resolve_unknown_step(
+        workflow_id,
+        2,
+        "succeeded",
+        output_digest="c" * 64,
+        owner_user_id=owner_user_id,
+    )
+    assert checkpoint is not None
+    with repository._connection() as connection:
+        event = connection.execute(
+            """
+            SELECT event_type, outcome, actor_type, actor_id, metadata_json
+            FROM audit_events
+            WHERE subject_type = 'task' AND subject_id = ?
+              AND event_type = 'agent.workflow.step.reconciled'
+            """,
+            (str(task.task_id),),
+        ).fetchone()
+    assert event is not None
+    assert event["outcome"] == "succeeded"
+    assert event["actor_type"] == "user"
+    assert event["actor_id"] == owner_user_id
+    metadata = json.loads(event["metadata_json"])
+    assert metadata["workflow_id"] == str(workflow_id)
+    assert metadata["step_id"] == "step-2"
+    assert metadata["attempt_id"] == external.attempt_id
+    assert metadata["output_digest"] == "c" * 64

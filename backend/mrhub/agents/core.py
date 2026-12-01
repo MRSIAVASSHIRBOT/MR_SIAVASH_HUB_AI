@@ -18,6 +18,7 @@ from pydantic import (
 from mrhub.agents.capability_gaps import MAX_NAME_LENGTH, evaluate_capability_gaps
 from mrhub.agents.workflow_plan import WorkflowPlanError, WorkflowStep, build_workflow_plan
 from mrhub.providers.router import ModelRequest, ModelRouter
+from mrhub.security.autonomy import autonomy_assessment_for_plan
 from mrhub.security.policy import PolicyDecision, PolicyEngine
 from mrhub.tools.registry import (
     ToolExecutionError,
@@ -577,6 +578,16 @@ class AgentCore:
             if step["kind"] == "tool"
         ) and capability_gaps.complete
         dependency_plan = build_workflow_plan(request.workflow_steps()).as_dict()
+        all_requested_tools_registered = all(
+            step.get("status") not in {"not_registered", "invalid_input", "blocked"}
+            for step in steps
+            if step.get("kind") == "tool"
+        )
+        autonomy = autonomy_assessment_for_plan(
+            planning_completed=True,
+            all_requested_tools_registered=all_requested_tools_registered,
+            execution_ready=executable,
+        )
         return {
             "goal_length": len(request.goal),
             "analysis_mode": "declarative_request",
@@ -585,6 +596,7 @@ class AgentCore:
             "step_count": len(steps),
             "dependency_plan": dependency_plan,
             "capability_gaps": capability_gaps.as_dict(),
+            "autonomy": autonomy.model_dump(mode="json"),
             "execution_ready": executable,
             "decision_mode": "plan_only",
             "model_inference_started": False,

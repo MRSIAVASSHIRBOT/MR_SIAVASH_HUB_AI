@@ -77,6 +77,8 @@ class AuditLogger:
         "evidence_count",
         "criterion_count",
         "report_digest",
+        "input_digest",
+        "output_digest",
     })
 
     def __init__(self, repository: TaskRepository) -> None:
