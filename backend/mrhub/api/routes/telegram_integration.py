@@ -161,6 +161,12 @@ class TelegramAgentContextRequest(BaseModel):
     query: str = Field(min_length=1, max_length=200)
     include_memory: bool = Field(default=True, strict=True)
     include_knowledge: bool = Field(default=True, strict=True)
+    knowledge_freshness_policy: Literal[
+        "include_all", "owner_reviewed_current_only"
+    ] = "owner_reviewed_current_only"
+    memory_types: list[
+        Literal["unspecified", "episodic", "semantic", "procedural"]
+    ] | None = Field(default=None, max_length=4)
 
     @field_validator("query")
     @classmethod
@@ -169,13 +175,6 @@ class TelegramAgentContextRequest(BaseModel):
         if not normalized or len(normalized) > 200:
             raise ValueError("Query must contain 1 to 200 non-whitespace characters")
         return normalized
-    knowledge_freshness_policy: Literal[
-        "include_all", "owner_reviewed_current_only"
-    ] = "owner_reviewed_current_only"
-    memory_types: list[
-        Literal["unspecified", "episodic", "semantic", "procedural"]
-    ] | None = Field(default=None, max_length=4)
-
 
 class TelegramAgentPlanPreviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")

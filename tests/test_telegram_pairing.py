@@ -2169,7 +2169,10 @@ def test_agent_context_requires_an_explicit_dedicated_read_scope(tmp_path, monke
     assert client.post(
         "/integrations/telegram/tasks",
         json={"task_type": "demo.echo", "description": "no create permission"},
-        headers={**_bot_headers(tokens, 223344558), "Idempotency-Key": "context-read-is-not-tasks-create"},
+        headers={
+            **_bot_headers(tokens, 223344558),
+            "Idempotency-Key": "context-read-is-not-tasks-create",
+        },
     ).status_code == 403
     get_settings.cache_clear()
 
