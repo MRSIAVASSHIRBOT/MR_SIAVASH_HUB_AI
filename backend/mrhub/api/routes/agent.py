@@ -277,6 +277,7 @@ _PERSISTED_PLAN_METADATA_FIELDS = (
     "planning_assessment",
     "model_selection",
     "prompt_templates",
+    "telegram_integration_context",
 )
 _PERSISTED_PLAN_REVISION_FIELDS = frozenset(
     {"work_order_revision", "plan_revision", "work_order_digest"}
@@ -293,6 +294,19 @@ def _extract_persisted_plan_metadata(payload: dict[str, object]) -> dict[str, ob
         value = payload[field]
         if not isinstance(value, dict):
             raise PayloadEnvelopeError("Persisted plan assessment metadata is invalid")
+        if field == "telegram_integration_context":
+            if set(value) != {"contract_version", "client_id"}:
+                raise PayloadEnvelopeError("Telegram plan integration metadata is invalid")
+            client_id = value.get("client_id")
+            try:
+                normalized_client_id = str(UUID(client_id))
+            except (TypeError, ValueError, AttributeError) as exc:
+                raise PayloadEnvelopeError("Telegram plan client binding is invalid") from exc
+            if (
+                value.get("contract_version") != "telegram_persisted_agent_plan.v1"
+                or normalized_client_id != client_id
+            ):
+                raise PayloadEnvelopeError("Telegram plan client binding is invalid")
         metadata[field] = value
     return metadata
 
@@ -1175,7 +1189,11 @@ def _validate_work_order_plan_workflow_binding(
             key=key,
         )
         required_fields = {"work_order", "plan"}
-        allowed_fields = required_fields | set(_PERSISTED_PLAN_METADATA_FIELDS)
+        allowed_fields = (
+            required_fields
+            | set(_PERSISTED_PLAN_METADATA_FIELDS)
+            | _PERSISTED_PLAN_REVISION_FIELDS
+        )
         if (
             not required_fields.issubset(payload)
             or not set(payload).issubset(allowed_fields)
@@ -1184,9 +1202,15 @@ def _validate_work_order_plan_workflow_binding(
         metadata = _extract_persisted_plan_metadata(payload)
         work_order = WorkOrder.model_validate(payload["work_order"])
         awi_plan = ExecutionPlan.model_validate(payload["plan"])
+        _extract_persisted_plan_revisions(payload, work_order)
         canonical = {
             "work_order": work_order.model_dump(mode="json"),
             "plan": awi_plan.model_dump(mode="json"),
+            **{
+                field: payload[field]
+                for field in _PERSISTED_PLAN_REVISION_FIELDS
+                if field in payload
+            },
             **metadata,
         }
         digest = _canonical_plan_digest(canonical)
