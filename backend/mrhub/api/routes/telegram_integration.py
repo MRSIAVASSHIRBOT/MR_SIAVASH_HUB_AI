@@ -17,7 +17,7 @@ from uuid import UUID, uuid4, uuid5
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from starlette.background import BackgroundTask
 
 from mrhub.agents.context import AgentContextAssembler
@@ -161,6 +161,14 @@ class TelegramAgentContextRequest(BaseModel):
     query: str = Field(min_length=1, max_length=200)
     include_memory: bool = Field(default=True, strict=True)
     include_knowledge: bool = Field(default=True, strict=True)
+
+    @field_validator("query")
+    @classmethod
+    def normalize_query(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized or len(normalized) > 200:
+            raise ValueError("Query must contain 1 to 200 non-whitespace characters")
+        return normalized
     knowledge_freshness_policy: Literal[
         "include_all", "owner_reviewed_current_only"
     ] = "owner_reviewed_current_only"

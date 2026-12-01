@@ -25,7 +25,8 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 - The exchange operation consumes the one-time pairing code and issues a 15-minute access token and a 30-day refresh token.
 - Authenticated client calls send `Authorization: Bearer <scoped_access_token>` and `X-Telegram-User-Id`.
 - Default pairing scope is `status:read`; additional scopes must be explicitly granted.
-- The authenticated owner can replace scopes on an active paired client through `PUT /integrations/telegram/clients/{client_id}/scopes`; the update is audited and applies to the next request. `memory:write` is never granted by default and is required only for the explicit one-entry approval endpoint. Revoked or foreign clients cannot be updated.\n- The Hub remains authoritative for client ownership, scope enforcement, task ownership, policy evaluation, and revocation.
+- The authenticated owner can replace scopes on an active paired client through `PUT /integrations/telegram/clients/{client_id}/scopes`; the update is audited and applies to the next request. `memory:write` is never granted by default and is required only for the explicit one-entry approval endpoint. Revoked or foreign clients cannot be updated.
+- The Hub remains authoritative for client ownership, scope enforcement, task ownership, policy evaluation, and revocation.
 - EL_AI stores credentials in the operating-system credential store and must not place credentials in URLs, logs, source control, or browser storage.
 
 ### Scope map
@@ -37,7 +38,12 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 | `tasks:result` | Read own bounded terminal task result |
 | `tasks:create` | Submit tasks subject to Hub policy and idempotency; generate a bounded 2–8 step AI plan preview that creates or executes no task until the separate submission flow |
 | `tasks:cancel` | Cancel own queued or approval-waiting task |
-| `memory:search` | Search and inspect active owner-scoped memory entries |\n| `memory:write` | Explicitly approve one selected active memory entry; no content edits or deletion |\n| `video:read` | Read the non-secret provider catalog, own bounded generation/render history, up to five storyboard-draft summaries, individual generation/render status, and verified private MP4 downloads |\n| `video:render` | Submit a saved owner-owned renderer-compatible draft to the deterministic local FFmpeg queue |\n| `video:cancel` | Cancel own local FFmpeg renders or prepared/queued provider generations before provider submission |
+| `context:read` | Retrieve bounded owner-scoped memory and source-backed knowledge evidence for an explicit query; does not authorize tools or side effects |
+| `memory:search` | Search and inspect active owner-scoped memory entries |
+| `memory:write` | Explicitly approve one selected active memory entry; no content edits or deletion |
+| `video:read` | Read the non-secret provider catalog, own bounded generation/render history, up to five storyboard-draft summaries, individual generation/render status, and verified private MP4 downloads |
+| `video:render` | Submit a saved owner-owned renderer-compatible draft to the deterministic local FFmpeg queue |
+| `video:cancel` | Cancel own local FFmpeg renders or prepared/queued provider generations before provider submission |
 
 ### Bounded operations
 
@@ -49,7 +55,9 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 - Task creation requires the `Idempotency-Key` header.
 - AI plan preview accepts a goal of at most 1,000 characters and returns 2–8 validated steps; it invokes no tools and creates no tasks. Local inference is the default; remote Kimi is explicit and rate-limited.
 - A task result is unavailable until the task reaches a terminal state.
-- Task cancellation is limited to tasks that remain queued or waiting for owner approval.\n- Video-generation history is limited to 1–20 records per page; its cursor is limited to 512 characters. Responses omit provider job IDs and private asset IDs.\n- Telegram render-draft listing is capped at five summaries and omits source asset IDs, renderer timeline bodies, and filesystem paths.
+- Task cancellation is limited to tasks that remain queued or waiting for owner approval.
+- Video-generation history is limited to 1–20 records per page; its cursor is limited to 512 characters. Responses omit provider job IDs and private asset IDs.
+- Telegram render-draft listing is capped at five summaries and omits source asset IDs, renderer timeline bodies, and filesystem paths.
 - Telegram render history is limited to 1–20 owner-scoped records per page; the cursor is limited to 512 characters.
 - Local FFmpeg render submission requires a saved immutable draft revision and an `Idempotency-Key`; it does not call a generative provider or transfer media remotely.
 - A completed MP4 can be streamed to the paired owner through the `video:read` route only after owner-scoped asset lookup, recorded-size validation, MP4 signature validation, and SHA-256 verification. Telegram delivery is capped at 48,000,000 bytes; larger files remain available through the authenticated Hub dashboard.
