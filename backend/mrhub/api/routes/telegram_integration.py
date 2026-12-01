@@ -5,21 +5,29 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
+import hmac
 import json
 import os
 import re
+import sqlite3
 import stat
 from datetime import UTC, datetime
 from typing import Annotated, Literal
-from uuid import UUID, uuid5
+from uuid import UUID, uuid4, uuid5
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from starlette.background import BackgroundTask
 
-from mrhub.agents.awi_planner import PlanningError, generate_execution_plan
+from mrhub.agents.awi_planner import ExecutionPlan, PlanningError, generate_execution_plan
 from mrhub.agents.gpi import WorkOrderGenerationError, derive_server_risk_class, generate_work_order
+from mrhub.agents.plan_repository import AgentWorkOrderPlanError, AgentWorkOrderPlanRepository
+from mrhub.agents.telegram_task_plan_bindings import (
+    TelegramTaskPlanBindingConflict,
+    TelegramTaskPlanBindingError,
+    TelegramTaskPlanBindingRepository,
+)
 from mrhub.agents.work_order import WorkOrder
 from mrhub.api.dependencies import require_user
 from mrhub.api.routes.models import _enforce_kimi_request_limit, build_model_router
@@ -34,6 +42,12 @@ from mrhub.integrations.telegram_pairing import (
 )
 from mrhub.jobs.engine import InvalidTaskTransition, JobEngine
 from mrhub.jobs.idempotency import IdempotencyConflict, IdempotencyError, IdempotencyRepository
+from mrhub.jobs.payload_envelope import (
+    PayloadEnvelopeError,
+    decrypt_plan_payload,
+    encrypt_plan_payload,
+    load_payload_key,
+)
 from mrhub.jobs.worker import WorkerEngine
 from mrhub.media.repository import MAX_OUTPUT_BYTES, MediaAssetRepository
 from mrhub.memory.dreaming import MemoryDreamingEngine
@@ -219,6 +233,59 @@ class TelegramAgentPlanPreviewResponse(BaseModel):
     plan_contract: TelegramAgentPlanContract
     execution_started: Literal[False]
     tasks_created: Literal[0]
+
+
+class TelegramAgentPlanPersistRequest(TelegramAgentPlanPreviewRequest):
+    """Create a durable, encrypted GPI/AWI plan for one paired Telegram client."""
+
+    expires_in_seconds: int = Field(default=900, ge=60, le=86_400, strict=True)
+
+
+class TelegramAgentPersistedPlanResponse(BaseModel):
+    """Versioned response that binds a Telegram TaskPlan to a durable HUB plan."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    contract_version: Literal["telegram_persisted_agent_plan.v1"]
+    hub_plan_id: UUID
+    hub_plan_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    work_order_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    work_order_revision: int = Field(ge=1)
+    plan_revision: int = Field(ge=1)
+    expires_at: AwareDatetime
+    provider_mode: Literal["local", "remote"]
+    provider: str = Field(min_length=1, max_length=64)
+    model: str = Field(min_length=1, max_length=128)
+    steps: list[TelegramAgentPlanStep] = Field(min_length=2, max_length=8)
+    plan_contract: TelegramAgentPlanContract
+    execution_started: Literal[False]
+    tasks_created: Literal[0]
+
+
+class TelegramAgentPlanTaskBindingRequest(BaseModel):
+    """Reference an existing task; all plan semantics are derived server-side."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    el_ai_plan_id: UUID
+    step_id: str = Field(min_length=1, max_length=40, pattern=r"^[a-z][a-z0-9_-]{0,39}$")
+    task_id: UUID
+
+
+class TelegramAgentPlanTaskBindingResponse(BaseModel):
+    """Minimal metadata-only acknowledgement for a persisted plan-step binding."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    contract_version: Literal["telegram_task_plan_binding.v1"]
+    binding_id: UUID
+    hub_plan_id: UUID
+    el_ai_plan_id: UUID
+    step_id: str
+    task_id: UUID
+    step_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
+    created: bool
+    expires_at: AwareDatetime
 
 
 class TelegramToolCatalogItem(BaseModel):
@@ -1823,6 +1890,614 @@ def preview_telegram_agent_plan(
         "plan_contract": plan_contract.model_dump(mode="json"),
         "execution_started": False,
         "tasks_created": 0,
+    }
+
+
+def _telegram_canonical_digest(value: object) -> str:
+    """Hash finite JSON using the same canonical representation as persisted plans."""
+    encoded = json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _telegram_plan_models_from_contract(
+    contract: TelegramAgentPlanContract,
+) -> tuple[WorkOrder, ExecutionPlan]:
+    """Rebuild validated domain models from the server-generated v1 planning contract."""
+    criteria_by_id = {
+        item.criterion_id: item.statement
+        for item in contract.acceptance_criteria
+    }
+    if not criteria_by_id or len(criteria_by_id) != len(contract.acceptance_criteria):
+        raise ValueError("Telegram plan acceptance criteria are invalid")
+
+    work_order = WorkOrder.model_validate(
+        {
+            "goal": contract.goal,
+            "intent": contract.intent,
+            "scope": contract.scope,
+            "assumptions": contract.assumptions,
+            "constraints": contract.constraints,
+            "dependencies": contract.dependencies,
+            "required_capabilities": contract.required_capabilities,
+            "estimated_complexity": contract.estimated_complexity,
+            "missing_information": contract.missing_information,
+            "clarification_questions": contract.clarification_questions,
+            "research_required": contract.research_required,
+            "research_questions": contract.research_questions,
+            "acceptance_criteria": [item.statement for item in contract.acceptance_criteria],
+            "verification_steps": contract.verification_steps,
+            "risk_class": contract.risk_class,
+        }
+    )
+    plan = ExecutionPlan.model_validate(
+        {
+            "rationale": "Persisted from the validated, planning-only Telegram GPI/AWI contract.",
+            "steps": [
+                {
+                    "step_id": item.step_id,
+                    "description": item.description,
+                    "depends_on": item.depends_on,
+                    "required_capabilities": item.required_capabilities,
+                    "verifies_criteria": [
+                        criteria_by_id[criterion_id]
+                        for criterion_id in item.verifies_criteria
+                    ],
+                    "verification": item.verification,
+                }
+                for item in contract.steps
+            ],
+        }
+    )
+    declared_criteria = set(work_order.acceptance_criteria)
+    covered_criteria = {
+        criterion
+        for step in plan.steps
+        for criterion in step.verifies_criteria
+    }
+    declared_capabilities = set(work_order.required_capabilities)
+    planned_capabilities = {
+        capability
+        for step in plan.steps
+        for capability in step.required_capabilities
+    }
+    if covered_criteria != declared_criteria or planned_capabilities != declared_capabilities:
+        raise ValueError("Telegram plan contract failed WorkOrder coverage validation")
+    return work_order, plan
+
+
+def _load_verified_telegram_plan(
+    plan_id: UUID,
+    identity: TelegramClientIdentity,
+) -> tuple[object, WorkOrder, ExecutionPlan]:
+    """Decrypt and verify an active plan issued to this exact paired Telegram client."""
+    settings = get_settings()
+    record = AgentWorkOrderPlanRepository(settings.database_path).get(
+        str(plan_id),
+        owner_user_id=identity.owner_user_id,
+    )
+    if record is None:
+        raise HTTPException(status_code=404, detail="Telegram agent plan not found")
+    if record.status == "expired" or record.expires_at <= datetime.now(UTC).isoformat():
+        raise HTTPException(status_code=410, detail="Telegram agent plan has expired")
+    if record.status != "active":
+        raise HTTPException(status_code=409, detail="Telegram agent plan is no longer active")
+    try:
+        key = load_payload_key()
+    except PayloadEnvelopeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Telegram plan encryption is unavailable until a valid key is configured",
+        ) from exc
+    try:
+        stored = decrypt_plan_payload(
+            record.envelope,
+            plan_id=record.plan_id,
+            owner_user_id=record.owner_user_id,
+            key=key,
+        )
+        required = {
+            "work_order",
+            "plan",
+            "work_order_revision",
+            "plan_revision",
+            "work_order_digest",
+            "telegram_integration_context",
+        }
+        if set(stored) != required:
+            raise PayloadEnvelopeError("Telegram plan payload shape is invalid")
+        context = stored["telegram_integration_context"]
+        if (
+            not isinstance(context, dict)
+            or context.get("contract_version") != "telegram_persisted_agent_plan.v1"
+            or context.get("client_id") != identity.client_id
+        ):
+            raise PayloadEnvelopeError("Telegram plan is not bound to this paired client")
+        work_order = WorkOrder.model_validate(stored["work_order"])
+        plan = ExecutionPlan.model_validate(stored["plan"])
+        work_order_revision = stored["work_order_revision"]
+        plan_revision = stored["plan_revision"]
+        if (
+            type(work_order_revision) is not int
+            or work_order_revision < 1
+            or type(plan_revision) is not int
+            or plan_revision < 1
+        ):
+            raise PayloadEnvelopeError("Telegram plan revision metadata is invalid")
+        expected_work_order_digest = _telegram_canonical_digest(
+            {"work_order": work_order.model_dump(mode="json")}
+        )
+        if (
+            not isinstance(stored["work_order_digest"], str)
+            or not hmac.compare_digest(stored["work_order_digest"], expected_work_order_digest)
+        ):
+            raise PayloadEnvelopeError("Telegram WorkOrder digest is invalid")
+        if not hmac.compare_digest(
+            _telegram_canonical_digest(stored),
+            record.plan_digest,
+        ):
+            raise PayloadEnvelopeError("Telegram plan digest does not match its encrypted record")
+    except (PayloadEnvelopeError, TypeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Telegram plan failed integrity, ownership, or schema validation",
+        ) from exc
+    return record, work_order, plan
+
+
+@router.post(
+    "/agent/plans",
+    status_code=201,
+    response_model=TelegramAgentPersistedPlanResponse,
+)
+def create_telegram_agent_plan(
+    payload: TelegramAgentPlanPersistRequest,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("tasks:create"))
+    ],
+    response: Response,
+) -> TelegramAgentPersistedPlanResponse:
+    """Generate and persist one encrypted WorkOrder plan without creating or executing tasks."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    settings = get_settings()
+    tasks = TaskRepository(settings.database_path)
+    tasks.initialize()
+    try:
+        key = load_payload_key()
+    except PayloadEnvelopeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Persisted Telegram plans are disabled until a valid encryption key is configured",
+        ) from exc
+
+    preview = preview_telegram_agent_plan(
+        TelegramAgentPlanPreviewRequest(
+            goal=payload.goal,
+            provider_mode=payload.provider_mode,
+        ),
+        identity,
+    )
+    try:
+        work_order, plan = _telegram_plan_models_from_contract(
+            TelegramAgentPlanContract.model_validate(preview["plan_contract"])
+        )
+        plan_id = str(uuid4())
+        work_order_payload = work_order.model_dump(mode="json")
+        plan_payload = plan.model_dump(mode="json")
+        work_order_revision = 1
+        plan_revision = 1
+        work_order_digest = _telegram_canonical_digest(
+            {"work_order": work_order_payload}
+        )
+        stored_payload = {
+            "work_order": work_order_payload,
+            "plan": plan_payload,
+            "work_order_revision": work_order_revision,
+            "plan_revision": plan_revision,
+            "work_order_digest": work_order_digest,
+            "telegram_integration_context": {
+                "contract_version": "telegram_persisted_agent_plan.v1",
+                "client_id": identity.client_id,
+            },
+        }
+        envelope = encrypt_plan_payload(
+            stored_payload,
+            plan_id=plan_id,
+            owner_user_id=identity.owner_user_id,
+            key=key,
+        )
+        record = AgentWorkOrderPlanRepository(settings.database_path).create(
+            plan_id=plan_id,
+            owner_user_id=identity.owner_user_id,
+            plan_digest=_telegram_canonical_digest(stored_payload),
+            envelope=envelope,
+            ttl_seconds=payload.expires_in_seconds,
+        )
+    except (PayloadEnvelopeError, AgentWorkOrderPlanError, TypeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail="The generated Telegram plan could not be persisted safely",
+        ) from exc
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Telegram plan storage is unavailable",
+        ) from exc
+
+    AuditLogger(tasks).record(
+        event_type="telegram.agent_plan_persisted",
+        outcome="success",
+        subject_type="agent_work_order_plan",
+        subject_id=record.plan_id,
+        actor_type="telegram_client",
+        actor_id=identity.client_id,
+        metadata={
+            "contract_version": "telegram_persisted_agent_plan.v1",
+            "plan_digest": record.plan_digest,
+            "work_order_revision": work_order_revision,
+            "plan_revision": plan_revision,
+            "expires_at": record.expires_at,
+            "tasks_created": 0,
+        },
+    )
+    return TelegramAgentPersistedPlanResponse(
+        contract_version="telegram_persisted_agent_plan.v1",
+        hub_plan_id=UUID(record.plan_id),
+        hub_plan_digest=record.plan_digest,
+        work_order_digest=work_order_digest,
+        work_order_revision=work_order_revision,
+        plan_revision=plan_revision,
+        expires_at=record.expires_at,
+        provider_mode=preview["provider_mode"],
+        provider=preview["provider"],
+        model=preview["model"],
+        steps=preview["steps"],
+        plan_contract=preview["plan_contract"],
+        execution_started=False,
+        tasks_created=0,
+    )
+
+
+@router.post(
+    "/agent/plans/{plan_id}/bindings",
+    status_code=201,
+    response_model=TelegramAgentPlanTaskBindingResponse,
+)
+def bind_telegram_agent_plan_task(
+    plan_id: UUID,
+    payload: TelegramAgentPlanTaskBindingRequest,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("tasks:create"))
+    ],
+    response: Response,
+) -> TelegramAgentPlanTaskBindingResponse:
+    """Bind one Hub-submitted task to its exact persisted GPI/AWI step, idempotently."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    _record, work_order, plan = _load_verified_telegram_plan(plan_id, identity)
+    if work_order.planning_readiness != "ready_for_review":
+        raise HTTPException(
+            status_code=409,
+            detail="Telegram plan requires clarification or research before task binding",
+        )
+    step = next((item for item in plan.steps if item.step_id == payload.step_id), None)
+    if step is None:
+        raise HTTPException(status_code=404, detail="Telegram plan step not found")
+    criteria_by_statement = {
+        statement: f"ac_{index:03d}"
+        for index, statement in enumerate(work_order.acceptance_criteria, start=1)
+    }
+    try:
+        criterion_ids = [criteria_by_statement[item] for item in step.verifies_criteria]
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail="Persisted plan step refers to an unknown acceptance criterion",
+        ) from exc
+    try:
+        binding, created = TelegramTaskPlanBindingRepository(
+            get_settings().database_path
+        ).create(
+            owner_user_id=identity.owner_user_id,
+            telegram_client_id=identity.client_id,
+            hub_plan_id=str(plan_id),
+            el_ai_plan_id=str(payload.el_ai_plan_id),
+            step_id=step.step_id,
+            task_id=str(payload.task_id),
+            expected_step_description=step.description,
+            required_capabilities=step.required_capabilities,
+            verifies_criteria=criterion_ids,
+        )
+    except TelegramTaskPlanBindingConflict as exc:
+        raise HTTPException(status_code=409, detail="Telegram plan step is already bound differently") from exc
+    except TelegramTaskPlanBindingError as exc:
+        raise HTTPException(status_code=404, detail="Telegram task or plan binding is unavailable") from exc
+    except sqlite3.Error as exc:
+        raise HTTPException(status_code=503, detail="Telegram task-plan binding storage is unavailable") from exc
+
+    AuditLogger(_tasks_repository()).record(
+        event_type="telegram.agent_plan_step_bound",
+        outcome="created" if created else "idempotent_replay",
+        subject_type="telegram_task_plan_binding",
+        subject_id=binding.binding_id,
+        actor_type="telegram_client",
+        actor_id=identity.client_id,
+        metadata={
+            "hub_plan_id": str(plan_id),
+            "el_ai_plan_id": str(payload.el_ai_plan_id),
+            "step_id": step.step_id,
+            "task_id": str(payload.task_id),
+            "step_digest": binding.step_digest,
+        },
+    )
+    return TelegramAgentPlanTaskBindingResponse(
+        contract_version="telegram_task_plan_binding.v1",
+        binding_id=UUID(binding.binding_id),
+        hub_plan_id=UUID(binding.hub_plan_id),
+        el_ai_plan_id=UUID(binding.el_ai_plan_id),
+        step_id=binding.step_id,
+        task_id=UUID(binding.task_id),
+        step_digest=binding.step_digest,
+        created=created,
+        expires_at=binding.expires_at,
+    )
+
+
+@router.get("/agent/plans/{plan_id}/bindings")
+def list_telegram_agent_plan_bindings(
+    plan_id: UUID,
+    el_ai_plan_id: UUID,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("tasks:result"))
+    ],
+    response: Response,
+) -> dict[str, object]:
+    """Reconcile the exact paired client's step bindings after an ambiguous response."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    if not plan_id or not el_ai_plan_id:
+        raise HTTPException(status_code=422, detail="Plan identifiers are required")
+    # A binding read must not make an expired or revoked WorkOrder appear executable.
+    record, _work_order, _plan = _load_verified_telegram_plan(plan_id, identity)
+    bindings = TelegramTaskPlanBindingRepository(get_settings().database_path).list_for_plan(
+        owner_user_id=identity.owner_user_id,
+        telegram_client_id=identity.client_id,
+        hub_plan_id=str(plan_id),
+        el_ai_plan_id=str(el_ai_plan_id),
+        limit=8,
+    )
+    return {
+        "contract_version": "telegram_task_plan_bindings.v1",
+        "hub_plan_id": str(plan_id),
+        "hub_plan_digest": record.plan_digest,
+        "el_ai_plan_id": str(el_ai_plan_id),
+        "bindings": [
+            {
+                "binding_id": item.binding_id,
+                "step_id": item.step_id,
+                "task_id": item.task_id,
+                "step_digest": item.step_digest,
+                "task_description_digest": item.task_description_digest,
+                "required_capabilities": list(item.required_capabilities),
+                "verifies_criteria": list(item.verifies_criteria),
+                "created_at": item.created_at,
+                "expires_at": item.expires_at,
+            }
+            for item in bindings
+        ],
+        "count": len(bindings),
+        "execution_authorized": False,
+        "goal_satisfaction": "not_evaluated",
+    }
+
+
+@router.get("/agent/plans/{plan_id}/evidence")
+def get_telegram_agent_plan_execution_evidence(
+    plan_id: UUID,
+    el_ai_plan_id: UUID,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("tasks:result"))
+    ],
+    response: Response,
+) -> dict[str, object]:
+    """Return server-derived Task evidence without inferring goal completion."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    record, work_order, plan = _load_verified_telegram_plan(plan_id, identity)
+    repository = _tasks_repository()
+    try:
+        bindings = TelegramTaskPlanBindingRepository(get_settings().database_path).list_for_plan(
+            owner_user_id=identity.owner_user_id,
+            telegram_client_id=identity.client_id,
+            hub_plan_id=str(plan_id),
+            el_ai_plan_id=str(el_ai_plan_id),
+            limit=8,
+        )
+        worker = WorkerEngine(repository)
+        bindings_by_step = {item.step_id: item for item in bindings}
+        expected_step_ids = {step.step_id for step in plan.steps}
+        if (
+            len(bindings_by_step) != len(bindings)
+            or not set(bindings_by_step).issubset(expected_step_ids)
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail="Telegram task-plan binding ledger is inconsistent with the persisted plan",
+            )
+        criteria_by_statement = {
+            statement: f"ac_{index:03d}"
+            for index, statement in enumerate(work_order.acceptance_criteria, start=1)
+        }
+        steps: list[dict[str, object]] = []
+        for step in plan.steps:
+            binding = bindings_by_step.get(step.step_id)
+            if binding is None:
+                steps.append({
+                    "step_id": step.step_id,
+                    "binding_status": "unknown",
+                    "reason_code": "task_binding_missing",
+                    "execution_status": "not_observed",
+                })
+                continue
+            criterion_ids = tuple(
+                sorted(criteria_by_statement[item] for item in step.verifies_criteria)
+            )
+            expected_step_digest = TelegramTaskPlanBindingRepository._step_digest(
+                step_id=step.step_id,
+                description=step.description,
+                required_capabilities=tuple(sorted(step.required_capabilities)),
+                verifies_criteria=criterion_ids,
+            )
+            task = repository.get_for_telegram_client(identity.client_id, UUID(binding.task_id))
+            if (
+                binding.owner_user_id != identity.owner_user_id
+                or binding.telegram_client_id != identity.client_id
+                or binding.hub_plan_id != str(plan_id)
+                or binding.el_ai_plan_id != str(el_ai_plan_id)
+                or binding.step_digest != expected_step_digest
+                or binding.required_capabilities != tuple(sorted(step.required_capabilities))
+                or binding.verifies_criteria != criterion_ids
+                or task is None
+                or task.task_type != binding.task_type
+                or hashlib.sha256(task.description.encode("utf-8")).hexdigest()
+                    != binding.task_description_digest
+                or task.description != step.description
+            ):
+                steps.append({
+                    "step_id": step.step_id,
+                    "binding_id": binding.binding_id,
+                    "task_id": binding.task_id,
+                    "binding_status": "conflicting",
+                    "reason_code": "task_binding_integrity_mismatch",
+                    "execution_status": "not_trusted",
+                })
+                continue
+            execution = worker.get_result(task.task_id)
+            if execution is None:
+                steps.append({
+                    "step_id": step.step_id,
+                    "binding_id": binding.binding_id,
+                    "task_id": binding.task_id,
+                    "binding_status": "unknown",
+                    "reason_code": "worker_result_unavailable",
+                    "execution_status": "unknown",
+                    "task_status": task.status.value,
+                    "attempt_count": None,
+                    "result_digest": None,
+                })
+                continue
+            finished_at = execution.get("finished_at")
+            result_value = execution.get("result")
+            error_code = execution.get("error_code")
+            terminal_time_valid = False
+            if isinstance(finished_at, str):
+                try:
+                    parsed_finished = datetime.fromisoformat(finished_at)
+                    terminal_time_valid = (
+                        parsed_finished.tzinfo is not None
+                        and parsed_finished.utcoffset() is not None
+                    )
+                except ValueError:
+                    terminal_time_valid = False
+            if (
+                task.status is TaskStatus.SUCCEEDED
+                and result_value is not None
+                and terminal_time_valid
+            ):
+                execution_status = "succeeded"
+                reason_code = "worker_result_verified"
+            elif task.status in {TaskStatus.FAILED, TaskStatus.CANCELLED, TaskStatus.REJECTED} and (
+                isinstance(error_code, str) and terminal_time_valid
+            ):
+                execution_status = "failed"
+                reason_code = "worker_failure_verified"
+            else:
+                execution_status = "unknown"
+                reason_code = "worker_execution_not_terminal_or_incomplete"
+            digest_payload = {
+                "task_id": str(task.task_id),
+                "task_type": task.task_type,
+                "task_description_digest": binding.task_description_digest,
+                "task_status": task.status.value,
+                "result": result_value,
+                "error_code": error_code,
+                "attempt_count": execution.get("attempt_count"),
+                "finished_at": finished_at,
+            }
+            try:
+                canonical = json.dumps(
+                    digest_payload,
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    allow_nan=False,
+                ).encode("utf-8")
+            except (TypeError, ValueError):
+                execution_status = "unknown"
+                reason_code = "worker_result_not_canonical_json"
+                canonical = None
+            steps.append({
+                "step_id": step.step_id,
+                "binding_id": binding.binding_id,
+                "task_id": binding.task_id,
+                "binding_status": "verified",
+                "reason_code": reason_code,
+                "execution_status": execution_status,
+                "task_status": task.status.value,
+                "attempt_count": execution.get("attempt_count"),
+                "task_type": task.task_type,
+                "task_description_digest": binding.task_description_digest,
+                "result_digest": (
+                    hashlib.sha256(canonical).hexdigest()
+                    if canonical is not None
+                    and execution_status in {"succeeded", "failed"} else None
+                ),
+                "verifies_criteria": list(binding.verifies_criteria),
+                "finished_at": finished_at if terminal_time_valid else None,
+            })
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Telegram task execution evidence storage is unavailable",
+        ) from exc
+
+    AuditLogger(repository).record(
+        event_type="telegram.agent_plan_execution_evidence_evaluated",
+        outcome="read_only",
+        subject_type="agent_work_order_plan",
+        subject_id=str(plan_id),
+        actor_type="telegram_client",
+        actor_id=identity.client_id,
+        metadata={
+            "el_ai_plan_id": str(el_ai_plan_id),
+            "step_count": len(steps),
+            "verified_binding_count": sum(item.get("binding_status") == "verified" for item in steps),
+            "execution_succeeded_count": sum(
+                item.get("execution_status") == "succeeded" for item in steps
+            ),
+            "goal_satisfaction": "not_evaluated",
+        },
+    )
+    return {
+        "contract_version": "telegram_task_execution_evidence.v1",
+        "hub_plan_id": str(plan_id),
+        "hub_plan_digest": record.plan_digest,
+        "el_ai_plan_id": str(el_ai_plan_id),
+        "steps": steps,
+        "count": len(steps),
+        "goal_satisfaction": "not_evaluated",
+        "read_only": True,
+        "execution_started": False,
+        "permissions_changed": False,
     }
 
 
