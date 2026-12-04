@@ -10,6 +10,9 @@ authors = [{ name = "MR_SIAVASH_IR_BOT" }]
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.115,<1.0",
+  # FastAPI 0.165.1's native telemetry still uses OpenTelemetry's pre-1.46 get_logger signature.
+  # Keep the API on the latest compatible 1.45.x patch until FastAPI updates for OpenTelemetry 1.46+.
+  "opentelemetry-api>=1.45.3,<1.46",
   "uvicorn[standard]>=0.30,<1.0",
   "pydantic>=2.8,<3.0",
   "pydantic-settings>=2.4,<3.0",
