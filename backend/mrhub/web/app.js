@@ -315,6 +315,7 @@
     { value: "tasks:manage", label: "تکمیل یا لغو فهرست کارهای شخصی" },
     { value: "memory:search", label: "جست‌وجو و مشاهدهٔ حافظهٔ خصوصی" },
     { value: "memory:write", label: "تأیید صریح یک یادداشت حافظه" },
+    { value: "context:assemble", label: "گردآوری شواهد حافظه و دانش خصوصی" },
     { value: "video:read", label: "مشاهدهٔ Providerها، Draftها، تاریخچه و وضعیت ویدئو" },
     { value: "video:analyze", label: "ثبت تحلیل محلی مرز صحنه‌ها با FFmpeg" },
     { value: "video:render", label: "ثبت رندر محلی FFmpeg از Timeline آماده‌شده" },
