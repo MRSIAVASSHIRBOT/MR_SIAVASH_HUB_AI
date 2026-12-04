@@ -1,5 +1,6 @@
 from pathlib import Path
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 from fastapi import HTTPException, Response
@@ -121,3 +122,25 @@ def test_context_assembly_rejects_invalid_query_without_leaking_details(monkeypa
     assert error.value.status_code == 422
     assert error.value.detail == "Invalid context query or filters"
     assert "private query details" not in str(error.value)
+
+
+def test_context_scope_is_accepted_by_pairing_and_owner_scope_updates():
+    all_scopes = sorted(TelegramPairingRepository.ALLOWED_SCOPES)
+    assert "context:assemble" in all_scopes
+    assert len(all_scopes) == 14
+
+    pairing = telegram_routes.PairingChallengeRequest(
+        telegram_user_id=123456,
+        client_id=uuid4(),
+        label="EL_AI",
+        scopes=all_scopes,
+    )
+    update = telegram_routes.ClientScopesUpdateRequest(scopes=all_scopes)
+
+    assert pairing.scopes == all_scopes
+    assert update.scopes == all_scopes
+    assert telegram_routes.PairingChallengeRequest(
+        telegram_user_id=123456,
+        client_id=uuid4(),
+        label="EL_AI",
+    ).scopes == ["status:read"]
