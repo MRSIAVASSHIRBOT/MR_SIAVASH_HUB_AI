@@ -23,6 +23,7 @@ from mrhub.jobs.engine import JobEngine
 from mrhub.jobs.leases import LeaseError, LeaseManager, WorkerLease
 from mrhub.jobs.recovery import ResumeDecision, StepAttempt, WorkflowRecoveryRepository
 from mrhub.security.audit import AuditLogger
+from mrhub.security.autonomy import autonomy_assessment_for_verified_workflow_snapshot
 from mrhub.tools.registry import ReplaySafety, ToolLifecycleEvent
 
 
@@ -51,6 +52,8 @@ class AgentWorkflowRunner:
         attempt_number: int | None = None,
         tool_name: str | None = None,
         reason_code: str | None = None,
+        input_digest: str | None = None,
+        output_digest: str | None = None,
     ) -> None:
         """Persist safe execution metadata without allowing telemetry to affect work."""
         metadata: dict[str, object] = {
@@ -68,6 +71,10 @@ class AgentWorkflowRunner:
             metadata["tool_name"] = tool_name
         if reason_code is not None:
             metadata["reason_code"] = reason_code[:160]
+        if input_digest is not None:
+            metadata["input_digest"] = input_digest
+        if output_digest is not None:
+            metadata["output_digest"] = output_digest
         try:
             AuditLogger(self.repository).record(
                 event_type=event_type,
@@ -561,6 +568,8 @@ class AgentWorkflowRunner:
                     attempt_number=attempt.attempt_number,
                     tool_name=event.tool_name,
                     reason_code=event.reason_code,
+                    input_digest=event.input_digest,
+                    output_digest=event.output_digest,
                 )
 
             def should_cancel() -> bool:
@@ -689,8 +698,17 @@ class AgentWorkflowRunner:
                 heartbeat.join(timeout=max(1.0, self.lease_seconds))
                 self.lease_manager.release(lease)
 
+        workflow_snapshot = self.recovery.get_run(
+            workflow_id, owner_user_id=owner_user_id
+        )
+        autonomy = autonomy_assessment_for_verified_workflow_snapshot(
+            workflow_snapshot,
+            expected_workflow_id=str(workflow_id),
+            owner_user_id=owner_user_id,
+        )
         return {
-            "workflow": self.recovery.get_run(workflow_id, owner_user_id=owner_user_id),
+            "workflow": workflow_snapshot,
+            "autonomy": autonomy.model_dump(mode="json"),
             "execution": {
                 "execution_completed": execution["execution_completed"],
                 "model_inference_started": execution["model_inference_started"],
@@ -1028,11 +1046,13 @@ class AgentWorkflowRunner:
                         trace_id=trace_id,
                         event_type=f"agent.workflow.tool.{event.stage.value}",
                         outcome=event.stage.value,
-                        step_id=attempt.step_key,
+                        step_id=attempt.step_id,
                         attempt_id=attempt.attempt_id,
                         attempt_number=attempt.attempt_number,
                         tool_name=event.tool_name,
                         reason_code=event.reason_code,
+                        input_digest=event.input_digest,
+                        output_digest=event.output_digest,
                     )
 
                 execution = self.core.execute(
