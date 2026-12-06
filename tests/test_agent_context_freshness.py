@@ -17,7 +17,7 @@ class StaleKnowledge:
             "source_ref": "local-note:review",
             "trust_classification": "user_reviewed",
             "freshness_status": "stale",
-            "freshness_checked_at": "2026-11-02T00:00:00+00:00",
+            "freshness_checked_at": "2026-12-01T00:00:00+00:00",
             "document_hash": "a" * 64,
             "chunk_hash": "b" * 64,
             "content": "An evidence passage with a stale status.",
@@ -38,7 +38,7 @@ def test_context_preserves_stale_metadata_and_keeps_evidence_untrusted():
 
     passage = result["passages"][0]
     assert passage["freshness_status"] == "stale"
-    assert passage["freshness_checked_at"] == "2026-11-02T00:00:00+00:00"
+    assert passage["freshness_checked_at"] == "2026-12-01T00:00:00+00:00"
     assert passage["freshness_is_automatically_verified"] is False
     assert passage["content_is_untrusted_data"] is True
 
@@ -52,7 +52,7 @@ class MixedFreshnessKnowledge:
                 "source_ref": "local-note:stale",
                 "trust_classification": "user_supplied",
                 "freshness_status": "stale",
-                "freshness_checked_at": "2026-11-02T00:00:00+00:00",
+                "freshness_checked_at": "2026-12-01T00:00:00+00:00",
                 "document_hash": "a" * 64,
                 "chunk_hash": "b" * 64,
                 "content": "stale evidence",
@@ -72,7 +72,7 @@ class MixedFreshnessKnowledge:
                 "source_ref": "local-note:current",
                 "trust_classification": "user_supplied",
                 "freshness_status": "owner_reviewed_current",
-                "freshness_checked_at": "2026-11-02T00:00:00+00:00",
+                "freshness_checked_at": "2026-12-01T00:00:00+00:00",
                 "document_hash": "e" * 64,
                 "chunk_hash": "f" * 64,
                 "content": "owner-reviewed evidence",
@@ -152,7 +152,7 @@ class ManyStaleThenCurrentKnowledge:
                 "source_ref": f"local-note:stale-{index}",
                 "trust_classification": "user_supplied",
                 "freshness_status": "stale",
-                "freshness_checked_at": "2026-11-02T00:00:00+00:00",
+                "freshness_checked_at": "2026-12-01T00:00:00+00:00",
                 "document_hash": "a" * 64,
                 "chunk_hash": "b" * 64,
                 "content": "stale result",
@@ -162,7 +162,7 @@ class ManyStaleThenCurrentKnowledge:
             "source_ref": "local-note:current",
             "trust_classification": "user_supplied",
             "freshness_status": "owner_reviewed_current",
-            "freshness_checked_at": "2026-11-02T00:00:00+00:00",
+            "freshness_checked_at": "2026-12-01T00:00:00+00:00",
             "document_hash": "c" * 64,
             "chunk_hash": "d" * 64,
             "content": "current result after stale candidates",
@@ -234,7 +234,7 @@ class AtCandidateLimitKnowledge:
                 "source_ref": f"local-note:stale-{index}",
                 "trust_classification": "user_supplied",
                 "freshness_status": "stale",
-                "freshness_checked_at": "2026-11-02T00:00:00+00:00",
+                "freshness_checked_at": "2026-12-01T00:00:00+00:00",
                 "document_hash": "a" * 64,
                 "chunk_hash": "b" * 64,
                 "content": "stale candidate",
