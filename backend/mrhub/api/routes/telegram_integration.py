@@ -391,8 +391,8 @@ class TelegramAgentRunRequest(BaseModel):
 
     goal: str = Field(min_length=1, max_length=1_000)
     context_query: str | None = Field(default=None, min_length=1, max_length=200)
-    include_memory: bool = True
-    include_knowledge: bool = True
+    include_memory: bool = False
+    include_knowledge: bool = False
     knowledge_freshness_policy: Literal[
         "include_all", "owner_reviewed_current_only"
     ] = "include_all"
@@ -986,6 +986,13 @@ def run_telegram_agent(
     if not isinstance(registry, AgentRegistry) or not registry.frozen:
         raise HTTPException(status_code=503, detail="Agent registry is not ready")
 
+    context_requested = payload.include_memory or payload.include_knowledge
+    if context_requested and "context:assemble" not in identity.scopes:
+        raise HTTPException(
+            status_code=403,
+            detail="Private memory and knowledge context requires the separate context:assemble scope",
+        )
+
     model_router = build_model_router(
         provider_mode="local",
         include_stub=False,
@@ -1003,13 +1010,18 @@ def run_telegram_agent(
 
     query = (payload.context_query or payload.goal)[:200]
     try:
-        context = AgentContextAssembler(settings.database_path).assemble(
-            identity.owner_user_id,
-            query=query,
-            include_memory=payload.include_memory,
-            include_knowledge=payload.include_knowledge,
-            knowledge_freshness_policy=payload.knowledge_freshness_policy,
-        )
+        if context_requested:
+            context = AgentContextAssembler(settings.database_path).assemble(
+                identity.owner_user_id,
+                query=query,
+                include_memory=payload.include_memory,
+                include_knowledge=payload.include_knowledge,
+                knowledge_freshness_policy=payload.knowledge_freshness_policy,
+            )
+        else:
+            # Do not touch the private context store when the client has not
+            # explicitly requested it under the separate context:assemble scope.
+            context = {"passages": [], "passage_count": 0}
         evidence = json.dumps(
             context["passages"],
             ensure_ascii=False,
