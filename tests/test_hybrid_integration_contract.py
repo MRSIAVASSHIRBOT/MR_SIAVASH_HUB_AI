@@ -21,7 +21,7 @@ def test_hybrid_contract_declares_supported_version_and_owners():
     contract = _contract()
 
     assert contract["contract_id"] == "mr-siavash-hybrid-integration"
-    assert contract["contract_version"] == "1.1.0"
+    assert contract["contract_version"] == "1.2.0"
     assert contract["owners"] == {
         "hub": "private-state-policy-and-agent-control-plane",
         "el_ai": "telegram-transport-identity-and-command-routing",
@@ -389,3 +389,17 @@ def test_x8_security_contract_matches_fail_closed_hub_policy():
     assert secrets["plaintext_fallback"] is False
     assert secrets["encrypted_file_key_source"] == "explicit_secret_manager_environment_injection"
     assert secrets["encrypted_file_requires_posix_host"] is True
+
+
+def test_telegram_model_catalog_is_read_only_and_explicitly_scoped():
+    contract = _contract()["hub_telegram"]
+    endpoint = next(
+        item for item in contract["endpoints"]
+        if item["path"] == "/integrations/telegram/models"
+    )
+    assert endpoint["method"] == "GET"
+    assert endpoint["auth_mode"] == "paired_bearer"
+    assert endpoint["required_scope"] == "models:read"
+    assert "does not" in endpoint["purpose"]
+    assert "models:read" in contract["scopes"]
+    assert "models:read" not in contract["default_scopes"]
