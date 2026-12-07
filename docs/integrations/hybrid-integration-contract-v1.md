@@ -49,7 +49,7 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 
 ### Bounded operations
 
-- `GET /integrations/telegram/models` requires the independent opt-in `models:read` scope; returns at most 50 configured descriptors with provider/model IDs, declared capabilities, local/remote classification, priority and configured availability. The response is private and non-cacheable; it contains no credentials and performs no health probes, model selection or inference.
+- GET `/integrations/telegram/models` requires the independent opt-in `models:read` scope; returns at most 50 configured descriptors with provider/model IDs, declared capabilities, local/remote classification, priority and configured availability. The response is private and non-cacheable; it contains no credentials and performs no health probes, model selection or inference.
 
 - Task listing: 1–50 records per page; cursor maximum 512 characters.
 - Task history: 1–50 events per page; cursor maximum 512 characters.
