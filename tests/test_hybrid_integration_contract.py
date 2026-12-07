@@ -409,7 +409,7 @@ def test_hybrid_contract_document_matches_manifest_version_and_model_scope():
     document = CONTRACT_DOC_PATH.read_text(encoding="utf-8")
     contract = _contract()
 
-    assert f"**Version:** \`{contract['contract_version']}\`" in document
-    assert "| \`models:read\` |" in document
-    assert "GET \`/integrations/telegram/models\`" in document
+    assert f"**Version:** `{contract['contract_version']}`" in document
+    assert "| `models:read` |" in document
+    assert "GET `/integrations/telegram/models`" in document
     assert "\\n" not in document
