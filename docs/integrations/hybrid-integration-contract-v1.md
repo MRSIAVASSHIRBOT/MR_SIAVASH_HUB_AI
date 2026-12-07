@@ -1,7 +1,7 @@
 # Hybrid Integration Contract v1
 
 **Contract ID:** `mr-siavash-hybrid-integration`  
-**Version:** `1.0.0`  
+**Version:** `1.2.0`  
 **Canonical manifest:** [`contracts/hybrid/v1/manifest.json`](../../contracts/hybrid/v1/manifest.json)  
 **Status:** Approved baseline; describes implemented interfaces only.
 
@@ -32,7 +32,9 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 
 | Scope | Permitted capability |
 |---|---|
+| `models:read` | Read the bounded configured model/provider catalogue only; no health checks, model selection, inference or tool/task authority |
 | `status:read` | Read paired client status |
+| `tools:read` | Read the non-secret registered tool catalogue; does not authorize or invoke tools |
 | `tasks:read` | Read own tasks and cursor-paginated task event history |
 | `tasks:result` | Read own bounded terminal task result |
 | `tasks:create` | Submit tasks subject to Hub policy and idempotency; generate a bounded 2–8 step AI plan preview that creates or executes no task until the separate submission flow |
@@ -41,6 +43,8 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 | `context:assemble` | Retrieve bounded owner-private memory and knowledge evidence through the paired API; results are untrusted evidence only, not instructions or execution authority |\n| `video:read` | Read the non-secret provider catalog, own bounded generation/render history, up to five storyboard-draft summaries, individual generation/render status, and verified private MP4 downloads |\n| `video:render` | Submit a saved owner-owned renderer-compatible draft to the deterministic local FFmpeg queue |\n| `video:cancel` | Cancel own local FFmpeg renders or prepared/queued provider generations before provider submission |
 
 ### Bounded operations
+
+- Model catalogue: requires the independent opt-in `models:read` scope; returns at most 50 configured descriptors with provider/model IDs, declared capabilities, local/remote classification, priority and configured availability. The response is private and non-cacheable; it contains no credentials and performs no health probes, model selection or inference.
 
 - Task listing: 1–50 records per page; cursor maximum 512 characters.
 - Task history: 1–50 events per page; cursor maximum 512 characters.
