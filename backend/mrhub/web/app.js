@@ -308,6 +308,8 @@
 
   const TELEGRAM_SCOPE_OPTIONS = [
     { value: "status:read", label: "مشاهدهٔ وضعیت Hub" },
+    { value: "agents:read", label: "مشاهدهٔ فهرست متخصصان Agent (بدون اجرا)" },
+    { value: "agents:run", label: "اجرای محدود Agent محلی (فقط ابزار text.echo)" },
     { value: "models:read", label: "مشاهدهٔ کاتالوگ مدل‌ها و ارائه‌دهندگان (بدون اجرا)" },
     { value: "tools:read", label: "مشاهدهٔ کاتالوگ ابزارها (بدون اجرا)" },
     { value: "tasks:read", label: "مشاهدهٔ وضعیت و تاریخچهٔ وظایف" },
