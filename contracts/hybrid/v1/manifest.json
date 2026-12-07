@@ -236,6 +236,13 @@
       },
       {
         "method": "POST",
+        "path": "/integrations/telegram/agent/work-orders/analyze",
+        "auth_mode": "paired_bearer",
+        "required_scope": "tasks:create",
+        "purpose": "Return a bounded deterministic advisory goal preflight for a paired Telegram client; invokes no model, creates no tasks, executes no tools, changes no permissions, and records only non-sensitive analysis metadata."
+      },
+      {
+        "method": "POST",
         "path": "/integrations/telegram/clients/{client_id}/revoke",
         "auth_mode": "hub_owner_session",
         "required_scope": null,
