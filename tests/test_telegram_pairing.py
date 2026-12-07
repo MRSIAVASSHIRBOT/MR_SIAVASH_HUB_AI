@@ -2347,6 +2347,6 @@ def test_agent_registry_and_run_http_scopes_are_independent_and_private_context_
         headers=_bot_headers(run_tokens, 987654321),
     )
     assert denied_context.status_code == 403
-    assert "context:assemble" in denied_context.json()["detail"]
+    assert denied_context.json()["detail"] == "The requested operation is not permitted."
     assert captured["context_accesses"] == 0
     get_settings.cache_clear()
