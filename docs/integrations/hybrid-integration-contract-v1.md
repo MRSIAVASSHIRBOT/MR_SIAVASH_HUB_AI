@@ -1,7 +1,7 @@
 # Hybrid Integration Contract v1
 
 **Contract ID:** `mr-siavash-hybrid-integration`  
-**Version:** `1.2.0`  
+**Version:** `1.3.0`  
 **Canonical manifest:** [`contracts/hybrid/v1/manifest.json`](../../contracts/hybrid/v1/manifest.json)  
 **Status:** Approved baseline; describes implemented interfaces only.
 
@@ -26,12 +26,14 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 - Authenticated client calls send `Authorization: Bearer <scoped_access_token>` and `X-Telegram-User-Id`.
 - Default pairing scope is `status:read`; additional scopes must be explicitly granted. The independent `context:assemble` scope is opt-in and is not implied by either memory scope.
 - The authenticated owner can replace scopes on an active paired client through `PUT /integrations/telegram/clients/{client_id}/scopes`; the update is audited and applies to the next request. `memory:write` is never granted by default and is required only for the explicit one-entry approval endpoint. Revoked or foreign clients cannot be updated.
-- The Hub remains authoritative for client ownership, scope enforcement, task ownership, policy evaluation, and revocation.
+- The Hub remains authoritative for client ownership, scope enforcement, task ownership, policy evaluation, and revocation. `agents:read` and `agents:run` are independent opt-in scopes and are not included in the default grant; neither implies `tools:read`, task permissions, device permissions or publishing authority.
 - EL_AI stores credentials in the operating-system credential store and must not place credentials in URLs, logs, source control, or browser storage.
 
 ### Scope map
 
 | Scope | Permitted capability |
+| `agents:read` | Read the frozen, server-defined specialist catalogue and profile digests; no prompt/instruction disclosure or execution authorization |
+| `agents:run` | Execute a bounded local-only specialist run (maximum 3 turns, 30 seconds, 1,536 output tokens) with only `text.echo`; no external side effects or general tool/task/device authority |
 |---|---|
 | `models:read` | Read the bounded configured model/provider catalogue only; no health checks, model selection, inference or tool/task authority |
 | `status:read` | Read paired client status |
@@ -122,3 +124,12 @@ The machine-readable `security_model` block in the v1 manifest records the imple
 - Hub credentials must not appear in URLs or logs. EL_AI uses an explicitly trusted OS keyring or an AES-256-GCM encrypted file with a secret-manager-injected key; plaintext fallback is disabled.
 
 This is a contract and regression-test slice for X8, not a full ecosystem security certification. Consumer-side alignment in EL_AI and the public Website, live secret-store verification, and the complete security acceptance matrix remain separate Definition-of-Done requirements. EL_IR_BOT is outside the active portfolio and is not a contract consumer.
+
+## Agent registry and bounded execution (E7)
+
+- `GET /integrations/telegram/agents` requires `agents:read`. It returns only the frozen registry's reviewed names, versions, descriptions, allowlisted tool names, maximum turns and profile digests. Internal specialist instructions are never serialized.
+- `POST /integrations/telegram/agents/run` requires the separate `agents:run` scope. The first paired-client implementation is local-only, bounded to 3 turns, 30 seconds, 1,536 total output tokens and one tool call.
+- The paired route gives the orchestrator a registry containing only `text.echo`, a pure formatting helper with no external side effect. It does not expose the owner's general ToolRegistry, device tools, network tools, task creation, publishing, file access or arbitrary tool invocation.
+- The run uses owner-scoped HUB memory/knowledge retrieval as untrusted evidence. The response includes source metadata but omits prompt traces, raw context passages and tool payloads. Audit records include only operation metadata and the paired client identity; the goal and retrieved content are not recorded.
+- Local inference is required. There is no remote-provider fallback or implicit paid-provider selection on this route. Missing local inference fails closed.
+- The owner must explicitly grant `agents:read` and/or `agents:run` through the authenticated HUB control plane. Existing paired clients do not inherit either scope automatically.
