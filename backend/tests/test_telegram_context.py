@@ -163,6 +163,9 @@ def test_agent_scopes_are_independent_and_not_defaulted():
 def test_agent_run_request_is_strictly_bounded():
     with pytest.raises(ValidationError):
         telegram_routes.TelegramAgentRunRequest(goal="x" * 1001)
+    defaults = telegram_routes.TelegramAgentRunRequest(goal="review")
+    assert defaults.include_memory is False
+    assert defaults.include_knowledge is False
     with pytest.raises(ValidationError):
         telegram_routes.TelegramAgentRunRequest(
             goal="review", max_runtime_seconds=31
@@ -293,12 +296,14 @@ def test_agent_run_uses_only_local_inference_and_text_echo(monkeypatch, tmp_path
         client_id=str(uuid4()),
         telegram_user_id=123456,
         label="EL_AI",
-        scopes=frozenset({"agents:run"}),
+        scopes=frozenset({"agents:run", "context:assemble"}),
     )
 
     result = telegram_routes.run_telegram_agent(
         telegram_routes.TelegramAgentRunRequest(
             goal="بررسی معماری",
+            include_memory=True,
+            include_knowledge=True,
             max_turns=2,
             max_runtime_seconds=12,
         ),
@@ -325,6 +330,52 @@ def test_agent_run_uses_only_local_inference_and_text_echo(monkeypatch, tmp_path
     assert captured["audit"][0]["actor_type"] == "telegram_client"
     assert captured["audit"][0]["actor_id"] == identity.client_id
     assert "بررسی معماری" not in str(captured["audit"][0]["metadata"])
+
+
+
+def test_agent_run_requires_context_scope_before_provider_selection_or_retrieval(
+    monkeypatch, tmp_path
+):
+    from mrhub.agents.registry import build_default_agent_registry
+    from mrhub.integrations.telegram_pairing import TelegramClientIdentity
+
+    monkeypatch.setattr(
+        telegram_routes,
+        "get_settings",
+        lambda: SimpleNamespace(database_path=tmp_path / "hub.db"),
+    )
+    monkeypatch.setattr(
+        telegram_routes,
+        "build_model_router",
+        lambda **_kwargs: pytest.fail("Scope denial must happen before provider selection"),
+    )
+    request = SimpleNamespace(
+        app=SimpleNamespace(
+            state=SimpleNamespace(agent_registry=build_default_agent_registry())
+        )
+    )
+    identity = TelegramClientIdentity(
+        owner_user_id="owner-private",
+        client_id=str(uuid4()),
+        telegram_user_id=123456,
+        label="EL_AI",
+        scopes=frozenset({"agents:run"}),
+    )
+
+    with pytest.raises(HTTPException) as error:
+        telegram_routes.run_telegram_agent(
+            telegram_routes.TelegramAgentRunRequest(
+                goal="review",
+                include_memory=True,
+                include_knowledge=False,
+            ),
+            identity,
+            request,
+            Response(),
+        )
+
+    assert error.value.status_code == 403
+    assert "context:assemble" in error.value.detail
 
 
 def test_agent_run_fails_closed_when_local_inference_is_unavailable(monkeypatch):
