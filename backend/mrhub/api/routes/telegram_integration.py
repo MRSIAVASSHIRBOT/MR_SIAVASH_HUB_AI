@@ -22,7 +22,7 @@ from starlette.background import BackgroundTask
 
 from mrhub.agents.awi_planner import ExecutionPlan, PlanningError, generate_execution_plan
 from mrhub.agents.context import AgentContextAssembler
-from mrhub.agents.orchestrator import AgentLoopRequest, AgentOrchestrator, MAX_TOTAL_OUTPUT_TOKENS
+from mrhub.agents.orchestrator import AgentLoopRequest, AgentOrchestrator
 from mrhub.agents.registry import AgentRegistry
 from mrhub.agents.goal_analysis import analyze_goal
 from mrhub.agents.gpi import WorkOrderGenerationError, derive_server_risk_class, generate_work_order
@@ -125,7 +125,7 @@ class PairingChallengeRequest(BaseModel):
 
 
 class ClientScopesUpdateRequest(BaseModel):
-    scopes: list[TelegramScope] = Field(min_length=1, max_length=15)
+    scopes: list[TelegramScope] = Field(min_length=1, max_length=MAX_TELEGRAM_SCOPES)
 
 
 class PairingChallengeResponse(BaseModel):
@@ -1027,7 +1027,6 @@ def run_telegram_agent(
     try:
         safe_tools = build_tool_registry(
             correlation_id=str(run_id),
-            owner_user_id=identity.owner_user_id,
         ).scoped({"text.echo"})
     except LookupError as exc:
         raise HTTPException(status_code=503, detail="The bounded Agent tool profile is unavailable") from exc
