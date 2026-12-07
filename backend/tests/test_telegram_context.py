@@ -127,7 +127,8 @@ def test_context_assembly_rejects_invalid_query_without_leaking_details(monkeypa
 def test_context_scope_is_accepted_by_pairing_and_owner_scope_updates():
     all_scopes = sorted(TelegramPairingRepository.ALLOWED_SCOPES)
     assert "context:assemble" in all_scopes
-    assert len(all_scopes) == 14
+    assert "models:read" in all_scopes
+    assert len(all_scopes) == 15
 
     pairing = telegram_routes.PairingChallengeRequest(
         telegram_user_id=123456,
