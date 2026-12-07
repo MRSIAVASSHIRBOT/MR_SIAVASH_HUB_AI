@@ -22,10 +22,10 @@ from starlette.background import BackgroundTask
 
 from mrhub.agents.awi_planner import ExecutionPlan, PlanningError, generate_execution_plan
 from mrhub.agents.context import AgentContextAssembler
-from mrhub.agents.orchestrator import AgentLoopRequest, AgentOrchestrator
-from mrhub.agents.registry import AgentRegistry
 from mrhub.agents.goal_analysis import analyze_goal
 from mrhub.agents.gpi import WorkOrderGenerationError, derive_server_risk_class, generate_work_order
+from mrhub.agents.orchestrator import AgentLoopRequest, AgentOrchestrator
+from mrhub.agents.registry import AgentRegistry
 from mrhub.agents.plan_repository import AgentWorkOrderPlanError, AgentWorkOrderPlanRepository
 from mrhub.agents.telegram_task_plan_bindings import (
     TelegramTaskPlanBindingConflict,
@@ -391,8 +391,8 @@ class TelegramAgentRunRequest(BaseModel):
 
     goal: str = Field(min_length=1, max_length=1_000)
     context_query: str | None = Field(default=None, min_length=1, max_length=200)
-    include_memory: bool = False
-    include_knowledge: bool = False
+    include_memory: bool = Field(default=False, strict=True)
+    include_knowledge: bool = Field(default=False, strict=True)
     knowledge_freshness_policy: Literal[
         "include_all", "owner_reviewed_current_only"
     ] = "include_all"
