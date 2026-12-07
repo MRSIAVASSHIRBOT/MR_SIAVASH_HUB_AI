@@ -21,7 +21,7 @@ def test_hybrid_contract_declares_supported_version_and_owners():
     contract = _contract()
 
     assert contract["contract_id"] == "mr-siavash-hybrid-integration"
-    assert contract["contract_version"] == "1.2.0"
+    assert contract["contract_version"] == "1.3.0"
     assert contract["owners"] == {
         "hub": "private-state-policy-and-agent-control-plane",
         "el_ai": "telegram-transport-identity-and-command-routing",
