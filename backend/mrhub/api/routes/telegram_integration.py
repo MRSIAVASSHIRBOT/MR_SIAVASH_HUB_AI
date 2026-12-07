@@ -93,6 +93,7 @@ router = APIRouter(prefix="/integrations/telegram", tags=["telegram-integration"
 TelegramScope = Literal[
     "status:read",
     "tools:read",
+    "models:read",
     "tasks:read",
     "tasks:result",
     "tasks:create",
@@ -114,11 +115,11 @@ class PairingChallengeRequest(BaseModel):
     telegram_user_id: int = Field(gt=0)
     client_id: UUID
     label: str = Field(min_length=1, max_length=64)
-    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=14)
+    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=15)
 
 
 class ClientScopesUpdateRequest(BaseModel):
-    scopes: list[TelegramScope] = Field(min_length=1, max_length=14)
+    scopes: list[TelegramScope] = Field(min_length=1, max_length=15)
 
 
 class PairingChallengeResponse(BaseModel):
@@ -313,6 +314,43 @@ class TelegramToolCatalogResponse(BaseModel):
     tools: list[TelegramToolCatalogItem] = Field(max_length=50)
     count: int = Field(ge=0, le=50)
     execution_authorized: Literal[False]
+
+
+class TelegramModelCapability(BaseModel):
+    """Non-secret model capability flags."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    text: bool
+    vision: bool
+    audio: bool
+    tool_calling: bool
+
+
+class TelegramModelCatalogItem(BaseModel):
+    """Read-only model descriptor; contains no provider credentials or health probe data."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    provider: str = Field(min_length=1, max_length=64)
+    model: str = Field(min_length=1, max_length=128)
+    capabilities: TelegramModelCapability
+    local: bool
+    priority: int
+    declared_available: bool
+
+
+class TelegramModelCatalogResponse(BaseModel):
+    """Read-only list of configured model descriptors, never an inference operation."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    contract_version: Literal["telegram_model_catalog.v1"]
+    models: list[TelegramModelCatalogItem] = Field(max_length=50)
+    count: int = Field(ge=0, le=50)
+    health_probes_performed: Literal[False]
+    inference_started: Literal[False]
+    selection_changed: Literal[False]
 
 
 class TelegramMemoryCreateRequest(BaseModel):
@@ -754,6 +792,49 @@ def list_telegram_tools(
         tools=items,
         count=len(items),
         execution_authorized=False,
+    )
+
+
+@router.get("/models", response_model=TelegramModelCatalogResponse)
+def list_telegram_models(
+    response: Response,
+    _identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("models:read"))
+    ],
+) -> TelegramModelCatalogResponse:
+    """List configured model descriptors without probing, selecting or generating."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    catalog = build_model_router(include_stub=False).registry.catalog()
+    if len(catalog) > 50:
+        raise HTTPException(
+            status_code=503,
+            detail="Model catalog exceeds the supported response limit",
+        )
+    items = [
+        TelegramModelCatalogItem(
+            provider=item.provider,
+            model=item.model,
+            capabilities=TelegramModelCapability(
+                text=item.capability.text,
+                vision=item.capability.vision,
+                audio=item.capability.audio,
+                tool_calling=item.capability.tool_calling,
+            ),
+            local=item.local,
+            priority=item.priority,
+            declared_available=item.available,
+        )
+        for item in catalog
+    ]
+    return TelegramModelCatalogResponse(
+        contract_version="telegram_model_catalog.v1",
+        models=items,
+        count=len(items),
+        health_probes_performed=False,
+        inference_started=False,
+        selection_changed=False,
     )
 
 
