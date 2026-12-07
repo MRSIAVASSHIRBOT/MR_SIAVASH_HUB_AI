@@ -30,6 +30,7 @@ class TelegramPairingRepository:
     ALLOWED_SCOPES = frozenset({
         "status:read",
         "tools:read",
+        "models:read",
         "tasks:read",
         "tasks:result",
         "tasks:create",
