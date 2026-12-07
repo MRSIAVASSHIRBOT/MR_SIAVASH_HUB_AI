@@ -941,8 +941,17 @@ def list_telegram_agents(
         raise HTTPException(status_code=503, detail="Agent registry is not ready")
     manifest = registry.manifest()
     agents = manifest.get("agents")
-    if not isinstance(agents, list) or len(agents) > 20:
-        raise HTTPException(status_code=503, detail="Agent registry exceeds the supported response limit")
+    if (
+        manifest.get("schema_version") != "agent_registry_manifest.v1"
+        or manifest.get("registry_frozen") is not True
+        or manifest.get("registry_mutable") is not False
+        or manifest.get("instructions_exposed") is not False
+        or manifest.get("runtime_registration_enabled") is not False
+        or manifest.get("execution_authorized") is not False
+        or not isinstance(agents, list)
+        or len(agents) > 20
+    ):
+        raise HTTPException(status_code=503, detail="Agent registry manifest violates its read-only contract")
     descriptors = [
         TelegramAgentCatalogItem.model_validate(item)
         for item in agents
