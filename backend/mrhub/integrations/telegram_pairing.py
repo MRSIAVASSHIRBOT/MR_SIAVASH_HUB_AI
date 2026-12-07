@@ -31,6 +31,8 @@ class TelegramPairingRepository:
         "status:read",
         "tools:read",
         "models:read",
+        "agents:read",
+        "agents:run",
         "tasks:read",
         "tasks:result",
         "tasks:create",
