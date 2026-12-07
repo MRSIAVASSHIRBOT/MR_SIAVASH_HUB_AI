@@ -2133,3 +2133,101 @@ def test_telegram_goal_preflight_requires_tasks_create_scope_and_strict_input(
     )
     assert extra.status_code == 422
     get_settings.cache_clear()
+
+
+
+def test_telegram_model_catalog_requires_independent_scope_and_never_selects_or_generates(
+    tmp_path, monkeypatch
+):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    default_payload, default_challenge = _create_pairing(client)
+    default_tokens = _exchange(client, default_payload, default_challenge).json()
+
+    denied = client.get(
+        "/integrations/telegram/models",
+        headers=_bot_headers(default_tokens),
+    )
+    assert denied.status_code == 403
+
+    descriptor = ModelDescriptor(
+        provider="test-local",
+        model="catalog-only",
+        capability=ModelCapability(text=True, vision=True),
+        available=True,
+        local=True,
+        priority=2,
+    )
+
+    class FakeRegistry:
+        def catalog(self):
+            return [descriptor]
+
+    class FakeRouter:
+        registry = FakeRegistry()
+
+        def select(self, *_args, **_kwargs):
+            raise AssertionError("Read-only catalogue must not select a model")
+
+        def generate(self, *_args, **_kwargs):
+            raise AssertionError("Read-only catalogue must not run inference")
+
+    router = FakeRouter()
+    calls = []
+
+    def build_router(**kwargs):
+        calls.append(kwargs)
+        return router
+
+    monkeypatch.setattr(
+        "mrhub.api.routes.telegram_integration.build_model_router",
+        build_router,
+    )
+    payload, challenge = _create_pairing(
+        client,
+        telegram_user_id=334455667,
+        scopes=["models:read"],
+    )
+    tokens = _exchange(client, payload, challenge).json()
+    response = client.get(
+        "/integrations/telegram/models",
+        headers=_bot_headers(tokens, 334455667),
+    )
+
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "private, no-store"
+    assert response.headers["Pragma"] == "no-cache"
+    body = response.json()
+    assert body["contract_version"] == "telegram_model_catalog.v1"
+    assert body["count"] == 1
+    assert body["models"] == [{
+        "provider": "test-local",
+        "model": "catalog-only",
+        "capabilities": {
+            "text": True,
+            "vision": True,
+            "audio": False,
+            "tool_calling": False,
+        },
+        "local": True,
+        "priority": 2,
+        "declared_available": True,
+    }]
+    assert body["health_probes_performed"] is False
+    assert body["inference_started"] is False
+    assert body["selection_changed"] is False
+    assert calls == [{"include_stub": False}]
+
+    # The read-only model catalogue scope does not grant tool or task access.
+    assert client.get(
+        "/integrations/telegram/tools",
+        headers=_bot_headers(tokens, 334455667),
+    ).status_code == 403
+    assert client.post(
+        "/integrations/telegram/tasks",
+        json={"task_type": "demo.echo", "description": "must remain denied"},
+        headers={
+            **_bot_headers(tokens, 334455667),
+            "Idempotency-Key": "models-read-must-not-create-tasks",
+        },
+    ).status_code == 403
+    get_settings.cache_clear()
