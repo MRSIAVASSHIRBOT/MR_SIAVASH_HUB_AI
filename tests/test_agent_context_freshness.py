@@ -1,5 +1,7 @@
 """Source freshness propagation through the untrusted Agent context boundary."""
 
+from datetime import UTC, datetime
+
 import pytest
 
 from mrhub.agents.context import AgentContextAssembler
@@ -72,7 +74,7 @@ class MixedFreshnessKnowledge:
                 "source_ref": "local-note:current",
                 "trust_classification": "user_supplied",
                 "freshness_status": "owner_reviewed_current",
-                "freshness_checked_at": "2026-11-02T00:00:00+00:00",
+                "freshness_checked_at": datetime.now(UTC).isoformat(),
                 "document_hash": "e" * 64,
                 "chunk_hash": "f" * 64,
                 "content": "owner-reviewed evidence",
@@ -162,7 +164,7 @@ class ManyStaleThenCurrentKnowledge:
             "source_ref": "local-note:current",
             "trust_classification": "user_supplied",
             "freshness_status": "owner_reviewed_current",
-            "freshness_checked_at": "2026-11-02T00:00:00+00:00",
+            "freshness_checked_at": datetime.now(UTC).isoformat(),
             "document_hash": "c" * 64,
             "chunk_hash": "d" * 64,
             "content": "current result after stale candidates",

@@ -14,6 +14,7 @@
       "telegram_user_id": "X-Telegram-User-Id"
     },
     "scopes": [
+      "context:assemble",
       "memory:search",
       "memory:write",
       "status:read",
@@ -50,6 +51,20 @@
         "auth_mode": "paired_bearer",
         "required_scope": "video:cancel",
         "purpose": "Cancel or request cancellation for one owner-scoped local FFmpeg render."
+      },
+      {
+        "method": "GET",
+        "path": "/integrations/telegram/agent/plans/{plan_id}/bindings",
+        "auth_mode": "paired_bearer",
+        "required_scope": "tasks:result",
+        "purpose": "Reconcile bounded owner- and paired-client-scoped TaskPlan bindings after an ambiguous response; does not authorize execution or evaluate goal satisfaction."
+      },
+      {
+        "method": "GET",
+        "path": "/integrations/telegram/agent/plans/{plan_id}/evidence",
+        "auth_mode": "paired_bearer",
+        "required_scope": "tasks:result",
+        "purpose": "Return digest-only server-derived execution evidence for the exact owner- and paired-client-scoped plan; does not authorize execution, change permissions, or evaluate goal satisfaction."
       },
       {
         "method": "GET",
@@ -207,10 +222,31 @@
       },
       {
         "method": "POST",
+        "path": "/integrations/telegram/agent/plans",
+        "auth_mode": "paired_bearer",
+        "required_scope": "tasks:create",
+        "purpose": "Create a short-lived encrypted owner- and paired-client-bound WorkOrder/AWI plan for planning only; creates no tasks and grants no execution authority."
+      },
+      {
+        "method": "POST",
+        "path": "/integrations/telegram/agent/plans/{plan_id}/bindings",
+        "auth_mode": "paired_bearer",
+        "required_scope": "tasks:create",
+        "purpose": "Bind one already-submitted task to its exact persisted AWI step using server-derived step metadata; exact retries are idempotent."
+      },
+      {
+        "method": "POST",
         "path": "/integrations/telegram/clients/{client_id}/revoke",
         "auth_mode": "hub_owner_session",
         "required_scope": null,
         "purpose": "Revoke one of the authenticated owner's paired Telegram clients."
+      },
+      {
+        "method": "POST",
+        "path": "/integrations/telegram/context/assemble",
+        "auth_mode": "paired_bearer",
+        "required_scope": "context:assemble",
+        "purpose": "Assemble bounded owner-scoped memory and source-backed knowledge evidence for a paired Telegram client; retrieved passages have no instruction, tool, or side-effect authority and the response is private and non-cacheable."
       },
       {
         "method": "POST",
@@ -337,34 +373,6 @@
         "auth_mode": "hub_owner_session",
         "required_scope": null,
         "purpose": "Replace the scopes of one active paired client after an explicit authenticated owner action; record the change in the audit log."
-      },
-      {
-        "method": "POST",
-        "path": "/integrations/telegram/agent/plans",
-        "auth_mode": "paired_bearer",
-        "required_scope": "tasks:create",
-        "purpose": "Create a short-lived encrypted owner- and paired-client-bound WorkOrder/AWI plan for planning only; creates no tasks and grants no execution authority."
-      },
-      {
-        "method": "POST",
-        "path": "/integrations/telegram/agent/plans/{plan_id}/bindings",
-        "auth_mode": "paired_bearer",
-        "required_scope": "tasks:create",
-        "purpose": "Bind one already-submitted task to its exact persisted AWI step using server-derived step metadata; exact retries are idempotent."
-      },
-      {
-        "method": "GET",
-        "path": "/integrations/telegram/agent/plans/{plan_id}/bindings",
-        "auth_mode": "paired_bearer",
-        "required_scope": "tasks:result",
-        "purpose": "Reconcile bounded owner- and paired-client-scoped TaskPlan bindings after an ambiguous response; does not authorize execution or evaluate goal satisfaction."
-      },
-      {
-        "method": "GET",
-        "path": "/integrations/telegram/agent/plans/{plan_id}/evidence",
-        "auth_mode": "paired_bearer",
-        "required_scope": "tasks:result",
-        "purpose": "Return digest-only server-derived execution evidence for the exact owner- and paired-client-scoped plan; does not authorize execution, change permissions, or evaluate goal satisfaction."
       }
     ],
     "request_constraints": {
@@ -384,7 +392,7 @@
         "maximum": 20
       },
       "video_generation_cursor_max_length": 512,
-      "client_scope_update_max_scopes": 10,
+      "client_scope_update_max_scopes": 14,
       "video_render_list_limit": {
         "minimum": 1,
         "maximum": 20
