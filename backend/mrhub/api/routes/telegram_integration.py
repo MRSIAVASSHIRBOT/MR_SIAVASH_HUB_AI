@@ -25,8 +25,8 @@ from mrhub.agents.context import AgentContextAssembler
 from mrhub.agents.goal_analysis import analyze_goal
 from mrhub.agents.gpi import WorkOrderGenerationError, derive_server_risk_class, generate_work_order
 from mrhub.agents.orchestrator import AgentLoopRequest, AgentOrchestrator
-from mrhub.agents.registry import AgentRegistry
 from mrhub.agents.plan_repository import AgentWorkOrderPlanError, AgentWorkOrderPlanRepository
+from mrhub.agents.registry import AgentRegistry
 from mrhub.agents.telegram_task_plan_bindings import (
     TelegramTaskPlanBindingConflict,
     TelegramTaskPlanBindingError,
