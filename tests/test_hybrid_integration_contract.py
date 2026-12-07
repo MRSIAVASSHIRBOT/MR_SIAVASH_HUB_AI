@@ -21,7 +21,7 @@ def test_hybrid_contract_declares_supported_version_and_owners():
     contract = _contract()
 
     assert contract["contract_id"] == "mr-siavash-hybrid-integration"
-    assert contract["contract_version"] == "1.1.0"
+    assert contract["contract_version"] == "1.3.0"
     assert contract["owners"] == {
         "hub": "private-state-policy-and-agent-control-plane",
         "el_ai": "telegram-transport-identity-and-command-routing",
@@ -81,6 +81,8 @@ def test_telegram_scopes_and_default_scope_match_implementation():
 
     assert declared_scopes == implemented_scopes
     assert contract["hub_telegram"]["default_scopes"] == sorted(DEFAULT_SCOPES)
+    assert contract["hub_telegram"]["request_constraints"]["client_scope_update_max_scopes"] == 17
+    assert len(contract["hub_telegram"]["scopes"]) == 17
 
 
 def test_telegram_token_and_challenge_lifetimes_match_implementation():
@@ -389,3 +391,52 @@ def test_x8_security_contract_matches_fail_closed_hub_policy():
     assert secrets["plaintext_fallback"] is False
     assert secrets["encrypted_file_key_source"] == "explicit_secret_manager_environment_injection"
     assert secrets["encrypted_file_requires_posix_host"] is True
+
+
+def test_telegram_model_catalog_is_read_only_and_explicitly_scoped():
+    contract = _contract()["hub_telegram"]
+    endpoint = next(
+        item for item in contract["endpoints"]
+        if item["path"] == "/integrations/telegram/models"
+    )
+    assert endpoint["method"] == "GET"
+    assert endpoint["auth_mode"] == "paired_bearer"
+    assert endpoint["required_scope"] == "models:read"
+    assert "does not" in endpoint["purpose"]
+    assert "models:read" in contract["scopes"]
+    assert "models:read" not in contract["default_scopes"]
+
+
+def test_hybrid_contract_document_matches_manifest_version_and_model_scope():
+    document = CONTRACT_DOC_PATH.read_text(encoding="utf-8")
+    contract = _contract()
+
+    assert f"**Version:** `{contract['contract_version']}`" in document
+    assert "| `models:read` |" in document
+    assert "GET `/integrations/telegram/models`" in document
+    assert "| `agents:read` |" in document
+    assert "| `agents:run` |" in document
+    assert "\\n" not in document
+
+
+def test_telegram_agent_registry_and_run_are_separate_opt_in_scopes():
+    telegram = _contract()["hub_telegram"]
+    by_path = {endpoint["path"]: endpoint for endpoint in telegram["endpoints"]}
+
+    catalog = by_path["/integrations/telegram/agents"]
+    run = by_path["/integrations/telegram/agents/run"]
+
+    assert catalog["method"] == "GET"
+    assert catalog["auth_mode"] == "paired_bearer"
+    assert catalog["required_scope"] == "agents:read"
+    assert "instructions" in catalog["purpose"]
+    assert run["method"] == "POST"
+    assert run["auth_mode"] == "paired_bearer"
+    assert run["required_scope"] == "agents:run"
+    assert "text.echo" in run["purpose"]
+    assert "external side effects" in run["purpose"]
+    assert "agents:read" not in telegram["default_scopes"]
+    assert "agents:run" not in telegram["default_scopes"]
+    assert "tools:read" != run["required_scope"]
+    assert "context:assemble" in run["purpose"]
+    assert "context:assemble" not in telegram["default_scopes"]

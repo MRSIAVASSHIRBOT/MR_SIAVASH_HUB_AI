@@ -1,6 +1,6 @@
 {
   "contract_id": "mr-siavash-hybrid-integration",
-  "contract_version": "1.1.0",
+  "contract_version": "1.3.0",
   "status": "proposed",
   "owners": {
     "hub": "private-state-policy-and-agent-control-plane",
@@ -14,9 +14,12 @@
       "telegram_user_id": "X-Telegram-User-Id"
     },
     "scopes": [
+      "agents:read",
+      "agents:run",
       "context:assemble",
       "memory:search",
       "memory:write",
+      "models:read",
       "status:read",
       "tasks:cancel",
       "tasks:create",
@@ -68,6 +71,13 @@
       },
       {
         "method": "GET",
+        "path": "/integrations/telegram/agents",
+        "auth_mode": "paired_bearer",
+        "required_scope": "agents:read",
+        "purpose": "Return the frozen server-defined specialist catalogue, versioned descriptions, allowlisted tool names and profile digests; never exposes internal instructions or grants execution authority."
+      },
+      {
+        "method": "GET",
         "path": "/integrations/telegram/clients",
         "auth_mode": "hub_owner_session",
         "required_scope": null,
@@ -86,6 +96,13 @@
         "auth_mode": "paired_bearer",
         "required_scope": "memory:search",
         "purpose": "Inspect one active owner-owned memory entry by ID and audit the read without exposing other owners' entries."
+      },
+      {
+        "method": "GET",
+        "path": "/integrations/telegram/models",
+        "auth_mode": "paired_bearer",
+        "required_scope": "models:read",
+        "purpose": "Return a bounded private catalog of configured model/provider descriptors only; does not expose credentials, probe health, select a model or start inference."
       },
       {
         "method": "GET",
@@ -240,6 +257,13 @@
         "auth_mode": "paired_bearer",
         "required_scope": "tasks:create",
         "purpose": "Return a bounded deterministic advisory goal preflight for a paired Telegram client; invokes no model, creates no tasks, executes no tools, changes no permissions, and records only non-sensitive analysis metadata."
+      },
+      {
+        "method": "POST",
+        "path": "/integrations/telegram/agents/run",
+        "auth_mode": "paired_bearer",
+        "required_scope": "agents:run",
+        "purpose": "Run a bounded local-only specialist workflow using at most the pure text.echo tool; max 3 turns, 30 seconds, 1,536 output tokens and no external side effects. Memory or knowledge retrieval is disabled by default and additionally requires the independent context:assemble scope when explicitly requested."
       },
       {
         "method": "POST",
@@ -399,7 +423,7 @@
         "maximum": 20
       },
       "video_generation_cursor_max_length": 512,
-      "client_scope_update_max_scopes": 14,
+      "client_scope_update_max_scopes": 17,
       "video_render_list_limit": {
         "minimum": 1,
         "maximum": 20

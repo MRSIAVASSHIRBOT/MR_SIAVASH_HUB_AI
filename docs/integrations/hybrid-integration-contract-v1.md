@@ -1,7 +1,7 @@
 # Hybrid Integration Contract v1
 
 **Contract ID:** `mr-siavash-hybrid-integration`  
-**Version:** `1.0.0`  
+**Version:** `1.3.0`  
 **Canonical manifest:** [`contracts/hybrid/v1/manifest.json`](../../contracts/hybrid/v1/manifest.json)  
 **Status:** Approved baseline; describes implemented interfaces only.
 
@@ -25,22 +25,33 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 - The exchange operation consumes the one-time pairing code and issues a 15-minute access token and a 30-day refresh token.
 - Authenticated client calls send `Authorization: Bearer <scoped_access_token>` and `X-Telegram-User-Id`.
 - Default pairing scope is `status:read`; additional scopes must be explicitly granted. The independent `context:assemble` scope is opt-in and is not implied by either memory scope.
-- The authenticated owner can replace scopes on an active paired client through `PUT /integrations/telegram/clients/{client_id}/scopes`; the update is audited and applies to the next request. `memory:write` is never granted by default and is required only for the explicit one-entry approval endpoint. Revoked or foreign clients cannot be updated.\n- The Hub remains authoritative for client ownership, scope enforcement, task ownership, policy evaluation, and revocation.
+- The authenticated owner can replace scopes on an active paired client through `PUT /integrations/telegram/clients/{client_id}/scopes`; the update is audited and applies to the next request. `memory:write` is never granted by default and is required only for the explicit one-entry approval endpoint. Revoked or foreign clients cannot be updated.
+- The Hub remains authoritative for client ownership, scope enforcement, task ownership, policy evaluation, and revocation. `agents:read` and `agents:run` are independent opt-in scopes and are not included in the default grant; neither implies `tools:read`, task permissions, device permissions or publishing authority.
 - EL_AI stores credentials in the operating-system credential store and must not place credentials in URLs, logs, source control, or browser storage.
 
 ### Scope map
 
 | Scope | Permitted capability |
 |---|---|
+| `agents:read` | Read the frozen, server-defined specialist catalogue and profile digests; no prompt/instruction disclosure or execution authorization |
+| `agents:run` | Execute a bounded local-only specialist run (maximum 3 turns, 30 seconds, 1,536 output tokens) with only `text.echo`; no private memory/knowledge retrieval unless `context:assemble` is separately granted |
+| `models:read` | Read the bounded configured model/provider catalogue only; no health checks, model selection, inference or tool/task authority |
 | `status:read` | Read paired client status |
+| `tools:read` | Read the non-secret registered tool catalogue; does not authorize or invoke tools |
 | `tasks:read` | Read own tasks and cursor-paginated task event history |
 | `tasks:result` | Read own bounded terminal task result |
 | `tasks:create` | Submit tasks subject to Hub policy and idempotency; generate a bounded 2–8 step AI plan preview that creates or executes no task until the separate submission flow |
 | `tasks:cancel` | Cancel own queued or approval-waiting task |
-| `memory:search` | Search and inspect active owner-scoped memory entries |\n| `memory:write` | Explicitly approve one selected active memory entry; no content edits or deletion |
-| `context:assemble` | Retrieve bounded owner-private memory and knowledge evidence through the paired API; results are untrusted evidence only, not instructions or execution authority |\n| `video:read` | Read the non-secret provider catalog, own bounded generation/render history, up to five storyboard-draft summaries, individual generation/render status, and verified private MP4 downloads |\n| `video:render` | Submit a saved owner-owned renderer-compatible draft to the deterministic local FFmpeg queue |\n| `video:cancel` | Cancel own local FFmpeg renders or prepared/queued provider generations before provider submission |
+| `memory:search` | Search and inspect active owner-scoped memory entries |
+| `memory:write` | Explicitly approve one selected active memory entry; no content edits or deletion |
+| `context:assemble` | Retrieve bounded owner-private memory and knowledge evidence through the paired API; results are untrusted evidence only, not instructions or execution authority |
+| `video:read` | Read the non-secret provider catalog, own bounded generation/render history, up to five storyboard-draft summaries, individual generation/render status, and verified private MP4 downloads |
+| `video:render` | Submit a saved owner-owned renderer-compatible draft to the deterministic local FFmpeg queue |
+| `video:cancel` | Cancel own local FFmpeg renders or prepared/queued provider generations before provider submission |
 
 ### Bounded operations
+
+- GET `/integrations/telegram/models` requires the independent opt-in `models:read` scope; returns at most 50 configured descriptors with provider/model IDs, declared capabilities, local/remote classification, priority and configured availability. The response is private and non-cacheable; it contains no credentials and performs no health probes, model selection or inference.
 
 - Task listing: 1–50 records per page; cursor maximum 512 characters.
 - Task history: 1–50 events per page; cursor maximum 512 characters.
@@ -49,7 +60,9 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 - AI plan preview accepts a goal of at most 1,000 characters and returns 2–8 validated steps; it invokes no tools and creates no tasks. Local inference is the default; remote Kimi is explicit and rate-limited.
 - Private context assembly accepts a query of 1–200 non-whitespace characters, up to four memory types, and strict memory/knowledge inclusion flags. HUB returns at most four memory and four knowledge passages within a 6,000-character serialized budget; retrieved text is untrusted evidence and carries no instruction, tool, or side-effect authority. Responses are `private, no-store`; query text and passage bodies are excluded from audit metadata.
 - A task result is unavailable until the task reaches a terminal state.
-- Task cancellation is limited to tasks that remain queued or waiting for owner approval.\n- Video-generation history is limited to 1–20 records per page; its cursor is limited to 512 characters. Responses omit provider job IDs and private asset IDs.\n- Telegram render-draft listing is capped at five summaries and omits source asset IDs, renderer timeline bodies, and filesystem paths.
+- Task cancellation is limited to tasks that remain queued or waiting for owner approval.
+- Video-generation history is limited to 1–20 records per page; its cursor is limited to 512 characters. Responses omit provider job IDs and private asset IDs.
+- Telegram render-draft listing is capped at five summaries and omits source asset IDs, renderer timeline bodies, and filesystem paths.
 - Telegram render history is limited to 1–20 owner-scoped records per page; the cursor is limited to 512 characters.
 - Local FFmpeg render submission requires a saved immutable draft revision and an `Idempotency-Key`; it does not call a generative provider or transfer media remotely.
 - A completed MP4 can be streamed to the paired owner through the `video:read` route only after owner-scoped asset lookup, recorded-size validation, MP4 signature validation, and SHA-256 verification. Telegram delivery is capped at 48,000,000 bytes; larger files remain available through the authenticated Hub dashboard.
@@ -111,3 +124,12 @@ The machine-readable `security_model` block in the v1 manifest records the imple
 - Hub credentials must not appear in URLs or logs. EL_AI uses an explicitly trusted OS keyring or an AES-256-GCM encrypted file with a secret-manager-injected key; plaintext fallback is disabled.
 
 This is a contract and regression-test slice for X8, not a full ecosystem security certification. Consumer-side alignment in EL_AI and the public Website, live secret-store verification, and the complete security acceptance matrix remain separate Definition-of-Done requirements. EL_IR_BOT is outside the active portfolio and is not a contract consumer.
+
+## Agent registry and bounded execution (E7)
+
+- `GET /integrations/telegram/agents` requires `agents:read`. It returns only the frozen registry's reviewed names, versions, descriptions, allowlisted tool names, maximum turns and profile digests. Internal specialist instructions are never serialized.
+- `POST /integrations/telegram/agents/run` requires the separate `agents:run` scope. The first paired-client implementation is local-only, bounded to 3 turns, 30 seconds, 1,536 total output tokens and one tool call. Memory and knowledge context are disabled by default; explicitly requesting either requires the additional, independently granted `context:assemble` scope.
+- The paired route gives the orchestrator a registry containing only `text.echo`, a pure formatting helper with no external side effect. It does not expose the owner's general ToolRegistry, device tools, network tools, task creation, publishing, file access or arbitrary tool invocation.
+- The run uses owner-scoped HUB memory/knowledge retrieval as untrusted evidence. The response includes source metadata but omits prompt traces, raw context passages and tool payloads. Audit records include only operation metadata and the paired client identity; the goal and retrieved content are not recorded.
+- Local inference is required. There is no remote-provider fallback or implicit paid-provider selection on this route. Missing local inference fails closed.
+- The owner must explicitly grant `agents:read` and/or `agents:run` through the authenticated HUB control plane. Existing paired clients do not inherit either scope automatically.
