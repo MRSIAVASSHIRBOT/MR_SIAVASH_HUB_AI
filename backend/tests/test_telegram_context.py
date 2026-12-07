@@ -167,6 +167,8 @@ def test_agent_run_request_is_strictly_bounded():
     assert defaults.include_memory is False
     assert defaults.include_knowledge is False
     with pytest.raises(ValidationError):
+        telegram_routes.TelegramAgentRunRequest(goal="review", include_memory="true")
+    with pytest.raises(ValidationError):
         telegram_routes.TelegramAgentRunRequest(
             goal="review", max_runtime_seconds=31
         )
