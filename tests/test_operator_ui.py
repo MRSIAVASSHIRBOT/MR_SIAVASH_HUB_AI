@@ -451,3 +451,15 @@ def test_operator_ui_exposes_separate_model_and_tool_read_scopes():
     assert '{ value: "tools:read"' in script.text
     assert "کاتالوگ مدل‌ها و ارائه‌دهندگان (بدون اجرا)" in script.text
     assert "کاتالوگ ابزارها (بدون اجرا)" in script.text
+
+
+def test_operator_ui_exposes_agent_registry_and_run_as_separate_scope_grants():
+    client = TestClient(create_app())
+    script = client.get("/ui/app.js")
+
+    assert script.status_code == 200
+    assert '{ value: "agents:read"' in script.text
+    assert '{ value: "agents:run"' in script.text
+    assert "فهرست متخصصان Agent (بدون اجرا)" in script.text
+    assert "اجرای محدود Agent محلی (فقط ابزار text.echo)" in script.text
+    assert '{ value: "context:assemble"' in script.text
