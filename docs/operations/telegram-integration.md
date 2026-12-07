@@ -41,9 +41,10 @@ Keep MR_SIAVASH_HUB_AI bound to loopback (default 127.0.0.1). A Telegram client,
 4. In the authenticated Hub UI, create a pairing challenge for those exact values.
 5. Keep the default status:read scope unless another capability is needed.
 6. Grant models:read only when the owner explicitly wants this paired bot to inspect configured model/provider descriptors. This is a separate read-only scope; it does not probe provider health, run inference, select a model, or grant tools:read/tasks:create.
-7. Grant tools:read only when the owner explicitly wants this paired bot to inspect the non-secret tool catalog. Consider tasks:read, tasks:create, memory:search, memory:write and video scopes separately based on the data/action each exposes. tools:read is catalog-only: it reveals registered tool names, descriptions, risk classes and permission requirements, but does not authorize or invoke a tool. memory:write is limited to explicit approval of one active memory entry; it does not permit deletion or content edits. Grant video:render only when the bot should submit bounded local FFmpeg renders from prepared owner-owned drafts. Grant video:cancel separately when render or pending-generation cancellation is needed.
-8. Transfer the one-time code only to the intended private client channel. The code expires after five minutes and can be used once.
-9. Review the paired-client list and revoke any client that is lost, replaced or no longer trusted.
+7. Grant agents:read only when the owner explicitly wants this paired bot to inspect specialist metadata; grant agents:run separately only when bounded local-only Agent inference is required. Neither is included by default.
+8. Grant tools:read only when the owner explicitly wants this paired bot to inspect the non-secret tool catalog. Consider tasks:read, tasks:create, memory:search, memory:write and video scopes separately based on the data/action each exposes. tools:read is catalog-only: it reveals registered tool names, descriptions, risk classes and permission requirements, but does not authorize or invoke a tool. memory:write is limited to explicit approval of one active memory entry; it does not permit deletion or content edits. Grant video:render only when the bot should submit bounded local FFmpeg renders from prepared owner-owned drafts. Grant video:cancel separately when render or pending-generation cancellation is needed.
+9. Transfer the one-time code only to the intended private client channel. The code expires after five minutes and can be used once.
+10. Review the paired-client list and revoke any client that is lost, replaced or no longer trusted.
 
 The Hub API defaults to status-only access when the scopes field is omitted. Client-provided claims do not override Hub-side scope checks.
 
@@ -54,6 +55,11 @@ The Hub API defaults to status-only access when the scopes field is omitted. Cli
 - The Hub stores only SHA-256 token hashes.
 - Owner revocation invalidates the paired client's access and refresh credentials.
 - Raw tokens and pairing codes must never be logged, pasted into public channels or committed.
+
+## Agent registry and bounded E7 execution
+
+- `agents:read`: read the frozen server-defined specialist catalogue, profile digests and reviewed tool names. Internal instructions are never exposed; this does not authorize an Agent run.
+- `agents:run`: run one bounded local-only Agent workflow using the paired owner's private HUB context. Maximum 3 turns, 30 seconds, 1,536 total output tokens and one call to the pure `text.echo` helper. No external side effects, arbitrary tools, tasks, device control, publishing or remote provider fallback are available on this route. The result is not persisted as a resumable task; only non-sensitive execution metadata is audited.
 
 ## API capabilities
 
@@ -68,7 +74,7 @@ The Hub API defaults to status-only access when the scopes field is omitted. Cli
 - video:render: submit a saved, renderer-compatible owner-owned storyboard revision to the existing immutable-snapshot FFmpeg render queue. This is deterministic local rendering, not generative AI; it does not call a generation provider or transfer media to a remote service.
 - video:cancel: cancel or request cancellation of owner-scoped local FFmpeg renders, and cancel only prepared or queued provider-generation jobs before provider submission. Active or ambiguous external provider work remains non-cancellable through this scope.
 
-No Agent execution, task approval decisions, content publishing or arbitrary tool invocation are exposed through this integration. The new tools:read scope exposes catalog metadata only; it cannot call ToolRegistry.invoke or grant tasks:create, tool permissions or action approvals. The only write capability is the separately scoped, explicit approval marker on one active memory entry; it cannot edit or delete memory. Local render cancellation is limited to the paired owner's bounded FFmpeg job; external provider generation remains non-cancellable once active or ambiguous. Existing paired clients do not gain new memory or video scopes automatically; the owner must update the existing client scopes or issue a new pairing challenge with the exact scopes.
+Agent execution is exposed only through the separate `agents:run` scope and is restricted to local inference, a 30-second/3-turn/1,536-token budget and the pure `text.echo` helper. The `agents:read` scope exposes frozen specialist metadata only. Neither scope grants task approval, device control, publishing, arbitrary tool invocation or access to the owner's general ToolRegistry. The new tools:read scope exposes catalog metadata only; it cannot call ToolRegistry.invoke or grant tasks:create, tool permissions or action approvals. The only write capability is the separately scoped, explicit approval marker on one active memory entry; it cannot edit or delete memory. Local render cancellation is limited to the paired owner's bounded FFmpeg job; external provider generation remains non-cancellable once active or ambiguous. Existing paired clients do not gain new memory or video scopes automatically; the owner must update the existing client scopes or issue a new pairing challenge with the exact scopes.
 
 ## Historical only — separate Cloudflare Edge + Local Bridge transport (inactive)
 
