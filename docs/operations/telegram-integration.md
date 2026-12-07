@@ -40,6 +40,7 @@ Keep MR_SIAVASH_HUB_AI bound to loopback (default 127.0.0.1). A Telegram client,
 3. In the bot's private chat, run /pairinfo to obtain the Telegram numeric ID and stable EL_AI client UUID.
 4. In the authenticated Hub UI, create a pairing challenge for those exact values.
 5. Keep the default status:read scope unless another capability is needed. Grant tools:read only when the owner explicitly wants this paired bot to inspect the non-secret tool catalog.
+5a. Grant models:read only when the owner explicitly wants this paired bot to inspect configured model/provider descriptors. This is a separate read-only scope; it does not probe provider health, run inference, select a model, or grant tools:read/tasks:create.
 6. Grant tools:read, tasks:read, tasks:create, memory:search, memory:write or video:read only after considering the data/action each scope exposes. tools:read is catalog-only: it reveals registered tool names, descriptions, risk classes and permission requirements, but does not authorize or invoke a tool. memory:write is limited to explicit approval of one active memory entry; it does not permit deletion or content edits. Grant video:render only when the bot should submit bounded local FFmpeg renders from prepared owner-owned drafts. Grant video:cancel separately when render or pending-generation cancellation is needed.
 7. Transfer the one-time code only to the intended private client channel. The code expires after five minutes and can be used once.
 8. Review the paired-client list and revoke any client that is lost, replaced or no longer trusted.
@@ -58,6 +59,7 @@ The Hub API defaults to status-only access when the scopes field is omitted. Cli
 
 - status:read: read minimal authenticated client status.
 - tools:read: read a versioned, non-secret catalog of tools registered for the paired owner's Hub context. The response contains names, descriptions, risk classes, required permissions, external-side-effect classification and replay-safety metadata; it omits input/output schemas and does not authorize execution. Tool invocation remains a separate owner-authenticated operation with current permission grants and action-bound one-time approval where required.
+- models:read: read a versioned catalog of configured model/provider descriptors, including provider/model IDs, declared capabilities, local/remote classification and priority. The response contains no API keys or secrets. It does not probe provider health, select or change a model, start inference, or grant tools:read/tasks:create.
 - tasks:read: list only tasks attributed to the exact paired client; cross-client task history is not returned.
 - tasks:create: submit bounded task requests through the Hub PolicyEngine. High-risk or unregistered task types remain waiting for owner approval.
 - memory:search: search and inspect individual non-expired owner memory entries only when the owner explicitly grants this scope.
