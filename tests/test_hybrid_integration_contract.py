@@ -403,3 +403,13 @@ def test_telegram_model_catalog_is_read_only_and_explicitly_scoped():
     assert "does not" in endpoint["purpose"]
     assert "models:read" in contract["scopes"]
     assert "models:read" not in contract["default_scopes"]
+
+
+def test_hybrid_contract_document_matches_manifest_version_and_model_scope():
+    document = CONTRACT_DOC_PATH.read_text(encoding="utf-8")
+    contract = _contract()
+
+    assert f"**Version:** \`{contract['contract_version']}\`" in document
+    assert "| \`models:read\` |" in document
+    assert "GET \`/integrations/telegram/models\`" in document
+    assert "\\n" not in document
