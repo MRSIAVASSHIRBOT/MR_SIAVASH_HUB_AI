@@ -2056,3 +2056,80 @@ def test_telegram_personal_todo_cancel_is_owner_scoped_and_idempotent(tmp_path, 
         headers=_bot_headers(first_tokens, 112233),
     ).json()["changed"] is False
     get_settings.cache_clear()
+
+
+
+def test_telegram_goal_preflight_is_deterministic_private_and_non_executing(
+    tmp_path, monkeypatch
+):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    payload, challenge = _create_pairing(client, scopes=["tasks:create"])
+    tokens = _exchange(client, payload, challenge).json()
+    audit_events = []
+
+    class FakeAuditLogger:
+        def __init__(self, _repository):
+            pass
+
+        def record(self, **kwargs):
+            audit_events.append(kwargs)
+
+    monkeypatch.setattr(
+        "mrhub.api.routes.telegram_integration.AuditLogger",
+        FakeAuditLogger,
+    )
+    response = client.post(
+        "/integrations/telegram/agent/work-orders/analyze",
+        json={"goal": "ساخت یک ابزار کوچک و آزمایش آن"},
+        headers=_bot_headers(tokens),
+    )
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "private, no-store"
+    body = response.json()
+    assert body["contract_version"] == "telegram_goal_analysis.v1"
+    assert body["analysis"]["analysis_source"] == "deterministic_heuristic"
+    assert body["analysis"]["tool_use_required"] is True
+    assert body["analysis"]["authorization_checked"] is False
+    assert body["analysis"]["execution_started"] is False
+    assert body["planning_only"] is True
+    assert body["execution_started"] is False
+    assert body["tools_executed"] is False
+    assert body["permissions_changed"] is False
+    assert len(audit_events) == 1
+    assert audit_events[0]["event_type"] == "telegram.goal_analyzed"
+    assert audit_events[0]["actor_id"] == payload["client_id"]
+    assert "ساخت یک ابزار کوچک و آزمایش آن" not in str(audit_events)
+    get_settings.cache_clear()
+
+
+def test_telegram_goal_preflight_requires_tasks_create_scope_and_strict_input(
+    tmp_path, monkeypatch
+):
+    client, _ = _owner_client(tmp_path, monkeypatch)
+    payload, challenge = _create_pairing(client, scopes=["status:read"])
+    tokens = _exchange(client, payload, challenge).json()
+    denied = client.post(
+        "/integrations/telegram/agent/work-orders/analyze",
+        json={"goal": "Create a safe plan"},
+        headers=_bot_headers(tokens),
+    )
+    assert denied.status_code == 403
+
+    second_payload, second_challenge = _create_pairing(
+        client, telegram_user_id=987654321, scopes=["tasks:create"]
+    )
+    second_tokens = _exchange(client, second_payload, second_challenge).json()
+    blank = client.post(
+        "/integrations/telegram/agent/work-orders/analyze",
+        json={"goal": "   "},
+        headers=_bot_headers(second_tokens, 987654321),
+    )
+    assert blank.status_code == 422
+    extra = client.post(
+        "/integrations/telegram/agent/work-orders/analyze",
+        json={"goal": "Create a safe plan", "provider_mode": "remote"},
+        headers=_bot_headers(second_tokens, 987654321),
+    )
+    assert extra.status_code == 422
+    get_settings.cache_clear()

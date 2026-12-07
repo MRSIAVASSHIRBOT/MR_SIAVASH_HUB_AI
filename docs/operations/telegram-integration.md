@@ -1,5 +1,9 @@
 # Telegram Integration Operations
 
+## Deterministic goal preflight
+
+The paired read-only `POST /integrations/telegram/agent/work-orders/analyze` endpoint (scope: `tasks:create`) exposes HUB's bounded `analyze_goal()` heuristic to EL_AI before model-based GPI/AWI planning. It returns complexity and modality signals, research/tool indicators, clarification flags, information-gap codes and reason codes. The response is private and non-cacheable. The endpoint invokes no model, creates no Task, executes no tool and changes no permission. Audit records contain aggregate analysis metadata only; the raw goal is not recorded. Heuristic signals are advisory and must not be interpreted as capability grants, policy decisions or proof that a goal is safe or complete.
+
 ## Durable Telegram GPI/AWI TaskPlan integration
 
 The existing `POST /integrations/telegram/agent/plan-preview` remains a backward-compatible, ephemeral `telegram_agent_plan.v1` response. It is planning-only and is not a durable WorkOrder record.
