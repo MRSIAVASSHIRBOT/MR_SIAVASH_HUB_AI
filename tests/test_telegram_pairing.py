@@ -2231,3 +2231,122 @@ def test_telegram_model_catalog_requires_independent_scope_and_never_selects_or_
         },
     ).status_code == 403
     get_settings.cache_clear()
+
+
+def test_agent_registry_and_run_http_scopes_are_independent_and_private_context_is_opt_in(
+    tmp_path, monkeypatch
+):
+    from types import SimpleNamespace
+
+    from mrhub.api.routes import telegram_integration as telegram_routes
+
+    client, _ = _owner_client(tmp_path, monkeypatch)
+
+    read_payload, read_challenge = _create_pairing(
+        client,
+        scopes=["agents:read"],
+    )
+    read_tokens = _exchange(client, read_payload, read_challenge).json()
+
+    catalog = client.get(
+        "/integrations/telegram/agents",
+        headers=_bot_headers(read_tokens),
+    )
+    assert catalog.status_code == 200
+    catalog_body = catalog.json()
+    assert catalog_body["contract_version"] == "telegram_agent_registry.v1"
+    assert catalog_body["count"] > 0
+    assert catalog_body["instructions_exposed"] is False
+    assert catalog_body["execution_authorized"] is False
+    assert all("instructions" not in item for item in catalog_body["agents"])
+    assert client.post(
+        "/integrations/telegram/agents/run",
+        json={"goal": "review"},
+        headers=_bot_headers(read_tokens),
+    ).status_code == 403
+
+    run_payload, run_challenge = _create_pairing(
+        client,
+        telegram_user_id=987654321,
+        scopes=["agents:run"],
+    )
+    run_tokens = _exchange(client, run_payload, run_challenge).json()
+    assert client.get(
+        "/integrations/telegram/agents",
+        headers=_bot_headers(run_tokens, 987654321),
+    ).status_code == 403
+
+    captured = {"tools": None, "context_accesses": 0, "audit": []}
+
+    class FakeModelRouter:
+        def select(self, _request):
+            return SimpleNamespace(provider="test-local", model="test-model")
+
+    class FakeTools:
+        def scoped(self, allowed):
+            captured["tools"] = set(allowed)
+            return self
+
+    class FakeOrchestrator:
+        def __init__(self, _model_router, _tool_registry, _agent_registry):
+            pass
+
+        def run(self, _request, **kwargs):
+            assert kwargs["permission_provider"]() == frozenset()
+            return {
+                "status": "completed",
+                "answer": "bounded local response",
+                "error_code": None,
+                "selected_provider": {
+                    "provider": "test-local",
+                    "model": "test-model",
+                },
+                "turns": 1,
+                "tool_calls": 0,
+                "resource_usage": {"delegations": 0},
+            }
+
+    class FakeAudit:
+        def __init__(self, _repository):
+            pass
+
+        def record(self, **event):
+            captured["audit"].append(event)
+
+    def unexpected_context_access(*_args, **_kwargs):
+        captured["context_accesses"] += 1
+        raise AssertionError("Private context must not be loaded without explicit scope")
+
+    monkeypatch.setattr(telegram_routes, "build_model_router", lambda **_kwargs: FakeModelRouter())
+    monkeypatch.setattr(telegram_routes, "build_tool_registry", lambda **_kwargs: FakeTools())
+    monkeypatch.setattr(telegram_routes, "AgentOrchestrator", FakeOrchestrator)
+    monkeypatch.setattr(telegram_routes, "AgentContextAssembler", unexpected_context_access)
+    monkeypatch.setattr(telegram_routes, "_tasks_repository", lambda: object())
+    monkeypatch.setattr(telegram_routes, "AuditLogger", FakeAudit)
+
+    result = client.post(
+        "/integrations/telegram/agents/run",
+        json={"goal": "review"},
+        headers=_bot_headers(run_tokens, 987654321),
+    )
+    assert result.status_code == 200
+    body = result.json()
+    assert body["contract_version"] == "telegram_agent_run.v1"
+    assert body["status"] == "completed"
+    assert body["answer"] == "bounded local response"
+    assert body["permitted_tools"] == ["text.echo"]
+    assert body["external_side_effects_performed"] is False
+    assert body["context_passage_count"] == 0
+    assert captured["tools"] == {"text.echo"}
+    assert captured["context_accesses"] == 0
+    assert captured["audit"][0]["actor_id"] == run_payload["client_id"]
+
+    denied_context = client.post(
+        "/integrations/telegram/agents/run",
+        json={"goal": "review private notes", "include_memory": True},
+        headers=_bot_headers(run_tokens, 987654321),
+    )
+    assert denied_context.status_code == 403
+    assert "context:assemble" in denied_context.json()["detail"]
+    assert captured["context_accesses"] == 0
+    get_settings.cache_clear()
