@@ -15,13 +15,15 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import UUID, uuid4, uuid5
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from starlette.background import BackgroundTask
 
 from mrhub.agents.awi_planner import ExecutionPlan, PlanningError, generate_execution_plan
 from mrhub.agents.context import AgentContextAssembler
+from mrhub.agents.orchestrator import AgentLoopRequest, AgentOrchestrator, MAX_TOTAL_OUTPUT_TOKENS
+from mrhub.agents.registry import AgentRegistry
 from mrhub.agents.goal_analysis import analyze_goal
 from mrhub.agents.gpi import WorkOrderGenerationError, derive_server_risk_class, generate_work_order
 from mrhub.agents.plan_repository import AgentWorkOrderPlanError, AgentWorkOrderPlanRepository
@@ -90,7 +92,11 @@ from mrhub.video_intelligence.timeline_drafts import VideoTimelineDraftRepositor
 
 router = APIRouter(prefix="/integrations/telegram", tags=["telegram-integration"])
 
+MAX_TELEGRAM_SCOPES = 17
+
 TelegramScope = Literal[
+    "agents:read",
+    "agents:run",
     "status:read",
     "tools:read",
     "models:read",
@@ -115,7 +121,7 @@ class PairingChallengeRequest(BaseModel):
     telegram_user_id: int = Field(gt=0)
     client_id: UUID
     label: str = Field(min_length=1, max_length=64)
-    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=15)
+    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=MAX_TELEGRAM_SCOPES)
 
 
 class ClientScopesUpdateRequest(BaseModel):
@@ -351,6 +357,83 @@ class TelegramModelCatalogResponse(BaseModel):
     health_probes_performed: Literal[False]
     inference_started: Literal[False]
     selection_changed: Literal[False]
+
+
+class TelegramAgentCatalogItem(BaseModel):
+    """Metadata-only specialist descriptor; internal instructions are never exposed."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(min_length=1, max_length=64)
+    version: int = Field(ge=1)
+    description: str = Field(min_length=1, max_length=200)
+    allowed_tools: list[str] = Field(max_length=10)
+    max_turns: int = Field(ge=1, le=3)
+    profile_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class TelegramAgentCatalogResponse(BaseModel):
+    """Read-only server-defined specialist catalogue."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    contract_version: Literal["telegram_agent_registry.v1"]
+    agents: list[TelegramAgentCatalogItem] = Field(max_length=20)
+    count: int = Field(ge=0, le=20)
+    instructions_exposed: Literal[False]
+    execution_authorized: Literal[False]
+
+
+class TelegramAgentRunRequest(BaseModel):
+    """Strict, bounded local-only Agent run request from the paired Telegram client."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    goal: str = Field(min_length=1, max_length=1_000)
+    context_query: str | None = Field(default=None, min_length=1, max_length=200)
+    include_memory: bool = True
+    include_knowledge: bool = True
+    knowledge_freshness_policy: Literal[
+        "include_all", "owner_reviewed_current_only"
+    ] = "include_all"
+    max_turns: int = Field(default=3, ge=1, le=3)
+    max_output_tokens: int = Field(default=384, ge=1, le=512)
+    max_runtime_seconds: int = Field(default=20, ge=1, le=30)
+    max_total_output_tokens: int = Field(
+        default=1_024, ge=1, le=1_536, strict=True
+    )
+
+
+class TelegramAgentEvidenceSource(BaseModel):
+    """Source metadata only; retrieved passage bodies are not echoed by this endpoint."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    reference: str = Field(min_length=1, max_length=240)
+    source_ref: str | None = Field(default=None, max_length=240)
+    trust_classification: str = Field(min_length=1, max_length=80)
+    freshness_status: str | None = Field(default=None, max_length=40)
+
+
+class TelegramAgentRunResponse(BaseModel):
+    """Bounded Agent result with no trace, prompts, tool payloads or external effects."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    contract_version: Literal["telegram_agent_run.v1"]
+    run_id: UUID
+    status: str = Field(min_length=1, max_length=40)
+    answer: str | None = Field(default=None, max_length=4_000)
+    error_code: str | None = Field(default=None, max_length=80)
+    provider: str | None = Field(default=None, max_length=64)
+    model: str | None = Field(default=None, max_length=128)
+    turns: int = Field(ge=0, le=3)
+    tool_calls: int = Field(ge=0, le=1)
+    delegations: int = Field(ge=0, le=2)
+    context_passage_count: int = Field(ge=0, le=8)
+    context_sources: list[TelegramAgentEvidenceSource] = Field(max_length=8)
+    permitted_tools: list[Literal["text.echo"]] = Field(max_length=1)
+    external_side_effects_performed: Literal[False]
 
 
 class TelegramMemoryCreateRequest(BaseModel):
@@ -835,6 +918,207 @@ def list_telegram_models(
         health_probes_performed=False,
         inference_started=False,
         selection_changed=False,
+    )
+
+
+@router.get(
+    "/agents",
+    response_model=TelegramAgentCatalogResponse,
+)
+def list_telegram_agents(
+    request: Request,
+    response: Response,
+    _identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("agents:read"))
+    ],
+) -> TelegramAgentCatalogResponse:
+    """Expose reviewed specialist metadata without exposing prompts or authorizing runs."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    registry = getattr(request.app.state, "agent_registry", None)
+    if not isinstance(registry, AgentRegistry) or not registry.frozen:
+        raise HTTPException(status_code=503, detail="Agent registry is not ready")
+    manifest = registry.manifest()
+    agents = manifest.get("agents")
+    if not isinstance(agents, list) or len(agents) > 20:
+        raise HTTPException(status_code=503, detail="Agent registry exceeds the supported response limit")
+    descriptors = [
+        TelegramAgentCatalogItem.model_validate(item)
+        for item in agents
+    ]
+    return TelegramAgentCatalogResponse(
+        contract_version="telegram_agent_registry.v1",
+        agents=descriptors,
+        count=len(descriptors),
+        instructions_exposed=False,
+        execution_authorized=False,
+    )
+
+
+@router.post(
+    "/agents/run",
+    response_model=TelegramAgentRunResponse,
+)
+def run_telegram_agent(
+    payload: TelegramAgentRunRequest,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("agents:run"))
+    ],
+    request: Request,
+    response: Response,
+) -> TelegramAgentRunResponse:
+    """Run a bounded local-only specialist workflow with the harmless text.echo tool only."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    settings = get_settings()
+    registry = getattr(request.app.state, "agent_registry", None)
+    if not isinstance(registry, AgentRegistry) or not registry.frozen:
+        raise HTTPException(status_code=503, detail="Agent registry is not ready")
+
+    model_router = build_model_router(
+        provider_mode="local",
+        include_stub=False,
+        max_timeout_seconds=float(payload.max_runtime_seconds),
+    )
+    try:
+        model_selection = model_router.select(
+            ModelRequest(requires_text=True, prefer_local=True)
+        )
+    except LookupError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Local inference is unavailable; no remote provider fallback is permitted",
+        ) from exc
+
+    query = (payload.context_query or payload.goal)[:200]
+    try:
+        context = AgentContextAssembler(settings.database_path).assemble(
+            identity.owner_user_id,
+            query=query,
+            include_memory=payload.include_memory,
+            include_knowledge=payload.include_knowledge,
+            knowledge_freshness_policy=payload.knowledge_freshness_policy,
+        )
+        evidence = json.dumps(
+            context["passages"],
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        loop_request = AgentLoopRequest(
+            goal=payload.goal,
+            retrieved_context=evidence,
+            prefer_local=True,
+            max_turns=payload.max_turns,
+            max_output_tokens=payload.max_output_tokens,
+            max_runtime_seconds=payload.max_runtime_seconds,
+            max_tool_calls=1,
+            max_total_output_tokens=payload.max_total_output_tokens,
+            max_total_input_chars=16_000,
+        )
+    except (TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="Agent input or context exceeds supported bounds") from exc
+
+    run_id = uuid4()
+    # Do not expose the owner's general tool registry to a paired Telegram Agent run.
+    # This first E7 slice can invoke only the pure text.echo helper; it cannot reach
+    # device, filesystem, network, task, publishing or other external-side-effect tools.
+    try:
+        safe_tools = build_tool_registry(
+            correlation_id=str(run_id),
+            owner_user_id=identity.owner_user_id,
+        ).scoped({"text.echo"})
+    except LookupError as exc:
+        raise HTTPException(status_code=503, detail="The bounded Agent tool profile is unavailable") from exc
+
+    result = AgentOrchestrator(model_router, safe_tools, registry).run(
+        loop_request,
+        granted_permissions=frozenset(),
+        permission_provider=lambda: frozenset(),
+    )
+    selected_provider = result.get("selected_provider")
+    provider = (
+        selected_provider.get("provider")
+        if isinstance(selected_provider, dict)
+        and isinstance(selected_provider.get("provider"), str)
+        else model_selection.provider
+    )
+    model = (
+        selected_provider.get("model")
+        if isinstance(selected_provider, dict)
+        and isinstance(selected_provider.get("model"), str)
+        else model_selection.model
+    )
+    resource_usage = result.get("resource_usage")
+    delegations = (
+        resource_usage.get("delegations", 0)
+        if isinstance(resource_usage, dict)
+        and type(resource_usage.get("delegations", 0)) is int
+        else 0
+    )
+    raw_answer = result.get("answer")
+    answer = raw_answer[:4_000] if isinstance(raw_answer, str) else None
+    raw_error = result.get("error_code")
+    error_code = raw_error[:80] if isinstance(raw_error, str) else None
+    sources = []
+    for passage in context["passages"][:8]:
+        if not isinstance(passage, dict):
+            continue
+        reference = passage.get("reference")
+        trust = passage.get("trust_classification")
+        if not isinstance(reference, str) or not isinstance(trust, str):
+            continue
+        source_ref = passage.get("source_ref")
+        freshness = passage.get("freshness_status")
+        sources.append(
+            TelegramAgentEvidenceSource(
+                reference=reference[:240],
+                source_ref=source_ref[:240] if isinstance(source_ref, str) else None,
+                trust_classification=trust[:80],
+                freshness_status=freshness[:40] if isinstance(freshness, str) else None,
+            )
+        )
+
+    repository = _tasks_repository()
+    AuditLogger(repository).record(
+        event_type="telegram.agent_run",
+        outcome="success" if result.get("status") == "completed" else "failure",
+        subject_type="agent_run",
+        subject_id=str(run_id),
+        actor_type="telegram_client",
+        actor_id=identity.client_id,
+        metadata={
+            "provider_mode": "local",
+            "status": result.get("status"),
+            "selected_provider": provider,
+            "turns": result.get("turns"),
+            "tool_calls": result.get("tool_calls"),
+            "delegations": delegations,
+            "context_passage_count": context.get("passage_count", 0),
+            "client_id": identity.client_id,
+            "telegram_user_id": identity.telegram_user_id,
+        },
+    )
+    return TelegramAgentRunResponse(
+        contract_version="telegram_agent_run.v1",
+        run_id=run_id,
+        status=str(result.get("status", "unknown"))[:40],
+        answer=answer,
+        error_code=error_code,
+        provider=provider,
+        model=model,
+        turns=min(3, max(0, result.get("turns", 0)))
+        if type(result.get("turns", 0)) is int
+        else 0,
+        tool_calls=min(1, max(0, result.get("tool_calls", 0)))
+        if type(result.get("tool_calls", 0)) is int
+        else 0,
+        delegations=min(2, max(0, delegations)),
+        context_passage_count=min(8, max(0, context.get("passage_count", 0))),
+        context_sources=sources,
+        permitted_tools=["text.echo"],
+        external_side_effects_performed=False,
     )
 
 
