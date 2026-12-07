@@ -32,9 +32,9 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 ### Scope map
 
 | Scope | Permitted capability |
-| `agents:read` | Read the frozen, server-defined specialist catalogue and profile digests; no prompt/instruction disclosure or execution authorization |
-| `agents:run` | Execute a bounded local-only specialist run (maximum 3 turns, 30 seconds, 1,536 output tokens) with only `text.echo`; no external side effects or general tool/task/device authority |
 |---|---|
+| `agents:read` | Read the frozen, server-defined specialist catalogue and profile digests; no prompt/instruction disclosure or execution authorization |
+| `agents:run` | Execute a bounded local-only specialist run (maximum 3 turns, 30 seconds, 1,536 output tokens) with only `text.echo`; no private memory/knowledge retrieval unless `context:assemble` is separately granted |
 | `models:read` | Read the bounded configured model/provider catalogue only; no health checks, model selection, inference or tool/task authority |
 | `status:read` | Read paired client status |
 | `tools:read` | Read the non-secret registered tool catalogue; does not authorize or invoke tools |
@@ -128,7 +128,7 @@ This is a contract and regression-test slice for X8, not a full ecosystem securi
 ## Agent registry and bounded execution (E7)
 
 - `GET /integrations/telegram/agents` requires `agents:read`. It returns only the frozen registry's reviewed names, versions, descriptions, allowlisted tool names, maximum turns and profile digests. Internal specialist instructions are never serialized.
-- `POST /integrations/telegram/agents/run` requires the separate `agents:run` scope. The first paired-client implementation is local-only, bounded to 3 turns, 30 seconds, 1,536 total output tokens and one tool call.
+- `POST /integrations/telegram/agents/run` requires the separate `agents:run` scope. The first paired-client implementation is local-only, bounded to 3 turns, 30 seconds, 1,536 total output tokens and one tool call. Memory and knowledge context are disabled by default; explicitly requesting either requires the additional, independently granted `context:assemble` scope.
 - The paired route gives the orchestrator a registry containing only `text.echo`, a pure formatting helper with no external side effect. It does not expose the owner's general ToolRegistry, device tools, network tools, task creation, publishing, file access or arbitrary tool invocation.
 - The run uses owner-scoped HUB memory/knowledge retrieval as untrusted evidence. The response includes source metadata but omits prompt traces, raw context passages and tool payloads. Audit records include only operation metadata and the paired client identity; the goal and retrieved content are not recorded.
 - Local inference is required. There is no remote-provider fallback or implicit paid-provider selection on this route. Missing local inference fails closed.
