@@ -88,7 +88,7 @@ The proposed path is:
 4. The Bridge calls only the loopback Hub API (`http://127.0.0.1:8000`) and stores Hub access/refresh credentials in the operating-system Keyring.
 5. The Bridge submits a bounded reply to the Worker; the Worker validates the lease and sends the reply through Telegram.
 
-The Worker must never call the local Hub directly. Do not create a public tunnel, expose the Hub port, or place Hub bearer credentials in D1, Worker variables, browser storage or Telegram messages. The initial transport does not authorize shell execution, arbitrary tools, Agent execution, task approval decisions, publishing or destructive operations. Memory review is limited to read-only inspection unless the owner separately grants memory:write for one explicit approval marker.
+The Worker must never call the local Hub directly. Do not create a public tunnel, expose the Hub port, or place Hub bearer credentials in D1, Worker variables, browser storage or Telegram messages. The historical Cloudflare Bridge compatibility transport does not authorize shell execution, arbitrary tools, Agent execution, task approval decisions, publishing or destructive operations. The canonical paired-client E7 API is separate and exposes only the bounded local-only Agent path described above through the explicit `agents:run` scope. Memory review is limited to read-only inspection unless the owner separately grants memory:write for one explicit approval marker.
 
 ### Historical provisioning notes — not an active rollout plan
 
