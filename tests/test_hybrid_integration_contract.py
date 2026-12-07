@@ -414,6 +414,8 @@ def test_hybrid_contract_document_matches_manifest_version_and_model_scope():
     assert f"**Version:** `{contract['contract_version']}`" in document
     assert "| `models:read` |" in document
     assert "GET `/integrations/telegram/models`" in document
+    assert "| `agents:read` |" in document
+    assert "| `agents:run` |" in document
     assert "\\n" not in document
 
 
@@ -436,24 +438,5 @@ def test_telegram_agent_registry_and_run_are_separate_opt_in_scopes():
     assert "agents:read" not in telegram["default_scopes"]
     assert "agents:run" not in telegram["default_scopes"]
     assert "tools:read" != run["required_scope"]
-
-
-def test_telegram_agent_registry_and_run_are_separate_opt_in_scopes():
-    telegram = _contract()["hub_telegram"]
-    by_path = {endpoint["path"]: endpoint for endpoint in telegram["endpoints"]}
-
-    catalog = by_path["/integrations/telegram/agents"]
-    run = by_path["/integrations/telegram/agents/run"]
-
-    assert catalog["method"] == "GET"
-    assert catalog["auth_mode"] == "paired_bearer"
-    assert catalog["required_scope"] == "agents:read"
-    assert "instructions" in catalog["purpose"]
-    assert run["method"] == "POST"
-    assert run["auth_mode"] == "paired_bearer"
-    assert run["required_scope"] == "agents:run"
-    assert "text.echo" in run["purpose"]
-    assert "external side effects" in run["purpose"]
-    assert "agents:read" not in telegram["default_scopes"]
-    assert "agents:run" not in telegram["default_scopes"]
-    assert "tools:read" != run["required_scope"]
+    assert "context:assemble" in run["purpose"]
+    assert "context:assemble" not in telegram["default_scopes"]
