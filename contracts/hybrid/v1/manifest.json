@@ -263,7 +263,7 @@
         "path": "/integrations/telegram/agents/run",
         "auth_mode": "paired_bearer",
         "required_scope": "agents:run",
-        "purpose": "Run a bounded local-only specialist workflow using owner-private context and at most the pure text.echo tool; max 3 turns, 30 seconds, 1,536 output tokens and no external side effects. Does not grant task, device, publishing or arbitrary tool authority."
+        "purpose": "Run a bounded local-only specialist workflow using at most the pure text.echo tool; max 3 turns, 30 seconds, 1,536 output tokens and no external side effects. Memory or knowledge retrieval is disabled by default and additionally requires the independent context:assemble scope when explicitly requested."
       },
       {
         "method": "POST",
