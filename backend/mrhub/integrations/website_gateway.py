@@ -670,6 +670,43 @@ class WebsiteGatewayConnector:
     async def stop(self) -> None:
         self._stop.set()
 
+    async def _provider_available(self) -> bool:
+        if self._provider is None:
+            return False
+        try:
+            timeout = httpx.Timeout(2.0, connect=1.0)
+            async with httpx.AsyncClient(
+                base_url=self.settings.local_inference_base_url,
+                timeout=timeout,
+                follow_redirects=False,
+                trust_env=False,
+            ) as client:
+                async with client.stream("GET", "/api/tags") as response:
+                    if response.status_code != 200:
+                        return False
+                    declared = response.headers.get("content-length")
+                    if declared and declared.isdecimal() and int(declared) > 16_384:
+                        return False
+                    chunks: list[bytes] = []
+                    total = 0
+                    async for chunk in response.aiter_bytes():
+                        total += len(chunk)
+                        if total > 16_384:
+                            return False
+                        chunks.append(chunk)
+            payload = json.loads(b"".join(chunks).decode("utf-8", errors="strict"))
+            models = payload.get("models") if isinstance(payload, dict) else None
+            wanted = self.settings.local_inference_model
+            if not isinstance(models, list) or not isinstance(wanted, str):
+                return False
+            return any(
+                isinstance(item, dict)
+                and wanted in {item.get("name"), item.get("model")}
+                for item in models
+            )
+        except (httpx.HTTPError, UnicodeDecodeError, ValueError, TypeError):
+            return False
+
     async def run_forever(self) -> None:
         try:
             _base_url, site_origin, passphrase = _connector_configuration(self.settings)
@@ -702,13 +739,7 @@ class WebsiteGatewayConnector:
                         except (TypeError, ValueError):
                             heartbeat_age = None
                     if heartbeat_age is None or heartbeat_age >= self.settings.website_gateway_heartbeat_interval_seconds:
-                        provider_available = False
-                        if self._provider is not None:
-                            try:
-                                health = await asyncio.to_thread(self._provider.health)
-                                provider_available = health.available
-                            except Exception:
-                                provider_available = False
+                        provider_available = await self._provider_available()
                         body = {
                             "protocol_version": PROTOCOL_VERSION,
                             "connector_version": CONNECTOR_VERSION,
