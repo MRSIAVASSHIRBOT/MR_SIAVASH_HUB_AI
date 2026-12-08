@@ -254,10 +254,14 @@ class WebsiteGatewayRepository:
     def get_pending_completion(self, request_id: str, connector_id: str) -> bytes | None:
         with self._connection() as connection:
             row = connection.execute(
-                "SELECT encrypted_payload FROM website_gateway_pending_completions WHERE request_id=?",
+                "SELECT connector_id, encrypted_payload FROM website_gateway_pending_completions WHERE request_id=?",
                 (request_id,),
             ).fetchone()
-        return bytes(row["encrypted_payload"]) if row is not None else None
+        if row is None:
+            return None
+        if row["connector_id"] != connector_id:
+            raise WebsiteGatewayError("completion_state_unavailable")
+        return bytes(row["encrypted_payload"])
 
     def save_pending_completion(
         self, connector_id: str, request_id: str, encrypted_payload: bytes
@@ -318,6 +322,21 @@ def prepare_website_gateway_connection(settings: Settings) -> dict[str, str]:
     active = repository.get_connector(status="active")
     if active is not None:
         raise WebsiteGatewayError("connector_already_active")
+    prepared = repository.get_connector(status="prepared")
+    if prepared is not None:
+        if (
+            prepared["environment"] != settings.website_gateway_environment
+            or prepared["site_origin"] != site_origin
+        ):
+            raise WebsiteGatewayError("connector_preparation_conflict")
+        return {
+            "connector_id": prepared["connector_id"],
+            "public_key": prepared["public_key"],
+            "environment": prepared["environment"],
+            "site_origin": prepared["site_origin"],
+            "requested_scopes": PUBLIC_SCOPE,
+            "status": "prepared",
+        }
     private_key = Ed25519PrivateKey.generate()
     connector_id = str(uuid4())
     public_key_bytes = private_key.public_key().public_bytes(
@@ -626,7 +645,7 @@ class WebsiteGatewayConnector:
                         base_url=settings.local_inference_base_url,
                         timeout_seconds=min(settings.local_inference_timeout_seconds, 40.0),
                     )
-            except (WebsiteGatewayError, ValueError):
+            except (WebsiteGatewayError, ProviderError, ValueError):
                 self._provider = None
 
     async def stop(self) -> None:
