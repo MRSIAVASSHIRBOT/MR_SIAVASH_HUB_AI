@@ -130,7 +130,9 @@ def test_context_scope_is_accepted_by_pairing_and_owner_scope_updates():
     assert "models:read" in all_scopes
     assert "agents:read" in all_scopes
     assert "agents:run" in all_scopes
-    assert len(all_scopes) == 17
+    assert "devices:read" in all_scopes
+    assert "devices:run" in all_scopes
+    assert len(all_scopes) == 19
 
     pairing = telegram_routes.PairingChallengeRequest(
         telegram_user_id=123456,
