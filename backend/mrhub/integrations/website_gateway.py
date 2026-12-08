@@ -97,8 +97,10 @@ def _canonical_origin(value: str | None, *, allow_loopback_http: bool = False) -
         raise WebsiteGatewayError("website_gateway_url_invalid") from exc
 
 
-def _connector_configuration(settings: Settings) -> tuple[str, str, str]:
-    if not settings.website_gateway_connector_enabled:
+def _connector_configuration(
+    settings: Settings, *, require_enabled: bool = True
+) -> tuple[str, str, str]:
+    if require_enabled and not settings.website_gateway_connector_enabled:
         raise WebsiteGatewayError("website_gateway_disabled")
     base_url = _canonical_origin(settings.website_gateway_base_url)
     site_origin = _canonical_origin(settings.website_gateway_site_origin)
@@ -554,7 +556,7 @@ def website_gateway_status(settings: Settings) -> dict[str, Any]:
 
 
 async def revoke_website_gateway_connection(settings: Settings) -> dict[str, str]:
-    base_url, site_origin, passphrase = _connector_configuration(settings)
+    base_url, site_origin, passphrase = _connector_configuration(settings, require_enabled=False)
     repository = WebsiteGatewayRepository(settings.database_path)
     record = repository.get_connector(status="active", environment=settings.website_gateway_environment, site_origin=site_origin)
     if record is None:
@@ -700,10 +702,17 @@ class WebsiteGatewayConnector:
                         except (TypeError, ValueError):
                             heartbeat_age = None
                     if heartbeat_age is None or heartbeat_age >= self.settings.website_gateway_heartbeat_interval_seconds:
+                        provider_available = False
+                        if self._provider is not None:
+                            try:
+                                health = await asyncio.to_thread(self._provider.health, 2.0)
+                                provider_available = health.available
+                            except Exception:
+                                provider_available = False
                         body = {
                             "protocol_version": PROTOCOL_VERSION,
                             "connector_version": CONNECTOR_VERSION,
-                            "health_state": "healthy" if self._provider is not None else "offline",
+                            "health_state": "healthy" if provider_available else "offline",
                         }
                         await _gateway_request(
                             client, private_key, record["connector_id"], "POST",
