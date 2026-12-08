@@ -705,7 +705,7 @@ class WebsiteGatewayConnector:
                         provider_available = False
                         if self._provider is not None:
                             try:
-                                health = await asyncio.to_thread(self._provider.health, 2.0)
+                                health = await asyncio.to_thread(self._provider.health)
                                 provider_available = health.available
                             except Exception:
                                 provider_available = False
