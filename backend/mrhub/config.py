@@ -66,6 +66,13 @@ class Settings(BaseSettings):
     code_engine_health_path: str = Field(default="/health", min_length=1, max_length=200)
     code_engine_timeout_seconds: float = Field(default=2.0, ge=0.2, le=10.0)
     code_engine_max_response_bytes: int = Field(default=8192, ge=256, le=16384)
+    website_gateway_connector_enabled: bool = False
+    website_gateway_base_url: str | None = None
+    website_gateway_site_origin: str | None = None
+    website_gateway_environment: Literal["preview", "production"] = "preview"
+    website_gateway_key_passphrase: SecretStr | None = None
+    website_gateway_poll_interval_seconds: int = Field(default=5, ge=2, le=30)
+    website_gateway_heartbeat_interval_seconds: int = Field(default=30, ge=10, le=120)
     mcp_enabled: bool = False
     mcp_host: Literal["127.0.0.1", "::1"] = "127.0.0.1"
     mcp_port: int = Field(default=8765, ge=1, le=65535)
