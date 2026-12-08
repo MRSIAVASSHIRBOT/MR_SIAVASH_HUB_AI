@@ -251,7 +251,7 @@ class WebsiteGatewayRepository:
                 (cursor, _now_iso(), connector_id),
             )
 
-    def get_pending_completion(self, request_id: str) -> bytes | None:
+    def get_pending_completion(self, request_id: str, connector_id: str) -> bytes | None:
         with self._connection() as connection:
             row = connection.execute(
                 "SELECT encrypted_payload FROM website_gateway_pending_completions WHERE request_id=?",
@@ -270,10 +270,10 @@ class WebsiteGatewayRepository:
                 (request_id, connector_id, encrypted_payload, _now_iso()),
             )
             row = connection.execute(
-                "SELECT encrypted_payload FROM website_gateway_pending_completions WHERE request_id=?",
+                "SELECT connector_id, encrypted_payload FROM website_gateway_pending_completions WHERE request_id=?",
                 (request_id,),
             ).fetchone()
-        if row is None:
+        if row is None or row["connector_id"] != connector_id:
             raise WebsiteGatewayError("completion_state_unavailable")
         return bytes(row["encrypted_payload"])
 
@@ -302,7 +302,7 @@ class WebsiteGatewayRepository:
         with self._connection() as connection:
             connection.execute(
                 """UPDATE website_gateway_connectors
-                SET status='revoked',encrypted_private_key=X'',revoked_at=?,updated_at=?
+                SET status='revoked',encrypted_private_key=NULL,revoked_at=?,updated_at=?
                 WHERE connector_id=?""",
                 (_now_iso(), _now_iso(), connector_id),
             )
@@ -348,9 +348,22 @@ async def _bounded_json(response: httpx.Response) -> dict[str, Any]:
     content_type = response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if content_type != "application/json":
         raise WebsiteGatewayError("gateway_response_invalid")
-    raw = await response.aread()
-    if len(raw) > MAX_RESPONSE_BYTES:
+    declared = response.headers.get("content-length")
+    if declared and declared.isdecimal() and int(declared) > MAX_RESPONSE_BYTES:
+        await response.aclose()
         raise WebsiteGatewayError("gateway_response_too_large")
+    chunks: list[bytes] = []
+    total = 0
+    try:
+        async for chunk in response.aiter_bytes():
+            total += len(chunk)
+            if total > MAX_RESPONSE_BYTES:
+                await response.aclose()
+                raise WebsiteGatewayError("gateway_response_too_large")
+            chunks.append(chunk)
+    finally:
+        await response.aclose()
+    raw = b"".join(chunks)
     try:
         result = json.loads(raw.decode("utf-8", errors="strict"))
     except (UnicodeDecodeError, ValueError) as exc:
@@ -390,7 +403,7 @@ async def _gateway_request(
     headers = _signed_headers(private_key, connector_id, method, path, body)
     try:
         request = client.build_request(method, path, content=body if payload is not None else None, headers=headers)
-        response = await client.send(request, follow_redirects=False)
+        response = await client.send(request, follow_redirects=False, stream=True)
         return await _bounded_json(response)
     except httpx.TimeoutException as exc:
         raise WebsiteGatewayError("gateway_timeout") from exc
@@ -464,7 +477,11 @@ async def pair_website_gateway_connection(
             base_url=base_url, timeout=timeout, follow_redirects=False,
             trust_env=False,
         ) as client:
-            response = await client.post("/v1/hub-connectors/exchange", json=payload)
+            request = client.build_request(
+                "POST", "/v1/hub-connectors/exchange",
+                json=payload, headers={"Accept": "application/json"},
+            )
+            response = await client.send(request, follow_redirects=False, stream=True)
             result = await _bounded_json(response)
     except httpx.TimeoutException as exc:
         raise WebsiteGatewayError("gateway_timeout") from exc
@@ -593,11 +610,24 @@ class WebsiteGatewayConnector:
         self._stop = asyncio.Event()
         self._provider: OllamaProvider | None = None
         if settings.local_inference_enabled and settings.local_inference_model:
-            self._provider = OllamaProvider(
-                model=settings.local_inference_model,
-                base_url=settings.local_inference_base_url,
-                timeout_seconds=min(settings.local_inference_timeout_seconds, 60.0),
-            )
+            try:
+                parsed = urlsplit(settings.local_inference_base_url)
+                if (
+                    parsed.scheme == "http"
+                    and (parsed.hostname or "").lower() in {"localhost", "127.0.0.1", "::1"}
+                    and parsed.username is None
+                    and parsed.password is None
+                    and parsed.path in {"", "/"}
+                    and not parsed.query
+                    and not parsed.fragment
+                ):
+                    self._provider = OllamaProvider(
+                        model=settings.local_inference_model,
+                        base_url=settings.local_inference_base_url,
+                        timeout_seconds=min(settings.local_inference_timeout_seconds, 40.0),
+                    )
+            except (WebsiteGatewayError, ValueError):
+                self._provider = None
 
     async def stop(self) -> None:
         self._stop.set()
@@ -637,7 +667,7 @@ class WebsiteGatewayConnector:
                         body = {
                             "protocol_version": PROTOCOL_VERSION,
                             "connector_version": CONNECTOR_VERSION,
-                            "health_state": "healthy" if self._provider is not None else "degraded",
+                            "health_state": "healthy" if self._provider is not None else "offline",
                         }
                         await _gateway_request(
                             client, private_key, record["connector_id"], "POST",
@@ -701,7 +731,7 @@ class WebsiteGatewayConnector:
         request_id = item["request_id"]
         if self.repository.is_completed(request_id):
             return True
-        encrypted = self.repository.get_pending_completion(request_id)
+        encrypted = self.repository.get_pending_completion(request_id, connector_id)
         if encrypted is None:
             if self._provider is None:
                 raise WebsiteGatewayError("local_model_unavailable")
@@ -712,7 +742,7 @@ class WebsiteGatewayConnector:
                     ProviderRequest(
                         input_text=prompt,
                         max_output_tokens=700,
-                        timeout_seconds=min(self.settings.local_inference_timeout_seconds, 60.0),
+                        timeout_seconds=min(self.settings.local_inference_timeout_seconds, 40.0),
                     ),
                 )
             except ProviderError as exc:
