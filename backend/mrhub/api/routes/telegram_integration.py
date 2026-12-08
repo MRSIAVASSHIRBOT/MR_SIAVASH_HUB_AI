@@ -37,6 +37,14 @@ from mrhub.api.dependencies import require_user
 from mrhub.api.routes.models import _enforce_kimi_request_limit, build_model_router
 from mrhub.api.telegram_auth import require_telegram_scope
 from mrhub.config import get_settings
+from mrhub.devices.pairing import DevicePairingRepository
+from mrhub.devices.tasks import (
+    DeviceTaskConflict,
+    DeviceTaskError,
+    DeviceTaskNotFound,
+    DeviceTaskPermissionError,
+    DeviceTaskRepository,
+)
 from mrhub.domain.tasks import RiskClass, TaskPriority, TaskRecord, TaskStatus
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.integrations.telegram_pairing import (
@@ -62,6 +70,7 @@ from mrhub.providers.router import ModelRequest
 from mrhub.security.audit import AuditLogger
 from mrhub.security.auth import AuthenticatedUser
 from mrhub.security.policy import ActionRequest, PolicyDecision, PolicyEngine
+from mrhub.security.tool_permissions import ToolPermissionService
 from mrhub.tools.builtins import build_tool_registry
 from mrhub.video_intelligence.generation_jobs import (
     VideoGenerationCancellationConflict,
@@ -92,11 +101,13 @@ from mrhub.video_intelligence.timeline_drafts import VideoTimelineDraftRepositor
 
 router = APIRouter(prefix="/integrations/telegram", tags=["telegram-integration"])
 
-MAX_TELEGRAM_SCOPES = 17
+MAX_TELEGRAM_SCOPES = 19
 
 TelegramScope = Literal[
     "agents:read",
     "agents:run",
+    "devices:read",
+    "devices:run",
     "status:read",
     "tools:read",
     "models:read",
@@ -434,6 +445,65 @@ class TelegramAgentRunResponse(BaseModel):
     context_sources: list[TelegramAgentEvidenceSource] = Field(max_length=8)
     permitted_tools: list[Literal["text.echo"]] = Field(max_length=1)
     external_side_effects_performed: Literal[False]
+
+
+class TelegramDeviceRegistryItem(BaseModel):
+    """Minimal owner-scoped device metadata; never returns device credentials."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    device_id: UUID
+    platform: Literal["windows", "android", "browser"]
+    label: str = Field(min_length=1, max_length=64)
+    status: Literal["active", "revoked"]
+    granted_scopes: list[str] = Field(max_length=8)
+    last_seen_at: str | None = Field(default=None, max_length=40)
+    runtime_state: Literal["unknown", "ready", "busy", "degraded"]
+    app_uptime_seconds: int = Field(ge=0, le=31_536_000)
+
+
+class TelegramDeviceRegistryResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    contract_version: Literal["telegram_device_registry.v1"]
+    devices: list[TelegramDeviceRegistryItem] = Field(max_length=100)
+    count: int = Field(ge=0, le=100)
+
+
+class TelegramDeviceAppLaunchRequest(BaseModel):
+    """One explicit, idempotent request for an allow-listed app launch."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    app: Literal["notepad", "calculator", "explorer", "browser", "chatgpt"]
+    idempotency_key: UUID
+    scheduled_at: AwareDatetime | None = None
+    expires_in_seconds: int = Field(default=300, ge=60, le=86_400, strict=True)
+    timeout_seconds: int = Field(default=30, ge=5, le=60, strict=True)
+
+
+class TelegramDeviceTaskSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    task_id: UUID
+    device_id: UUID
+    action: Literal["app.launch"]
+    app: Literal["notepad", "calculator", "explorer", "browser", "chatgpt"]
+    status: Literal[
+        "queued", "claimed", "reported_succeeded", "reported_failed",
+        "cancelled", "expired", "unknown_outcome"
+    ]
+    scheduled_at: AwareDatetime
+    expires_at: AwareDatetime
+    outcome_verified: bool | None
+
+
+class TelegramDeviceAppLaunchResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    contract_version: Literal["telegram_device_task.v1"]
+    task: TelegramDeviceTaskSummary
+    idempotent_replay: bool
 
 
 class TelegramMemoryCreateRequest(BaseModel):
@@ -1140,6 +1210,199 @@ def run_telegram_agent(
         permitted_tools=["text.echo"],
         external_side_effects_performed=False,
     )
+
+
+def _active_telegram_owner_permissions(owner_user_id: str) -> frozenset[str]:
+    repository = _tasks_repository()
+    return ToolPermissionService(
+        repository, AuditLogger(repository)
+    ).active_permissions(owner_user_id)
+
+
+def _device_task_summary(task: dict[str, object]) -> TelegramDeviceTaskSummary:
+    return TelegramDeviceTaskSummary.model_validate({
+        "task_id": task.get("task_id"),
+        "device_id": task.get("device_id"),
+        "action": task.get("action"),
+        "app": task.get("app"),
+        "status": task.get("status"),
+        "scheduled_at": task.get("scheduled_at"),
+        "expires_at": task.get("expires_at"),
+        "outcome_verified": task.get("outcome_verified"),
+    })
+
+
+@router.get("/devices", response_model=TelegramDeviceRegistryResponse)
+def list_telegram_devices(
+    response: Response,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("devices:read"))
+    ],
+) -> TelegramDeviceRegistryResponse:
+    """List only the paired owner's device metadata after both client scope and owner grant."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    permissions = _active_telegram_owner_permissions(identity.owner_user_id)
+    if "device.registry.read" not in permissions:
+        raise HTTPException(
+            status_code=403,
+            detail="The owner must separately grant device.registry.read in Hub.",
+        )
+
+    devices = DevicePairingRepository(get_settings().database_path).list_devices(
+        identity.owner_user_id
+    )
+    if len(devices) > 100:
+        raise HTTPException(status_code=503, detail="Device registry exceeds the supported response limit")
+    summaries = [
+        TelegramDeviceRegistryItem.model_validate({
+            "device_id": item["device_id"],
+            "platform": item["platform"],
+            "label": item["label"],
+            "status": item["status"],
+            "granted_scopes": item["granted_scopes"],
+            "last_seen_at": item["last_seen_at"],
+            "runtime_state": item["runtime_state"],
+            "app_uptime_seconds": item["app_uptime_seconds"],
+        })
+        for item in devices
+    ]
+    return TelegramDeviceRegistryResponse(
+        contract_version="telegram_device_registry.v1",
+        devices=summaries,
+        count=len(summaries),
+    )
+
+
+@router.post(
+    "/devices/{device_id}/app-launch",
+    response_model=TelegramDeviceAppLaunchResponse,
+    status_code=201,
+)
+def submit_telegram_device_app_launch(
+    device_id: UUID,
+    payload: TelegramDeviceAppLaunchRequest,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("devices:run"))
+    ],
+    response: Response,
+) -> TelegramDeviceAppLaunchResponse:
+    """Queue one allow-listed app launch; never executes on the request thread."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    permissions = _active_telegram_owner_permissions(identity.owner_user_id)
+    required_permissions = frozenset({"device.registry.read", "device.app_launch"})
+    if not required_permissions.issubset(permissions):
+        raise HTTPException(
+            status_code=403,
+            detail="The owner must grant device.registry.read and device.app_launch in Hub.",
+        )
+
+    devices = DevicePairingRepository(get_settings().database_path).list_devices(
+        identity.owner_user_id
+    )
+    device = next(
+        (item for item in devices if item.get("device_id") == str(device_id)),
+        None,
+    )
+    if device is None or device.get("status") != "active":
+        raise HTTPException(status_code=404, detail="Active owner device not found")
+    if "app.launch" not in device.get("granted_scopes", []):
+        raise HTTPException(status_code=403, detail="Selected device lacks the app.launch scope")
+
+    supported_apps = {
+        "windows": {"notepad", "calculator", "explorer", "browser", "chatgpt"},
+        "android": {"browser", "chatgpt"},
+        "browser": set(),
+    }
+    if payload.app not in supported_apps.get(str(device.get("platform")), set()):
+        raise HTTPException(status_code=422, detail="Selected app is not supported on this device")
+
+    decision = PolicyEngine().evaluate(ActionRequest(
+        action="device.app.launch",
+        risk_class=RiskClass.LOW,
+        user_approved=False,
+    ))
+    if decision.decision is not PolicyDecision.ALLOW:
+        raise HTTPException(status_code=403, detail="Hub policy denied this device task")
+
+    try:
+        task, created = DeviceTaskRepository(get_settings().database_path).create(
+            owner_user_id=identity.owner_user_id,
+            device_id=str(device_id),
+            action="app.launch",
+            app=payload.app,
+            required_scope="app.launch",
+            idempotency_key=str(payload.idempotency_key),
+            owner_confirmed=False,
+            scheduled_at=payload.scheduled_at,
+            expires_in_seconds=payload.expires_in_seconds,
+            timeout_seconds=payload.timeout_seconds,
+            required_owner_permissions=required_permissions,
+        )
+    except DeviceTaskNotFound as exc:
+        raise HTTPException(status_code=404, detail="Active owner device not found") from exc
+    except DeviceTaskPermissionError as exc:
+        raise HTTPException(status_code=403, detail="Device or owner permission changed before dispatch") from exc
+    except DeviceTaskConflict as exc:
+        raise HTTPException(status_code=409, detail="Device task conflicts with an existing request") from exc
+    except DeviceTaskError as exc:
+        raise HTTPException(status_code=422, detail="Device task request is invalid") from exc
+
+    repository = _tasks_repository()
+    AuditLogger(repository).record(
+        event_type="telegram.device_task_queued",
+        outcome="success",
+        subject_type="device_task",
+        subject_id=str(task["task_id"]),
+        actor_type="telegram_client",
+        actor_id=identity.client_id,
+        metadata={
+            "device_id": str(device_id),
+            "action": "app.launch",
+            "app": payload.app,
+            "idempotent_replay": not created,
+        },
+    )
+    return TelegramDeviceAppLaunchResponse(
+        contract_version="telegram_device_task.v1",
+        task=_device_task_summary(task),
+        idempotent_replay=not created,
+    )
+
+
+@router.get(
+    "/devices/{device_id}/tasks/{task_id}",
+    response_model=TelegramDeviceTaskSummary,
+)
+def get_telegram_device_task(
+    device_id: UUID,
+    task_id: UUID,
+    response: Response,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("devices:read"))
+    ],
+) -> TelegramDeviceTaskSummary:
+    """Read one device-task status for the exact paired owner without returning raw output."""
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    permissions = _active_telegram_owner_permissions(identity.owner_user_id)
+    if "device.registry.read" not in permissions:
+        raise HTTPException(
+            status_code=403,
+            detail="The owner must separately grant device.registry.read in Hub.",
+        )
+    task = DeviceTaskRepository(get_settings().database_path).get_for_owner(
+        owner_user_id=identity.owner_user_id,
+        device_id=str(device_id),
+        task_id=str(task_id),
+    )
+    if task is None:
+        raise HTTPException(status_code=404, detail="Device task not found")
+    return _device_task_summary(task)
 
 
 @router.get("/status")
