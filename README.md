@@ -234,3 +234,8 @@ A single-instance Render deployment blueprint is available in `render.yaml`. It 
 ## Infrastructure Program (INF0-INF16)
 
 The INF0-INF16 program defines the infrastructure strategy, local/cloud/hybrid compute, deployment, data, networking, resilience, observability, capacity and evolution gates. See [the execution program](docs/infrastructure/INFRASTRUCTURE_PROGRAM_INF0_INF16.md) and its [machine-readable acceptance matrix](docs/infrastructure/INFRASTRUCTURE_ACCEPTANCE_MATRIX.json).
+
+
+## Website Gateway integration
+
+See [the public-query connector runbook](docs/integrations/website-gateway-public-query-connector.md). This integration is disabled by default, outbound-only, and limited to explicit-consent public questions. It never exposes HUB or reads private memory, files, tasks, conversations, approvals, or tools.
