@@ -132,6 +132,8 @@ def test_models_read_is_an_independent_opt_in_pairing_scope():
         "status:read",
         "tools:read",
         "models:read",
+        "devices:read",
+        "devices:run",
         "tasks:read",
         "tasks:result",
         "tasks:create",
@@ -154,7 +156,10 @@ def test_models_read_is_an_independent_opt_in_pairing_scope():
     update = ClientScopesUpdateRequest(scopes=scopes)
 
     assert "models:read" in challenge.scopes
-    assert "models:read" in update.scopes
+    assert "devices:read" in challenge.scopes
+    assert "devices:run" in challenge.scopes
+    assert "devices:read" in update.scopes
+    assert "devices:run" in update.scopes
     assert "models:read" not in TelegramPairingRepository.ALLOWED_SCOPES - {"models:read"}
 
 
