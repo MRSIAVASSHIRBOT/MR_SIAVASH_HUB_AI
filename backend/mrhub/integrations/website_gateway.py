@@ -210,17 +210,27 @@ class WebsiteGatewayRepository:
                  _now_iso(), _now_iso()),
             )
 
-    def get_connector(self, connector_id: str | None = None, *, status: str | None = None) -> dict[str, Any] | None:
+    def get_connector(
+        self,
+        connector_id: str | None = None,
+        *,
+        status: str | None = None,
+        environment: str | None = None,
+        site_origin: str | None = None,
+    ) -> dict[str, Any] | None:
         with self._connection() as connection:
             query = "SELECT * FROM website_gateway_connectors"
             clauses: list[str] = []
             parameters: list[str] = []
-            if connector_id is not None:
-                clauses.append("connector_id=?")
-                parameters.append(connector_id)
-            if status is not None:
-                clauses.append("status=?")
-                parameters.append(status)
+            for column, value in (
+                ("connector_id", connector_id),
+                ("status", status),
+                ("environment", environment),
+                ("site_origin", site_origin),
+            ):
+                if value is not None:
+                    clauses.append(f"{column}=?")
+                    parameters.append(value)
             if clauses:
                 query += " WHERE " + " AND ".join(clauses)
             query += " ORDER BY updated_at DESC LIMIT 1"
@@ -319,10 +329,10 @@ class WebsiteGatewayRepository:
 def prepare_website_gateway_connection(settings: Settings) -> dict[str, str]:
     base_url, site_origin, passphrase = _connector_configuration(settings)
     repository = WebsiteGatewayRepository(settings.database_path)
-    active = repository.get_connector(status="active")
+    active = repository.get_connector(status="active", environment=settings.website_gateway_environment, site_origin=site_origin)
     if active is not None:
         raise WebsiteGatewayError("connector_already_active")
-    prepared = repository.get_connector(status="prepared")
+    prepared = repository.get_connector(status="prepared", environment=settings.website_gateway_environment, site_origin=site_origin)
     if prepared is not None:
         if (
             prepared["environment"] != settings.website_gateway_environment
@@ -546,7 +556,7 @@ def website_gateway_status(settings: Settings) -> dict[str, Any]:
 async def revoke_website_gateway_connection(settings: Settings) -> dict[str, str]:
     base_url, _site_origin, passphrase = _connector_configuration(settings)
     repository = WebsiteGatewayRepository(settings.database_path)
-    record = repository.get_connector(status="active")
+    record = repository.get_connector(status="active", environment=settings.website_gateway_environment, site_origin=settings.website_gateway_site_origin)
     if record is None:
         raise WebsiteGatewayError("connector_not_active")
     private_key = _private_key_decrypt(
@@ -666,7 +676,7 @@ class WebsiteGatewayConnector:
             return
         LOGGER.info("website_gateway_connector_started scope=%s", PUBLIC_SCOPE)
         while not self._stop.is_set():
-            record = self.repository.get_connector(status="active")
+            record = self.repository.get_connector(status="active", environment=self.settings.website_gateway_environment, site_origin=self.settings.website_gateway_site_origin)
             if record is None:
                 await self._sleep(self.settings.website_gateway_poll_interval_seconds)
                 continue
