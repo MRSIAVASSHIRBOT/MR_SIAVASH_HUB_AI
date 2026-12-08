@@ -1,5 +1,6 @@
 """FastAPI application entry point. Project attribution: MR_SIAVASH_IR_BOT."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from logging import getLogger
@@ -53,6 +54,7 @@ from mrhub.api.routes.tasks import router as tasks_router
 from mrhub.api.routes.telegram_integration import router as telegram_integration_router
 from mrhub.api.routes.tools import router as tools_router
 from mrhub.api.routes.video_intelligence import router as video_intelligence_router
+from mrhub.api.routes.website_gateway import router as website_gateway_router
 from mrhub.config import get_settings
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.infrastructure.request_metrics import RequestMetrics
@@ -66,9 +68,29 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-        """Initialize persistent storage before serving requests."""
+        """Initialize storage and run optional outbound integrations."""
         TaskRepository(settings.database_path).initialize()
-        yield
+        website_connector = None
+        website_connector_task = None
+        if settings.website_gateway_connector_enabled:
+            from mrhub.integrations.website_gateway import WebsiteGatewayConnector
+
+            website_connector = WebsiteGatewayConnector(settings)
+            website_connector_task = asyncio.create_task(
+                website_connector.run_forever(),
+                name="mrhub-website-gateway-public-relay",
+            )
+        try:
+            yield
+        finally:
+            if website_connector is not None:
+                await website_connector.stop()
+            if website_connector_task is not None:
+                try:
+                    await asyncio.wait_for(website_connector_task, timeout=5.0)
+                except TimeoutError:
+                    website_connector_task.cancel()
+                    await asyncio.gather(website_connector_task, return_exceptions=True)
 
     app = FastAPI(
         title=settings.app_name,
@@ -203,6 +225,7 @@ def create_app() -> FastAPI:
     include_api_router(security_lab_router)
     include_api_router(tools_router)
     include_api_router(video_intelligence_router)
+    include_api_router(website_gateway_router)
     include_api_router(agent_router)
     include_api_router(agent_registry_router)
     include_api_router(agent_context_router)
