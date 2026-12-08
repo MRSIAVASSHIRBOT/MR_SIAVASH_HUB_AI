@@ -763,7 +763,7 @@ class WorkflowRecoveryRepository:
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
             run = connection.execute(
-                "SELECT request_digest, status FROM workflow_runs WHERE workflow_id = ? AND (? IS NULL OR owner_user_id = ?)",
+                "SELECT request_digest, status, task_id, owner_user_id FROM workflow_runs WHERE workflow_id = ? AND (? IS NULL OR owner_user_id = ?)",
                 (str(workflow_id), owner_user_id, owner_user_id),
             ).fetchone()
             if run is None:
@@ -790,6 +790,15 @@ class WorkflowRecoveryRepository:
                 raise LookupError("Workflow step not found")
             if step["status"] != "unknown_outcome":
                 raise WorkflowRecoveryError("Step has no unknown outcome to reconcile")
+            unknown_attempt = connection.execute(
+                """
+                SELECT attempt_id, attempt_number FROM workflow_step_attempts
+                WHERE step_id = ? AND status = 'unknown_outcome'
+                """,
+                (step["step_id"],),
+            ).fetchone()
+            if unknown_attempt is None:
+                raise WorkflowRecoveryError("Unknown step attempt is unavailable")
             cursor = connection.execute(
                 """
                 UPDATE workflow_step_attempts
@@ -854,6 +863,34 @@ class WorkflowRecoveryRepository:
                         updated_at = ? WHERE workflow_id = ?
                     """,
                     (now, str(workflow_id)),
+                )
+            if owner_user_id is not None and run["task_id"] is not None:
+                audit_metadata = {
+                    "workflow_id": str(workflow_id),
+                    "step_id": step["step_key"],
+                    "step_number": step["step_number"],
+                    "attempt_id": unknown_attempt["attempt_id"],
+                    "attempt_number": unknown_attempt["attempt_number"],
+                    "output_digest": output_digest,
+                }
+                connection.execute(
+                    """
+                    INSERT INTO audit_events (
+                        event_id, event_type, outcome, subject_type,
+                        subject_id, actor_type, actor_id, created_at, metadata_json
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        str(uuid4()),
+                        "agent.workflow.step.reconciled",
+                        outcome,
+                        "task",
+                        run["task_id"],
+                        "user",
+                        owner_user_id,
+                        now,
+                        json.dumps(audit_metadata, ensure_ascii=False, sort_keys=True),
+                    ),
                 )
             self._refresh_dependency_states(connection, workflow_id)
             return checkpoint
@@ -1420,14 +1457,60 @@ class WorkflowRecoveryRepository:
                 return None
             steps = connection.execute(
                 """
-                SELECT step_number, step_key, depends_on_json, dependency_state,
+                SELECT step_id, step_number, step_key, depends_on_json, dependency_state,
                        step_kind, step_name, status, input_digest,
                        output_digest, error_code, attempt_count, started_at, finished_at
                 FROM workflow_steps WHERE workflow_id = ? ORDER BY step_number
                 """,
                 (str(workflow_id),),
             ).fetchall()
-        return {
+            checkpoints = connection.execute(
+                """
+                SELECT checkpoint_id, checkpoint_version, step_number,
+                       state_digest, created_at, step_key
+                FROM workflow_checkpoints
+                WHERE workflow_id = ? ORDER BY checkpoint_version
+                """,
+                (str(workflow_id),),
+            ).fetchall()
+            attempts = connection.execute(
+                """
+                SELECT a.attempt_id, s.step_id, s.step_key, a.attempt_number, a.status,
+                       a.error_code, a.started_at, a.finished_at
+                FROM workflow_step_attempts AS a
+                JOIN workflow_steps AS s ON s.step_id = a.step_id
+                WHERE s.workflow_id = ?
+                ORDER BY s.step_number, a.attempt_number
+                """,
+                (str(workflow_id),),
+            ).fetchall()
+            lifecycle_events = connection.execute(
+                """
+                SELECT event.event_type, event.outcome, event.created_at,
+                       event.metadata_json
+                FROM audit_events AS event
+                WHERE event.subject_type = 'task'
+                  AND event.subject_id = ?
+                  AND event.event_type LIKE 'agent.workflow.tool.%'
+                  AND json_extract(event.metadata_json, '$.workflow_id') = ?
+                ORDER BY event.created_at, event.event_id
+                """,
+                (run["task_id"], str(workflow_id)),
+            ).fetchall() if owner_user_id is not None and run["task_id"] is not None else []
+            reconciliation_events = connection.execute(
+                """
+                SELECT event.event_type, event.outcome, event.actor_type,
+                       event.actor_id, event.created_at, event.metadata_json
+                FROM audit_events AS event
+                WHERE event.subject_type = 'task'
+                  AND event.subject_id = ?
+                  AND event.event_type = 'agent.workflow.step.reconciled'
+                  AND json_extract(event.metadata_json, '$.workflow_id') = ?
+                ORDER BY event.created_at, event.event_id
+                """,
+                (run["task_id"], str(workflow_id)),
+            ).fetchall() if owner_user_id is not None and run["task_id"] is not None else []
+        snapshot: dict[str, object] = {
             "workflow_id": run["workflow_id"],
             "task_id": run["task_id"],
             "status": run["status"],
@@ -1442,7 +1525,41 @@ class WorkflowRecoveryRepository:
                 }
                 for row in steps
             ],
+            "checkpoints": [dict(row) for row in checkpoints],
+            "step_attempts": [dict(row) for row in attempts],
+            "tool_lifecycle_events": [
+                {
+                    "event_type": row["event_type"],
+                    "outcome": row["outcome"],
+                    "created_at": row["created_at"],
+                    "metadata": json.loads(row["metadata_json"]),
+                }
+                for row in lifecycle_events
+            ],
+            "reconciliation_events": [
+                {
+                    "event_type": row["event_type"],
+                    "outcome": row["outcome"],
+                    "actor_type": row["actor_type"],
+                    "actor_id": row["actor_id"],
+                    "created_at": row["created_at"],
+                    "metadata": json.loads(row["metadata_json"]),
+                }
+                for row in reconciliation_events
+            ],
             "stored_request": False,
             "stored_step_payloads": False,
             "stored_step_outputs": False,
         }
+        if owner_user_id is not None:
+            from mrhub.security.autonomy import (
+                autonomy_assessment_for_verified_workflow_snapshot,
+            )
+
+            assessment = autonomy_assessment_for_verified_workflow_snapshot(
+                snapshot,
+                expected_workflow_id=str(workflow_id),
+                owner_user_id=owner_user_id,
+            )
+            snapshot["autonomy"] = assessment.model_dump(mode="json")
+        return snapshot
