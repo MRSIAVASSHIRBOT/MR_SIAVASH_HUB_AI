@@ -1,7 +1,7 @@
 """Owner-only lifecycle APIs for the outbound public website connector."""
 from __future__ import annotations
 
-from typing import Annotated, Literal
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -16,7 +16,6 @@ from mrhub.integrations.website_gateway import (
     revoke_website_gateway_connection,
     website_gateway_status,
 )
-from mrhub.security.auth import AuthenticatedUser
 
 router = APIRouter(
     prefix="/integrations/website-gateway",
@@ -55,16 +54,12 @@ def _raise_gateway_error(exc: WebsiteGatewayError) -> None:
 
 
 @router.get("/status")
-def get_website_gateway_status(
-    _user: Annotated[AuthenticatedUser, Depends(require_user)],
-) -> dict[str, object]:
+def get_website_gateway_status() -> dict[str, object]:
     return website_gateway_status(get_settings())
 
 
 @router.post("/prepare", status_code=201)
-def prepare_website_gateway(
-    _user: Annotated[AuthenticatedUser, Depends(require_user)],
-) -> dict[str, str]:
+def prepare_website_gateway() -> dict[str, str]:
     try:
         return prepare_website_gateway_connection(get_settings())
     except WebsiteGatewayError as exc:
@@ -75,7 +70,6 @@ def prepare_website_gateway(
 @router.post("/pair")
 async def pair_website_gateway(
     payload: PairWebsiteGatewayRequest,
-    _user: Annotated[AuthenticatedUser, Depends(require_user)],
 ) -> dict[str, str]:
     try:
         return await pair_website_gateway_connection(
@@ -87,9 +81,7 @@ async def pair_website_gateway(
 
 
 @router.post("/revoke")
-async def revoke_website_gateway(
-    _user: Annotated[AuthenticatedUser, Depends(require_user)],
-) -> dict[str, str]:
+async def revoke_website_gateway() -> dict[str, str]:
     try:
         return await revoke_website_gateway_connection(get_settings())
     except WebsiteGatewayError as exc:
