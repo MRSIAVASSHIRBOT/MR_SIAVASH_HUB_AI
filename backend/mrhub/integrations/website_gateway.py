@@ -438,8 +438,15 @@ async def pair_website_gateway_connection(
         "challenge_id", "challenge", "connector_id", "environment",
         "site_origin", "requested_scopes", "expires_at",
     }
-    if set(challenge) != required:
+    allowed = required | {"request_id"}
+    if not required <= set(challenge) or set(challenge) - allowed:
         raise WebsiteGatewayError("pairing_payload_invalid")
+    if "request_id" in challenge:
+        try:
+            if str(UUID(challenge["request_id"])) != challenge["request_id"]:
+                raise ValueError
+        except (ValueError, TypeError, AttributeError) as exc:
+            raise WebsiteGatewayError("pairing_payload_invalid") from exc
     try:
         challenge_id = str(UUID(challenge["challenge_id"]))
         connector_id = str(UUID(challenge["connector_id"]))
