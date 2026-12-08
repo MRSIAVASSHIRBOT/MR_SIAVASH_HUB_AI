@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import HTTPException, Response
@@ -97,8 +97,9 @@ def test_device_registry_returns_only_bounded_owner_metadata(monkeypatch, tmp_pa
     assert "last_task_id" not in serialized
 
 
+@pytest.mark.parametrize(("created", "expected_status"), [(True, 201), (False, 200)])
 def test_telegram_device_app_launch_is_allowlisted_idempotent_and_owner_granted(
-    monkeypatch, tmp_path
+    monkeypatch, tmp_path, created, expected_status
 ):
     device = _device()
     captured = {}
@@ -127,7 +128,7 @@ def test_telegram_device_app_launch_is_allowlisted_idempotent_and_owner_granted(
                 "scheduled_at": (kwargs["scheduled_at"] or now).isoformat(),
                 "expires_at": (now + timedelta(seconds=kwargs["expires_in_seconds"])).isoformat(),
                 "outcome_verified": None,
-            }, True)
+            }, created)
 
     class FakePolicyEngine:
         def evaluate(self, action):
@@ -157,13 +158,13 @@ def test_telegram_device_app_launch_is_allowlisted_idempotent_and_owner_granted(
         lambda: SimpleNamespace(database_path=tmp_path / "hub.sqlite3"),
     )
 
-    response = Response()
+    response = Response(status_code=201)
     request = telegram_routes.TelegramDeviceAppLaunchRequest(
         app="calculator",
         idempotency_key=uuid4(),
     )
     result = telegram_routes.submit_telegram_device_app_launch(
-        device_id=__import__("uuid").UUID(device["device_id"]),
+        device_id=UUID(device["device_id"]),
         payload=request,
         identity=_identity(),
         response=response,
@@ -172,7 +173,8 @@ def test_telegram_device_app_launch_is_allowlisted_idempotent_and_owner_granted(
     assert result.contract_version == "telegram_device_task.v1"
     assert result.task.app == "calculator"
     assert result.task.status == "queued"
-    assert result.idempotent_replay is False
+    assert result.idempotent_replay is (not created)
+    assert response.status_code == expected_status
     assert captured["action"] == "app.launch"
     assert captured["owner_confirmed"] is False
     assert captured["required_owner_permissions"] == frozenset({
@@ -206,7 +208,7 @@ def test_telegram_device_app_launch_rejects_platform_unsupported_app(monkeypatch
 
     with pytest.raises(HTTPException) as error:
         telegram_routes.submit_telegram_device_app_launch(
-            device_id=__import__("uuid").UUID(device["device_id"]),
+            device_id=UUID(device["device_id"]),
             payload=telegram_routes.TelegramDeviceAppLaunchRequest(
                 app="notepad",
                 idempotency_key=uuid4(),
