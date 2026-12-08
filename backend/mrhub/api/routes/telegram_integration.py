@@ -1351,6 +1351,9 @@ def submit_telegram_device_app_launch(
     except DeviceTaskError as exc:
         raise HTTPException(status_code=422, detail="Device task request is invalid") from exc
 
+    if not created:
+        response.status_code = 200
+
     repository = _tasks_repository()
     AuditLogger(repository).record(
         event_type="telegram.device_task_queued",
