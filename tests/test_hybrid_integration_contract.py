@@ -21,7 +21,7 @@ def test_hybrid_contract_declares_supported_version_and_owners():
     contract = _contract()
 
     assert contract["contract_id"] == "mr-siavash-hybrid-integration"
-    assert contract["contract_version"] == "1.3.0"
+    assert contract["contract_version"] == "1.4.0"
     assert contract["owners"] == {
         "hub": "private-state-policy-and-agent-control-plane",
         "el_ai": "telegram-transport-identity-and-command-routing",
@@ -81,8 +81,8 @@ def test_telegram_scopes_and_default_scope_match_implementation():
 
     assert declared_scopes == implemented_scopes
     assert contract["hub_telegram"]["default_scopes"] == sorted(DEFAULT_SCOPES)
-    assert contract["hub_telegram"]["request_constraints"]["client_scope_update_max_scopes"] == 17
-    assert len(contract["hub_telegram"]["scopes"]) == 17
+    assert contract["hub_telegram"]["request_constraints"]["client_scope_update_max_scopes"] == 19
+    assert len(contract["hub_telegram"]["scopes"]) == 19
 
 
 def test_telegram_token_and_challenge_lifetimes_match_implementation():
@@ -440,3 +440,25 @@ def test_telegram_agent_registry_and_run_are_separate_opt_in_scopes():
     assert "tools:read" != run["required_scope"]
     assert "context:assemble" in run["purpose"]
     assert "context:assemble" not in telegram["default_scopes"]
+
+
+def test_telegram_device_routes_are_scoped_and_manifested():
+    telegram = _contract()["hub_telegram"]
+    by_path = {endpoint["path"]: endpoint for endpoint in telegram["endpoints"]}
+
+    registry = by_path["/integrations/telegram/devices"]
+    submit = by_path["/integrations/telegram/devices/{device_id}/app-launch"]
+    status = by_path["/integrations/telegram/devices/{device_id}/tasks/{task_id}"]
+
+    assert registry["method"] == "GET"
+    assert registry["required_scope"] == "devices:read"
+    assert "device.registry.read" in registry["purpose"]
+    assert submit["method"] == "POST"
+    assert submit["required_scope"] == "devices:run"
+    assert "device.app_launch" in submit["purpose"]
+    assert "app.launch" in submit["purpose"]
+    assert "credentials" in submit["purpose"]
+    assert status["method"] == "GET"
+    assert status["required_scope"] == "devices:read"
+    assert "devices:read" not in telegram["default_scopes"]
+    assert "devices:run" not in telegram["default_scopes"]
