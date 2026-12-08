@@ -1,7 +1,7 @@
 # Hybrid Integration Contract v1
 
 **Contract ID:** `mr-siavash-hybrid-integration`  
-**Version:** `1.3.0`  
+**Version:** `1.4.0`  
 **Canonical manifest:** [`contracts/hybrid/v1/manifest.json`](../../contracts/hybrid/v1/manifest.json)  
 **Status:** Approved baseline; describes implemented interfaces only.
 
@@ -26,7 +26,7 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 - Authenticated client calls send `Authorization: Bearer <scoped_access_token>` and `X-Telegram-User-Id`.
 - Default pairing scope is `status:read`; additional scopes must be explicitly granted. The independent `context:assemble` scope is opt-in and is not implied by either memory scope.
 - The authenticated owner can replace scopes on an active paired client through `PUT /integrations/telegram/clients/{client_id}/scopes`; the update is audited and applies to the next request. `memory:write` is never granted by default and is required only for the explicit one-entry approval endpoint. Revoked or foreign clients cannot be updated.
-- The Hub remains authoritative for client ownership, scope enforcement, task ownership, policy evaluation, and revocation. `agents:read` and `agents:run` are independent opt-in scopes and are not included in the default grant; neither implies `tools:read`, task permissions, device permissions or publishing authority.
+- The Hub remains authoritative for client ownership, scope enforcement, task ownership, policy evaluation, and revocation. `agents:read`, `agents:run`, `devices:read` and `devices:run` are independent opt-in scopes and are not included in the default grant. Device scopes additionally require separate owner grants and the selected device's own capability scope.
 - EL_AI stores credentials in the operating-system credential store and must not place credentials in URLs, logs, source control, or browser storage.
 
 ### Scope map
@@ -36,6 +36,8 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 | `agents:read` | Read the frozen, server-defined specialist catalogue and profile digests; no prompt/instruction disclosure or execution authorization |
 | `agents:run` | Execute a bounded local-only specialist run (maximum 3 turns, 30 seconds, 1,536 output tokens) with only `text.echo`; no private memory/knowledge retrieval unless `context:assemble` is separately granted |
 | `models:read` | Read the bounded configured model/provider catalogue only; no health checks, model selection, inference or tool/task authority |
+| `devices:read` | Read owner device metadata only when the owner separately grants `device.registry.read`; no credential exposure |
+| `devices:run` | Queue one allow-listed app launch only when the owner separately grants `device.registry.read` and `device.app_launch`, and the selected device has `app.launch` |
 | `status:read` | Read paired client status |
 | `tools:read` | Read the non-secret registered tool catalogue; does not authorize or invoke tools |
 | `tasks:read` | Read own tasks and cursor-paginated task event history |
@@ -52,6 +54,9 @@ The Hub API is rooted at `/integrations/telegram`. The exact methods, paths, aut
 ### Bounded operations
 
 - GET `/integrations/telegram/models` requires the independent opt-in `models:read` scope; returns at most 50 configured descriptors with provider/model IDs, declared capabilities, local/remote classification, priority and configured availability. The response is private and non-cacheable; it contains no credentials and performs no health probes, model selection or inference.
+- GET `/integrations/telegram/devices` returns at most 100 metadata-only devices after `devices:read` plus the owner's independent `device.registry.read` grant. No device or refresh credentials are serialized.
+- POST `/integrations/telegram/devices/{device_id}/app-launch` queues only a fixed app alias under `devices:run`, the owner's `device.registry.read` and `device.app_launch` grants, and the device's own `app.launch` scope. It is idempotent and asynchronous; HTTP acceptance is not execution evidence.
+- GET `/integrations/telegram/devices/{device_id}/tasks/{task_id}` returns bounded status metadata only. Expired or uncertain leases are never replayed and reported outcomes are not described as independently verified.
 
 - Task listing: 1–50 records per page; cursor maximum 512 characters.
 - Task history: 1–50 events per page; cursor maximum 512 characters.
@@ -133,3 +138,13 @@ This is a contract and regression-test slice for X8, not a full ecosystem securi
 - The run uses owner-scoped HUB memory/knowledge retrieval as untrusted evidence. The response includes source metadata but omits prompt traces, raw context passages and tool payloads. Audit records include only operation metadata and the paired client identity; the goal and retrieved content are not recorded.
 - Local inference is required. There is no remote-provider fallback or implicit paid-provider selection on this route. Missing local inference fails closed.
 - The owner must explicitly grant `agents:read` and/or `agents:run` through the authenticated HUB control plane. Existing paired clients do not inherit either scope automatically.
+
+
+## Telegram ↔ EL_AGENT device bridge (E8)
+
+- The existing EL_AGENT device identity, one-time pairing, heartbeat and leased-task protocol remain authoritative. EL_AI is only a scoped requester and never receives device bearer or refresh credentials.
+- The new Telegram device routes are owner-scoped projections over the canonical HUB device registry and queue. They do not create a second device registry or a second execution worker.
+- Device visibility requires both the paired Telegram client's `devices:read` scope and the owner's active `device.registry.read` grant. App-launch admission additionally requires `devices:run`, `device.app_launch`, and the selected device's exact `app.launch` scope.
+- The first Telegram mutation is limited to fixed application aliases supported by the selected platform. No shell, arbitrary executable path, URL, screenshot, file access, keyboard/mouse control, or unrestricted device execution is exposed.
+- Queue status is not proof of device execution. The device reports an outcome through its existing lease-fenced task API; an expired or ambiguous outcome remains unknown and is never automatically replayed.
+- Existing pairings retain their current scopes. An owner must explicitly update the paired Telegram client's scopes and issue the separate HUB owner grants; no automatic privilege upgrade occurs.
