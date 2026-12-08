@@ -1840,8 +1840,8 @@ MIGRATIONS = (
                 public_key TEXT NOT NULL CHECK (
                     length(public_key) = 43 AND public_key NOT GLOB '*[^A-Za-z0-9_-]*'
                 ),
-                encrypted_private_key BLOB NOT NULL CHECK (
-                    length(encrypted_private_key) BETWEEN 1 AND 8192
+                encrypted_private_key BLOB CHECK (
+                    encrypted_private_key IS NULL OR length(encrypted_private_key) BETWEEN 1 AND 8192
                 ),
                 status TEXT NOT NULL CHECK (status IN ('prepared', 'active', 'revoked')),
                 cursor TEXT CHECK (cursor IS NULL OR length(cursor) <= 1024),
