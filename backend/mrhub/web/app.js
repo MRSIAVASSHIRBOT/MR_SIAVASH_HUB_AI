@@ -310,6 +310,8 @@
     { value: "status:read", label: "مشاهدهٔ وضعیت Hub" },
     { value: "agents:read", label: "مشاهدهٔ فهرست متخصصان Agent (بدون اجرا)" },
     { value: "agents:run", label: "اجرای محدود Agent محلی (فقط ابزار text.echo)" },
+    { value: "devices:read", label: "مشاهدهٔ دستگاه‌های جفت‌شده با HUB" },
+    { value: "devices:run", label: "ثبت درخواست اجرای برنامهٔ ازپیش‌مجاز روی دستگاه" },
     { value: "models:read", label: "مشاهدهٔ کاتالوگ مدل‌ها و ارائه‌دهندگان (بدون اجرا)" },
     { value: "tools:read", label: "مشاهدهٔ کاتالوگ ابزارها (بدون اجرا)" },
     { value: "tasks:read", label: "مشاهدهٔ وضعیت و تاریخچهٔ وظایف" },
