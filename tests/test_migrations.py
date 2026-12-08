@@ -52,6 +52,9 @@ def test_fresh_database_applies_all_migrations_and_is_idempotent(tmp_path):
         "research_discovery_requests", "research_discovery_provider_backoff",
         "resource_reply_configs", "research_sources", "video_scene_jobs", "personal_devices",
         "personal_device_tasks",
+        "website_gateway_connectors",
+        "website_gateway_pending_completions",
+        "website_gateway_completed_requests",
     } <= {
         row["name"]
         for row in connection.execute(
@@ -116,6 +119,24 @@ def test_fresh_database_applies_all_migrations_and_is_idempotent(tmp_path):
     ).fetchone()
     assert cleanup_index is not None
     assert "owner_user_id, attempt_count, updated_at, created_at" in cleanup_index["sql"]
+    gateway_key_columns = {
+        row["name"]
+        for row in connection.execute("PRAGMA table_info(website_gateway_connectors)")
+    }
+    assert {
+        "connector_id", "environment", "site_origin", "public_key",
+        "encrypted_private_key", "status", "cursor", "last_heartbeat_at",
+        "revoked_at",
+    } <= gateway_key_columns
+    # Revocation must be able to erase the encrypted private key.
+    gateway_key_definition = next(
+        row for row in connection.execute("PRAGMA table_info(website_gateway_connectors)")
+        if row["name"] == "encrypted_private_key"
+    )
+    assert gateway_key_definition["notnull"] == 0
+    assert connection.execute(
+        "PRAGMA foreign_key_check"
+    ).fetchall() == []
     connection.close()
 
 
