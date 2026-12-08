@@ -1621,7 +1621,7 @@ def test_v61_creates_governed_ml_lab_registry_tables_and_owner_constraints(tmp_p
     current_version = connection.execute(
         "SELECT MAX(version) FROM schema_migrations"
     ).fetchone()[0]
-    assert current_version == 62
+    assert current_version == 63
 
     tables = {
         row["name"]
