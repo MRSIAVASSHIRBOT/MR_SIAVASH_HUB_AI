@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import base64
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
+from cryptography.hazmat.primitives import serialization
 from pydantic import SecretStr
 
 from mrhub.config import Settings
@@ -78,7 +79,10 @@ def test_prepare_creates_local_encrypted_ed25519_identity(tmp_path):
         settings.website_gateway_key_passphrase.get_secret_value(),
         prepared["connector_id"],
     )
-    public_raw = private_key.public_key().public_bytes_raw()
+    public_raw = private_key.public_key().public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    )
     assert base64.urlsafe_b64encode(public_raw).decode().rstrip("=") == prepared["public_key"]
 
 
