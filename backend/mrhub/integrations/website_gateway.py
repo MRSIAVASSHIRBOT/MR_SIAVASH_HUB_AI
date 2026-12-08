@@ -554,9 +554,9 @@ def website_gateway_status(settings: Settings) -> dict[str, Any]:
 
 
 async def revoke_website_gateway_connection(settings: Settings) -> dict[str, str]:
-    base_url, _site_origin, passphrase = _connector_configuration(settings)
+    base_url, site_origin, passphrase = _connector_configuration(settings)
     repository = WebsiteGatewayRepository(settings.database_path)
-    record = repository.get_connector(status="active", environment=settings.website_gateway_environment, site_origin=settings.website_gateway_site_origin)
+    record = repository.get_connector(status="active", environment=settings.website_gateway_environment, site_origin=site_origin)
     if record is None:
         raise WebsiteGatewayError("connector_not_active")
     private_key = _private_key_decrypt(
@@ -670,13 +670,13 @@ class WebsiteGatewayConnector:
 
     async def run_forever(self) -> None:
         try:
-            _base_url, _site_origin, passphrase = _connector_configuration(self.settings)
+            _base_url, site_origin, passphrase = _connector_configuration(self.settings)
         except WebsiteGatewayError as exc:
             LOGGER.warning("website_gateway_not_started reason_code=%s", exc.code)
             return
         LOGGER.info("website_gateway_connector_started scope=%s", PUBLIC_SCOPE)
         while not self._stop.is_set():
-            record = self.repository.get_connector(status="active", environment=self.settings.website_gateway_environment, site_origin=self.settings.website_gateway_site_origin)
+            record = self.repository.get_connector(status="active", environment=self.settings.website_gateway_environment, site_origin=site_origin)
             if record is None:
                 await self._sleep(self.settings.website_gateway_poll_interval_seconds)
                 continue
