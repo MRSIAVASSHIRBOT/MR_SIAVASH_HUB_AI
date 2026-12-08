@@ -714,15 +714,22 @@ class WebsiteGatewayConnector:
             LOGGER.warning("website_gateway_not_started reason_code=%s", exc.code)
             return
         LOGGER.info("website_gateway_connector_started scope=%s", PUBLIC_SCOPE)
+        cached_connector_id: str | None = None
+        cached_private_key: Ed25519PrivateKey | None = None
         while not self._stop.is_set():
             record = self.repository.get_connector(status="active", environment=self.settings.website_gateway_environment, site_origin=site_origin)
             if record is None:
+                cached_connector_id = None
+                cached_private_key = None
                 await self._sleep(self.settings.website_gateway_poll_interval_seconds)
                 continue
             try:
-                private_key = _private_key_decrypt(
-                    bytes(record["encrypted_private_key"]), passphrase, record["connector_id"]
-                )
+                if cached_connector_id != record["connector_id"] or cached_private_key is None:
+                    cached_private_key = _private_key_decrypt(
+                        bytes(record["encrypted_private_key"]), passphrase, record["connector_id"]
+                    )
+                    cached_connector_id = record["connector_id"]
+                private_key = cached_private_key
                 base_url, _site_origin, _passphrase = _connector_configuration(self.settings)
                 timeout = httpx.Timeout(8.0, connect=3.0)
                 async with httpx.AsyncClient(
