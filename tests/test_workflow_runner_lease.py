@@ -1,17 +1,38 @@
 import sqlite3
+from datetime import UTC, datetime, timedelta
 from threading import Event
 
 import pytest
 from pydantic import BaseModel
 
 from mrhub.agents.core import AgentCore, AgentPlanRequest
+import mrhub.agents.workflow_runner as workflow_runner_module
 from mrhub.agents.workflow_runner import AgentWorkflowRunner, _failure_trace_for_tool
-from mrhub.domain.tasks import RiskClass
+from mrhub.domain.tasks import RiskClass, TaskRecord, TaskStatus
 from mrhub.infrastructure.database import TaskRepository
+from mrhub.jobs.engine import JobEngine
+from mrhub.jobs.leases import LeaseManager
+from mrhub.jobs.recovery import WorkflowRecoveryRepository
 from mrhub.jobs.leases import LeaseError, WorkerLease
 from mrhub.providers.router import ModelRouter
 from mrhub.providers.stub import StubProvider
 from mrhub.tools.registry import ReplaySafety, ToolDefinition, ToolRegistry
+
+
+class ClockAdvancingConnection:
+    def __init__(self, connection, clock, after):
+        self._connection = connection
+        self._clock = clock
+        self._after = after
+
+    def execute(self, sql, parameters=()):
+        cursor = self._connection.execute(sql, parameters)
+        if sql.strip().upper() == "BEGIN IMMEDIATE":
+            self._clock["now"] = self._after
+        return cursor
+
+    def __getattr__(self, name):
+        return getattr(self._connection, name)
 
 
 @pytest.mark.parametrize(
@@ -191,3 +212,57 @@ def test_local_state_mutating_tool_defaults_to_non_replayable_durable_step():
 )
 def test_failure_trace_event_and_outcome_follow_replay_safety(replay_safety, expected):
     assert _failure_trace_for_tool(replay_safety) == expected
+
+
+def test_execution_start_rejects_lease_expiring_during_write_lock_wait(
+    tmp_path, monkeypatch
+):
+    repository = TaskRepository(tmp_path / "workflow-execution-start-lock-expiry.sqlite3")
+    repository.initialize()
+    task = TaskRecord(task_type="agent.workflow", description="execution start lease fence")
+    WorkflowRecoveryRepository(repository.database_path).create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+        task=task,
+    )
+    JobEngine(repository).transition(task.task_id, TaskStatus.RUNNING)
+
+    before = datetime.now(UTC)
+    after = before + timedelta(seconds=10)
+    clock = {"now": before}
+    leases = LeaseManager(repository.database_path, clock=lambda: clock["now"])
+    lease = leases.acquire(str(task.task_id), "execution-start-worker")
+    assert lease is not None
+    expired_at = (before + timedelta(seconds=5)).isoformat()
+    with repository._connection() as connection:
+        connection.execute(
+            "UPDATE worker_executions SET lease_expires_at = ? WHERE task_id = ?",
+            (expired_at, str(task.task_id)),
+        )
+
+    original_connect = repository._connect
+    monkeypatch.setattr(
+        repository,
+        "_connect",
+        lambda: ClockAdvancingConnection(original_connect(), clock, after),
+    )
+
+    class FakeDateTime:
+        @staticmethod
+        def now(_timezone):
+            return clock["now"]
+
+    monkeypatch.setattr(workflow_runner_module, "datetime", FakeDateTime)
+    runner = object.__new__(AgentWorkflowRunner)
+    runner.repository = repository
+
+    with pytest.raises(RuntimeError, match="Workflow lease was lost before execution began"):
+        runner._record_execution_start(lease)
+
+    with repository._connection() as connection:
+        row = connection.execute(
+            "SELECT attempt_count, started_at FROM worker_executions WHERE task_id = ?",
+            (str(task.task_id),),
+        ).fetchone()
+    assert row["attempt_count"] == 0
+    assert row["started_at"] is None
