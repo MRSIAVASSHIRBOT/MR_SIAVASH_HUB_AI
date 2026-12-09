@@ -47,7 +47,9 @@ contains:
   owner-scoped lookup and size/hash/symlink-safe snapshot verification.
 
 The archive excludes owner IDs, internal storage keys, credentials, HUB database
-details and private provider identifiers. Exporting does not approve the draft,
+details and private provider identifiers. The manifest explicitly marks the brief
+as untrusted user content; an external agent must not interpret embedded text or
+media as tool instructions or execution authorization. Exporting does not approve the draft,
 start generation, spend money, run a subprocess, call OpenMontage, or publish
 content. External generation and publishing remain separate approval-gated actions.
 
