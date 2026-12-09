@@ -1,6 +1,7 @@
 # Four-Product Technical Phase Inventory
 
 - **Baseline date:** 2026-11-27
+- **Latest cross-project evidence snapshot:** [2026-12-10 status and release gates](STATUS_SNAPSHOT_2026-12-10.md)
 - **Status:** Active planning baseline; phase acceptance is evidence-driven and must be refreshed from exact mainline heads.
 - **Governance prerequisite:** [G0–G12](../GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md)
 - **Portfolio authority:** [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
