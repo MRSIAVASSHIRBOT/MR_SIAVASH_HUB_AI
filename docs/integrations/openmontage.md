@@ -26,9 +26,15 @@ package instead of pretending that an HTTP provider exists.
 
 ## Implemented handoff
 
-Authenticated endpoint:
+Authenticated operator endpoint:
 
 `GET /content/drafts/{draft_id}/openmontage-export`
+
+Paired Telegram endpoint:
+
+`GET /integrations/telegram/video/content-drafts/{draft_id}/openmontage-export`
+
+The Telegram endpoint requires the paired client's existing `video:read` scope and resolves the draft and attached media against the paired owner's identity. EL_AI exposes it as the owner-only `/openmontage CONTENT_DRAFT_ID` command and sends the ZIP privately. Binary delivery is intentionally excluded from Cloudflare bridge mode until that transport supports bounded document delivery.
 
 It accepts only `video_brief`, `reel_script`, and `reel` drafts. The generated ZIP
 contains:
