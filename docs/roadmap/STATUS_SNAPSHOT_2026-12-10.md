@@ -7,7 +7,7 @@ This snapshot records verified repository heads, automation evidence, recent cro
 | Product | Repository | Main SHA | Evidence at this baseline |
 |---|---|---|---|
 | HUB | `MR_SIAVASH_HUB_AI` | `4d6b46c1a712ae89ddfc276de4128eb2d83110e7` | Backend CI, CI, Windows Launcher Validation, Workflow Security Audit, OpenSSF Scorecard and Video Render Integration passed. The current-main Defensive Python Scan also passed. |
-| Website | `MR_SIAVASH_AI` | `1d62ffc6e1c98e1c76b32c656c34e6d4d961e662` | Gateway CI, Gateway runtime smoke, Gateway preview smoke, Workflow Security Audit and OpenSSF Scorecard passed. Quality checks were running at the last mainline read. PR #363 is merged. |
+| Website | `MR_SIAVASH_AI` | `bf0f34375d7f9fb6e8b049179a9ae74f353f6afe` | Gateway CI, Gateway runtime smoke, Gateway preview smoke, Workflow Security Audit and OpenSSF Scorecard passed. Quality checks, GitHub Pages deployment, Gateway CI and Workflow Security Audit passed for the documentation refresh PR #365 exact head; the merge refreshed the static-site release documentation. PR #363 is merged. |
 | EL_AI | `MR_SIAVASH_EL_AI` | `dd96b7dd68ae59b4aa80b2788a155fbf4bf178dc` | CI, Telegram Edge Worker Tests, Workflow Security Audit and OpenSSF Scorecard passed. Production deploy run #48403087904 failed at credential preflight; D1 preflight and Worker deploy were skipped. |
 | EL_AGENT | `MR_SIAVASH_EL_AGENT` | `59db30bc49cb7f70a3c10aa133938d6aa8215902` | CI, Workflow Security Audit and OpenSSF Scorecard passed; the post-merge Android debug build also completed successfully. |
 
