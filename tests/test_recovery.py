@@ -750,3 +750,35 @@ def test_lease_acquire_uses_expiry_time_after_write_lock_wait(tmp_path, monkeypa
     assert successor is not None
     assert successor.fencing_token == 2
     assert successor.expires_at == (after + timedelta(seconds=60)).isoformat()
+
+
+def test_job_transition_rejects_lease_expiring_during_write_lock_wait(
+    tmp_path, monkeypatch
+):
+    database_path = tmp_path / "job-transition-lock-expiry.sqlite3"
+    before = datetime.now(UTC)
+    after = before + timedelta(seconds=10)
+    clock = {"now": before}
+    tasks = TaskRepository(database_path, clock=lambda: clock["now"])
+    tasks.initialize()
+    task = TaskRecord(task_type="agent.workflow", description="job lease fencing")
+    tasks.create(task)
+    JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
+    leases = LeaseManager(database_path, clock=lambda: clock["now"])
+    lease = leases.acquire(str(task.task_id), "job-transition-worker")
+    assert lease is not None
+
+    expired_at = (before + timedelta(seconds=5)).isoformat()
+    with tasks._connection() as connection:
+        connection.execute(
+            "UPDATE worker_executions SET lease_expires_at = ? WHERE task_id = ?",
+            (expired_at, str(task.task_id)),
+        )
+
+    _advance_recovery_clock_after_write_lock(tasks, monkeypatch, clock, after)
+    with pytest.raises(RuntimeError, match="lease changed concurrently"):
+        JobEngine(tasks).transition(task.task_id, TaskStatus.SUCCEEDED, lease=lease)
+
+    stored = tasks.get(task.task_id)
+    assert stored is not None
+    assert stored.status is TaskStatus.RUNNING
