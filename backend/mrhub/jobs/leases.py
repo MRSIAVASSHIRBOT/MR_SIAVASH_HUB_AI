@@ -149,15 +149,21 @@ class LeaseManager:
             return cursor.rowcount == 1
 
     def is_current(self, lease: WorkerLease) -> bool:
-        """Check whether the exact owner/token still holds an unexpired lease."""
-        now_text = self._now().isoformat()
+        """Check the exact owner/token against expiry after the database read."""
         with self._connect() as connection:
             row = connection.execute(
                 """
-                SELECT 1 FROM worker_executions
-                WHERE task_id = ? AND lease_owner = ? AND execution_token = ?
-                  AND lease_expires_at > ?
+                SELECT lease_owner, execution_token, lease_expires_at
+                FROM worker_executions
+                WHERE task_id = ?
                 """,
-                (lease.task_id, lease.owner, lease.fencing_token, now_text),
+                (lease.task_id,),
             ).fetchone()
-        return row is not None
+        now_text = self._now().isoformat()
+        return bool(
+            row is not None
+            and row["lease_owner"] == lease.owner
+            and row["execution_token"] == lease.fencing_token
+            and row["lease_expires_at"] is not None
+            and row["lease_expires_at"] > now_text
+        )
