@@ -735,6 +735,7 @@ class WebsiteGatewayConnector:
                     base_url=base_url, timeout=timeout, follow_redirects=False,
                     trust_env=False,
                 ) as client:
+                    provider_available = await self._provider_available()
                     last_heartbeat = record["last_heartbeat_at"]
                     heartbeat_age = None
                     if last_heartbeat:
@@ -745,7 +746,6 @@ class WebsiteGatewayConnector:
                         except (TypeError, ValueError):
                             heartbeat_age = None
                     if heartbeat_age is None or heartbeat_age >= self.settings.website_gateway_heartbeat_interval_seconds:
-                        provider_available = await self._provider_available()
                         body = {
                             "protocol_version": PROTOCOL_VERSION,
                             "connector_version": CONNECTOR_VERSION,
@@ -756,7 +756,8 @@ class WebsiteGatewayConnector:
                             "/v1/hub-connectors/heartbeat", body,
                         )
                         self.repository.update_heartbeat(record["connector_id"])
-                    await self._pull_once(client, private_key, record, passphrase)
+                    if provider_available:
+                        await self._pull_once(client, private_key, record, passphrase)
             except WebsiteGatewayError as exc:
                 LOGGER.warning("website_gateway_cycle_failed reason_code=%s", exc.code)
             except Exception:
