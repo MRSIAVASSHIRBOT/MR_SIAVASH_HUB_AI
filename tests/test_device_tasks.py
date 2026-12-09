@@ -762,3 +762,53 @@ def test_owner_cannot_cancel_task_expired_during_write_lock(tmp_path, monkeypatc
         ).fetchone()
     assert row == ("expired", after.isoformat())
     get_settings.cache_clear()
+
+
+def test_device_claim_does_not_starve_granted_scope_behind_first_twenty_tasks(tmp_path, monkeypatch):
+    client, database_path = _owner_client(tmp_path, monkeypatch)
+    device_id, _ = _paired_device(client)
+    with sqlite3.connect(database_path) as db:
+        owner_user_id = db.execute("SELECT user_id FROM auth_users LIMIT 1").fetchone()[0]
+
+    repository = DeviceTaskRepository(database_path)
+    scheduled_at = datetime.now(UTC)
+    for index in range(20):
+        task, created = repository.create(
+            owner_user_id=owner_user_id,
+            device_id=device_id,
+            action="screen.capture",
+            app=None,
+            required_scope="screen.capture",
+            idempotency_key=f"scope-starvation-screenshot-{index:02d}",
+            owner_confirmed=True,
+            scheduled_at=scheduled_at,
+            expires_in_seconds=300,
+            timeout_seconds=30,
+        )
+        assert created is True
+        assert task["status"] == "queued"
+
+    eligible, created = repository.create(
+        owner_user_id=owner_user_id,
+        device_id=device_id,
+        action="app.launch",
+        app="notepad",
+        required_scope="app.launch",
+        idempotency_key="scope-starvation-eligible-launch",
+        owner_confirmed=False,
+        scheduled_at=scheduled_at,
+        expires_in_seconds=300,
+        timeout_seconds=30,
+    )
+    assert created is True
+
+    claimed = repository.claim(
+        owner_user_id=owner_user_id,
+        device_id=device_id,
+        granted_scopes=frozenset({"app.launch"}),
+    )
+
+    assert claimed is not None
+    assert claimed["task"]["task_id"] == eligible["task_id"]
+    assert claimed["task"]["required_scope"] == "app.launch"
+    get_settings.cache_clear()
