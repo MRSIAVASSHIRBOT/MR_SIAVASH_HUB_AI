@@ -232,7 +232,6 @@ class WorkflowRecoveryRepository:
                 dependencies.difference_update(ready)
 
         workflow_id = workflow_id or uuid4()
-        now = self._now()
         normalized_work_order_plan_id = None
         if work_order_plan_id is not None:
             try:
@@ -243,6 +242,7 @@ class WorkflowRecoveryRepository:
                 raise WorkflowRecoveryError("WorkOrder plan binding requires a canonical ID and owner")
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             if task is not None:
                 connection.execute(
                     """
@@ -759,9 +759,9 @@ class WorkflowRecoveryRepository:
             if output_digest is None:
                 raise WorkflowRecoveryError("A reconciled success requires an output digest")
             self._validate_digest(output_digest, "Output digest")
-        now = self._now()
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             run = connection.execute(
                 "SELECT request_digest, status FROM workflow_runs WHERE workflow_id = ? AND (? IS NULL OR owner_user_id = ?)",
                 (str(workflow_id), owner_user_id, owner_user_id),
@@ -944,11 +944,11 @@ class WorkflowRecoveryRepository:
     ) -> dict[str, str]:
         """Atomically enqueue a validated resume; the worker remains the executor."""
         self._validate_digest(request_digest, "Supplied request digest")
-        now = self._now()
         attempt_limit_exceeded = False
         task_id: str | None = None
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             run = connection.execute(
                 """
                 SELECT task_id, status, request_digest, definition_version
@@ -1247,9 +1247,9 @@ class WorkflowRecoveryRepository:
         self, workflow_id: UUID, *, owner_user_id: str
     ) -> dict[str, str]:
         """Cancel queued work or request cooperative cancellation of a running workflow."""
-        now = self._now()
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             run = connection.execute(
                 """
                 SELECT workflow_id, task_id, status FROM workflow_runs
