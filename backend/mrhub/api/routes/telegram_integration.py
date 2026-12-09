@@ -37,9 +37,9 @@ from mrhub.agents.work_order import WorkOrder
 from mrhub.api.dependencies import require_user
 from mrhub.api.routes.models import _enforce_kimi_request_limit, build_model_router
 from mrhub.api.telegram_auth import require_telegram_scope
+from mrhub.config import get_settings
 from mrhub.content.openmontage import build_openmontage_handoff_bundle
 from mrhub.content.repository import ContentDraftRepository
-from mrhub.config import get_settings
 from mrhub.domain.tasks import RiskClass, TaskPriority, TaskRecord, TaskStatus
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.integrations.telegram_pairing import (
