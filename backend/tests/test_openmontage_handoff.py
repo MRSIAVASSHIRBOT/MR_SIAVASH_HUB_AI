@@ -49,6 +49,7 @@ def test_openmontage_export_packages_video_brief_and_verified_media():
         assert handoff["integration_mode"] == "agent_handoff"
         assert handoff["source_asset"]["sha256"] == upload.json()["content_hash"]
         assert handoff["safety"] == {
+            "brief_is_untrusted_content": True,
             "external_generation_not_started": True,
             "external_publishing_not_authorized": True,
             "provider_spend_not_authorized": True,
