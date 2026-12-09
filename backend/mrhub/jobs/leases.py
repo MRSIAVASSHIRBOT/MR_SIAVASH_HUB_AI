@@ -108,11 +108,11 @@ class LeaseManager:
 
     def heartbeat(self, lease: WorkerLease) -> WorkerLease | None:
         """Renew only the current, unexpired owner/token pair."""
-        now = self._now()
-        now_text = now.isoformat()
-        expires_text = (now + timedelta(seconds=self.lease_seconds)).isoformat()
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
+            now_text = now.isoformat()
+            expires_text = (now + timedelta(seconds=self.lease_seconds)).isoformat()
             cursor = connection.execute(
                 """
                 UPDATE worker_executions
