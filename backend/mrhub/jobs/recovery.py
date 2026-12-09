@@ -413,9 +413,9 @@ class WorkflowRecoveryRepository:
             )
 
     def start_run(self, workflow_id: UUID, *, lease: WorkerLease | None = None) -> None:
-        now = self._now()
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             self._assert_lease(connection, workflow_id, lease, now)
             cursor = connection.execute(
                 """
@@ -432,9 +432,9 @@ class WorkflowRecoveryRepository:
         lease: WorkerLease | None = None
     ) -> StepAttempt:
         """Start by persisted identity (string) or legacy numeric position."""
-        now = self._now()
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             run = connection.execute(
                 "SELECT status FROM workflow_runs WHERE workflow_id = ?",
                 (str(workflow_id),),
@@ -533,9 +533,9 @@ class WorkflowRecoveryRepository:
     ) -> WorkflowCheckpoint:
         """Commit a validated step result and its digest-only checkpoint atomically."""
         self._validate_digest(output_digest, "Output digest")
-        now = self._now()
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             run = connection.execute(
                 "SELECT status, request_digest FROM workflow_runs WHERE workflow_id = ?",
                 (str(workflow_id),),
@@ -625,11 +625,11 @@ class WorkflowRecoveryRepository:
     ) -> None:
         if not self._ERROR_PATTERN.fullmatch(error_code):
             raise WorkflowRecoveryError("Error code must be a bounded safe identifier")
-        now = self._now()
         step_status = "unknown_outcome" if unknown_outcome else "failed"
         run_status = "recovery_required" if unknown_outcome else "failed"
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             run = connection.execute(
                 "SELECT status FROM workflow_runs WHERE workflow_id = ?",
                 (str(workflow_id),),
@@ -683,9 +683,9 @@ class WorkflowRecoveryRepository:
         self, workflow_id: UUID, *, lease: WorkerLease | None = None
     ) -> int:
         """Classify active attempts; only known-safe steps become retryable."""
-        now = self._now()
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             self._assert_lease(connection, workflow_id, lease, now)
             rows = connection.execute(
                 """
@@ -863,9 +863,9 @@ class WorkflowRecoveryRepository:
     ) -> None:
         if status not in {"succeeded", "failed", "cancelled"}:
             raise WorkflowRecoveryError("Unsupported terminal workflow status")
-        now = self._now()
         with self._connection() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
             self._assert_lease(connection, workflow_id, lease, now)
             if status == "succeeded":
                 counts = connection.execute(
