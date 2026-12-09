@@ -5,15 +5,14 @@ from threading import Event
 import pytest
 from pydantic import BaseModel
 
-from mrhub.agents.core import AgentCore, AgentPlanRequest
 import mrhub.agents.workflow_runner as workflow_runner_module
+from mrhub.agents.core import AgentCore, AgentPlanRequest
 from mrhub.agents.workflow_runner import AgentWorkflowRunner, _failure_trace_for_tool
 from mrhub.domain.tasks import RiskClass, TaskRecord, TaskStatus
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.jobs.engine import JobEngine
-from mrhub.jobs.leases import LeaseManager
+from mrhub.jobs.leases import LeaseError, LeaseManager, WorkerLease
 from mrhub.jobs.recovery import WorkflowRecoveryRepository
-from mrhub.jobs.leases import LeaseError, WorkerLease
 from mrhub.providers.router import ModelRouter
 from mrhub.providers.stub import StubProvider
 from mrhub.tools.registry import ReplaySafety, ToolDefinition, ToolRegistry
