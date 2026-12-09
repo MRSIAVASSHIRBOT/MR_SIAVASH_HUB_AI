@@ -1,7 +1,7 @@
 # Four-Product Technical Phase Inventory
 
 - **Baseline date:** 2026-12-10
-- **Exact mainline heads:** HUB `4d6b46c1a712ae89ddfc276de4128eb2d83110e7`; EL_AI `dd96b7dd68ae59b4aa80b2788a155fbf4bf178dc`; EL_AGENT `59db30bc49cb7f70a3c10aa133938d6aa8215902`; Website `1d62ffc6e1c98e1c76b32c656c34e6d4d961e662`.
+- **Exact mainline heads:** HUB `4d6b46c1a712ae89ddfc276de4128eb2d83110e7`; EL_AI `dd96b7dd68ae59b4aa80b2788a155fbf4bf178dc`; EL_AGENT `59db30bc49cb7f70a3c10aa133938d6aa8215902`; Website `bf0f34375d7f9fb6e8b049179a9ae74f353f6afe`.
 - **Status:** Active planning baseline refreshed from exact mainline heads on 2026-12-10. This is an evidence inventory, not a blanket production acceptance.
 - **Governance prerequisite:** [G0–G12](../GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md)
 - **Portfolio authority:** [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
@@ -207,7 +207,7 @@ This section supersedes stale phase snapshots above wherever they describe older
 | HUB | `4d6b46c1a712ae89ddfc276de4128eb2d83110e7` | Main CI, Backend CI, Windows Launcher Validation, Workflow Security Audit, Defensive Python Scan and Video Render Integration were green on the recorded main snapshot. | PR #719 (device task scope-starvation fix) and PR #720 (transaction-time lease fencing) are open; do not treat either as merged until exact-head CI completes. Main branch protection remains disabled. |
 | EL_AI | `dd96b7dd68ae59b4aa80b2788a155fbf4bf178dc` | Python 3.11/3.12 CI, Workflow Security Audit and OpenSSF Scorecard passed on the refreshed main. | PR #283's `/website` command is merged in source. Its post-merge deployment run failed Cloudflare credential preflight; D1 preflight and Worker deployment were skipped. Last independent Cloudflare read-back remains Worker v62 / source commit `23b9fb5057814f897f7da7e0402fd618ee1eb129`, so latest main is not proven deployed. |
 | EL_AGENT | `59db30bc49cb7f70a3c10aa133938d6aa8215902` | CI, Workflow Security Audit, OpenSSF Scorecard and Android Build passed on the refreshed main. | PR #55's L15 supervision and owner-confirmed Windows operations are merged. Physical Windows/Android acceptance, live HUB Staging, and pairing/revocation acceptance remain open. |
-| Website | `1d62ffc6e1c98e1c76b32c656c34e6d4d961e662` | Gateway CI, Workflow Security Audit, OpenSSF Scorecard, Cloudflare Gateway Runtime Smoke, Preview Runtime Smoke and Production Availability Monitor passed; GitHub Pages deployment completed successfully. | Five live probes passed: three admin paths redirected to Cloudflare Access; support-ticket and analytics requests without consent returned `400 / consent_required`. These checks verify denial behavior, not positive consented writes or full analytics/support lifecycle acceptance. |
+| Website | `bf0f34375d7f9fb6e8b049179a9ae74f353f6afe` (PR #365 release docs merged after initial refresh) | Gateway CI, Workflow Security Audit, OpenSSF Scorecard, Cloudflare Gateway Runtime Smoke, Preview Runtime Smoke and Production Availability Monitor passed; GitHub Pages deployment completed successfully. | Five live probes passed: three admin paths redirected to Cloudflare Access; support-ticket and analytics requests without consent returned `400 / consent_required`. These checks verify denial behavior, not positive consented writes or full analytics/support lifecycle acceptance. |
 
 ### Newly verified HUB defects under correction
 
