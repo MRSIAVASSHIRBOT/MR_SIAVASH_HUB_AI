@@ -29,6 +29,13 @@ class _ClockAdvancingConnection:
             self._clock["now"] = self._after
         return cursor
 
+    def __enter__(self):
+        self._connection.__enter__()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return self._connection.__exit__(exc_type, exc_value, traceback)
+
     def __getattr__(self, name):
         return getattr(self._connection, name)
 
