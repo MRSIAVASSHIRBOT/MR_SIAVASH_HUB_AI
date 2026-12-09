@@ -764,11 +764,15 @@ def test_owner_cannot_cancel_task_expired_during_write_lock(tmp_path, monkeypatc
     get_settings.cache_clear()
 
 
-def test_device_claim_does_not_starve_granted_scope_behind_first_twenty_tasks(tmp_path, monkeypatch):
+def test_device_claim_does_not_starve_granted_scope_behind_first_twenty_tasks(
+    tmp_path, monkeypatch
+):
     client, database_path = _owner_client(tmp_path, monkeypatch)
     device_id, _ = _paired_device(client)
     with sqlite3.connect(database_path) as db:
-        owner_user_id = db.execute("SELECT user_id FROM auth_users LIMIT 1").fetchone()[0]
+        owner_user_id = db.execute(
+            "SELECT user_id FROM auth_users LIMIT 1"
+        ).fetchone()[0]
 
     repository = DeviceTaskRepository(database_path)
     scheduled_at = datetime.now(UTC)
