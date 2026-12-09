@@ -16,14 +16,18 @@ from mrhub.jobs.recovery import (
 
 
 class _ClockAdvancingConnection:
-    def __init__(self, connection, clock, after):
+    def __init__(self, connection, clock, after, *, advance_on_select=False):
         self._connection = connection
         self._clock = clock
         self._after = after
+        self._advance_on_select = advance_on_select
 
     def execute(self, sql, parameters=()):
         cursor = self._connection.execute(sql, parameters)
-        if sql.strip().upper() == "BEGIN IMMEDIATE":
+        normalized = sql.strip().upper()
+        if normalized == "BEGIN IMMEDIATE" or (
+            self._advance_on_select and normalized.startswith("SELECT")
+        ):
             self._clock["now"] = self._after
         return cursor
 
@@ -38,12 +42,16 @@ class _ClockAdvancingConnection:
         return getattr(self._connection, name)
 
 
-def _advance_recovery_clock_after_write_lock(repository, monkeypatch, clock, after):
+def _advance_recovery_clock_after_write_lock(
+    repository, monkeypatch, clock, after, *, advance_on_select=False
+):
     original_connect = repository._connect
     monkeypatch.setattr(
         repository,
         "_connect",
-        lambda: _ClockAdvancingConnection(original_connect(), clock, after),
+        lambda: _ClockAdvancingConnection(
+            original_connect(), clock, after, advance_on_select=advance_on_select
+        ),
     )
 
 
@@ -792,3 +800,34 @@ def test_job_transition_rejects_lease_expiring_during_write_lock_wait(
     stored = tasks.get(task.task_id)
     assert stored is not None
     assert stored.status is TaskStatus.RUNNING
+
+
+def test_lease_is_current_uses_time_after_database_read(tmp_path, monkeypatch):
+    database_path = tmp_path / "lease-current-read-expiry.sqlite3"
+    tasks = TaskRepository(database_path)
+    tasks.initialize()
+    task = TaskRecord(task_type="agent.workflow", description="current lease read")
+    WorkflowRecoveryRepository(database_path).create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+        task=task,
+    )
+    JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
+
+    before = datetime.now(UTC)
+    after = before + timedelta(seconds=10)
+    clock = {"now": before}
+    leases = LeaseManager(database_path, clock=lambda: clock["now"])
+    lease = leases.acquire(str(task.task_id), "current-read-worker")
+    assert lease is not None
+    expired_at = (before + timedelta(seconds=5)).isoformat()
+    with tasks._connection() as connection:
+        connection.execute(
+            "UPDATE worker_executions SET lease_expires_at = ? WHERE task_id = ?",
+            (expired_at, str(task.task_id)),
+        )
+
+    _advance_recovery_clock_after_write_lock(
+        leases, monkeypatch, clock, after, advance_on_select=True
+    )
+    assert leases.is_current(lease) is False
