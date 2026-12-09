@@ -329,7 +329,7 @@ class WebsiteGatewayRepository:
 
 
 def prepare_website_gateway_connection(settings: Settings) -> dict[str, str]:
-    base_url, site_origin, passphrase = _connector_configuration(settings)
+    _base_url, site_origin, passphrase = _connector_configuration(settings)
     repository = WebsiteGatewayRepository(settings.database_path)
     active = repository.get_connector(status="active", environment=settings.website_gateway_environment, site_origin=site_origin)
     if active is not None:
@@ -680,8 +680,7 @@ class WebsiteGatewayConnector:
                 timeout=timeout,
                 follow_redirects=False,
                 trust_env=False,
-            ) as client:
-                async with client.stream("GET", "/api/tags") as response:
+            ) as client, client.stream("GET", "/api/tags") as response:
                     if response.status_code != 200:
                         return False
                     declared = response.headers.get("content-length")
