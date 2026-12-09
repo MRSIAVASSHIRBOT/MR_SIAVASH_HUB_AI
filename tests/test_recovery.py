@@ -690,7 +690,11 @@ def test_lease_heartbeat_cannot_revive_expired_ownership_after_lock_wait(
     tasks = TaskRepository(database_path)
     tasks.initialize()
     task = TaskRecord(task_type="agent.workflow", description="heartbeat fencing")
-    tasks.create(task)
+    WorkflowRecoveryRepository(database_path).create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+        task=task,
+    )
     JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
 
     before = datetime.now(UTC)
@@ -724,7 +728,11 @@ def test_lease_acquire_uses_expiry_time_after_write_lock_wait(tmp_path, monkeypa
     tasks = TaskRepository(database_path)
     tasks.initialize()
     task = TaskRecord(task_type="agent.workflow", description="lease acquisition")
-    tasks.create(task)
+    WorkflowRecoveryRepository(database_path).create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+        task=task,
+    )
     JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
 
     before = datetime.now(UTC)
@@ -760,7 +768,11 @@ def test_job_transition_rejects_lease_expiring_during_write_lock_wait(
     tasks = TaskRepository(database_path, clock=lambda: clock["now"])
     tasks.initialize()
     task = TaskRecord(task_type="agent.workflow", description="job lease fencing")
-    tasks.create(task)
+    WorkflowRecoveryRepository(database_path).create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+        task=task,
+    )
     JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
     leases = LeaseManager(database_path, clock=lambda: clock["now"])
     lease = leases.acquire(str(task.task_id), "job-transition-worker")
