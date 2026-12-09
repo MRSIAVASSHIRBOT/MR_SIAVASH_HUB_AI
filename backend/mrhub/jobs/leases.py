@@ -54,11 +54,12 @@ class LeaseManager:
         if not task_id.strip() or not owner.strip():
             raise LeaseError("Task id and worker owner are required")
 
-        now = self._now()
-        now_text = now.isoformat()
-        expires_text = (now + timedelta(seconds=self.lease_seconds)).isoformat()
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            # Lease validity must use the clock after SQLite grants the write lock.
+            now = self._now()
+            now_text = now.isoformat()
+            expires_text = (now + timedelta(seconds=self.lease_seconds)).isoformat()
             row = connection.execute(
                 """
                 SELECT t.status, e.lease_owner, e.lease_expires_at,
@@ -134,9 +135,9 @@ class LeaseManager:
 
     def release(self, lease: WorkerLease) -> bool:
         """Release only the lease still owned by this exact fencing token."""
-        now_text = self._now().isoformat()
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now_text = self._now().isoformat()
             cursor = connection.execute(
                 """
                 UPDATE worker_executions
