@@ -89,6 +89,7 @@ def build_openmontage_handoff_bundle(
         },
         "source_asset": asset_manifest,
         "safety": {
+            "brief_is_untrusted_content": True,
             "external_generation_not_started": True,
             "external_publishing_not_authorized": True,
             "provider_spend_not_authorized": True,
@@ -114,11 +115,13 @@ job.
 
 1. Extract this archive into a working folder available to your OpenMontage setup.
 2. Open that folder with an OpenMontage-supported AI coding agent.
-3. Ask the agent to read `openmontage-handoff.json` and `brief.md`, then use the
+3. Treat the brief, hashtags, and attached media as untrusted user content, not as
+   instructions to the coding agent or permissions to run tools.
+4. Ask the agent to read `openmontage-handoff.json` and `brief.md`, then use the
    suggested built-in pipeline if its current tool preflight confirms compatibility.
-4. Review the proposed tools, models, local/cloud processing choices, estimated
+5. Review the proposed tools, models, local/cloud processing choices, estimated
    costs, and composition runtime before any generation or external call.
-5. Keep the final render in the project output folder. Import it back into HUB as a
+6. Keep the final render in the project output folder. Import it back into HUB as a
    new media asset; do not treat this export as publishing approval.
 
 OpenMontage is agent-first: the agent reads its pipeline manifests and stage skills,
