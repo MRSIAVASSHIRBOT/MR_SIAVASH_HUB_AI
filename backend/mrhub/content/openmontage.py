@@ -1,6 +1,6 @@
 """OpenMontage-compatible handoff bundles for the existing HUB content workflow.
 
-This module does not embed or execute OpenMontage. It exports owner-approved
+This module does not embed or execute OpenMontage. It exports owner-scoped
 content inputs into a portable workspace package consumed by an OpenMontage
 agent, preserving the boundary between HUB orchestration and the external
 agent-first production environment.
