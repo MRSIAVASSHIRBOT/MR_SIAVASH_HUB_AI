@@ -2,9 +2,14 @@ from __future__ import annotations
 
 import json
 import zipfile
+from datetime import UTC, datetime
 from io import BytesIO
+from uuid import UUID
 
 from client_helpers import authenticated_client
+from mrhub.config import get_settings
+from mrhub.content.repository import ContentDraftRepository
+from mrhub.media.repository import MediaAssetRepository
 
 
 def test_openmontage_export_packages_video_brief_and_verified_media():
@@ -66,10 +71,6 @@ def test_openmontage_export_is_owner_scoped():
     )
     assert created.status_code == 201
 
-    from datetime import UTC, datetime
-    from mrhub.config import get_settings
-    from mrhub.content.repository import ContentDraftRepository
-
     repository = ContentDraftRepository(get_settings().database_path)
     with repository.tasks._connection() as connection:
         connection.execute(
@@ -117,11 +118,8 @@ def test_openmontage_export_rejects_tampered_source_media():
         headers={"Content-Type": "image/png", "X-File-Name": "source.png"},
     )
     assert upload.status_code == 201
-    from mrhub.config import get_settings
-    from mrhub.media.repository import MediaAssetRepository
-
     media = MediaAssetRepository(get_settings().database_path)
-    asset = media.get("local-owner", __import__("uuid").UUID(upload.json()["asset_id"]))
+    asset = media.get("local-owner", UUID(upload.json()["asset_id"]))
     assert asset is not None
     media.file_path(str(asset["storage_key"])).write_bytes(b"tampered")
     created = client.post(
