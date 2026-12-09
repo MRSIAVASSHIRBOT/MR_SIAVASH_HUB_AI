@@ -4,9 +4,9 @@ import base64
 from datetime import UTC, datetime
 from uuid import uuid4
 
+import pytest
 from cryptography.hazmat.primitives import serialization
 from pydantic import SecretStr
-import pytest
 
 from mrhub.config import Settings
 from mrhub.infrastructure.database import TaskRepository
