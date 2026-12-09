@@ -207,3 +207,109 @@ def test_telegram_render_file_rejects_missing_or_oversized_output(tmp_path, monk
         )
     assert error.value.status_code == 413
     assert error.value.detail["code"] == "telegram_video_render_too_large"
+
+
+def test_telegram_openmontage_export_is_owner_scoped_and_returns_handoff_zip(
+    tmp_path, monkeypatch
+):
+    import json
+    import zipfile
+    from io import BytesIO
+
+    draft_id = UUID("77777777-7777-4777-8777-777777777777")
+    owner = "owner-a"
+    calls = []
+
+    class FakeContentRepository:
+        def __init__(self, _database_path):
+            pass
+
+        def get(self, owner_user_id, requested_draft_id):
+            calls.append((owner_user_id, requested_draft_id))
+            if owner_user_id != owner or requested_draft_id != draft_id:
+                return None
+            return {
+                "draft_id": str(draft_id),
+                "content_type": "video_brief",
+                "title": "Persian DNS explainer",
+                "body": "Explain DNS resolution in a short original animation.",
+                "platform": "instagram",
+                "hashtags": ["#DNS"],
+                "version": 2,
+                "content_hash": "a" * 64,
+                "status": "draft",
+                "media_asset_id": None,
+            }
+
+    class FakeAuditLogger:
+        def __init__(self, _repository):
+            pass
+
+        def record(self, **kwargs):
+            calls.append(("audit", kwargs["event_type"], kwargs["actor_id"]))
+
+    monkeypatch.setattr(telegram_routes, "ContentDraftRepository", FakeContentRepository)
+    monkeypatch.setattr(telegram_routes, "AuditLogger", FakeAuditLogger)
+    monkeypatch.setattr(
+        telegram_routes,
+        "get_settings",
+        lambda: SimpleNamespace(database_path=tmp_path / "hub.sqlite"),
+    )
+    monkeypatch.setattr(
+        telegram_routes.tempfile,
+        "mkdtemp",
+        lambda prefix: str(tmp_path / (prefix + "bundle")),
+    )
+
+    identity = SimpleNamespace(owner_user_id=owner, client_id="telegram-client-a")
+    response = telegram_routes.export_telegram_openmontage_handoff(draft_id, identity)
+
+    assert response.media_type == "application/zip"
+    assert response.headers["cache-control"] == "private, no-store"
+    with zipfile.ZipFile(BytesIO(Path(response.path).read_bytes())) as archive:
+        handoff = json.loads(archive.read("openmontage-handoff.json"))
+        assert handoff["format"] == "mrhub.openmontage-handoff"
+        assert handoff["openmontage_pipeline"] == "animated-explainer"
+        assert handoff["source"]["draft_version"] == 2
+        assert handoff["safety"]["external_publishing_not_authorized"] is True
+    assert calls == [
+        (owner, draft_id),
+        ("audit", "telegram.content_draft_openmontage_exported", "telegram-client-a"),
+    ]
+
+
+def test_telegram_openmontage_export_rejects_non_video_and_missing_drafts(
+    tmp_path, monkeypatch
+):
+    draft_id = UUID("88888888-8888-4888-8888-888888888888")
+
+    class FakeContentRepository:
+        def __init__(self, _database_path):
+            pass
+
+        def get(self, owner_user_id, requested_draft_id):
+            if requested_draft_id != draft_id:
+                return None
+            return {
+                "content_type": "caption",
+                "title": "Caption",
+                "body": "Not a video brief.",
+            }
+
+    monkeypatch.setattr(telegram_routes, "ContentDraftRepository", FakeContentRepository)
+    monkeypatch.setattr(
+        telegram_routes,
+        "get_settings",
+        lambda: SimpleNamespace(database_path=tmp_path / "hub.sqlite"),
+    )
+    identity = SimpleNamespace(owner_user_id="owner-a", client_id="telegram-client-a")
+
+    with pytest.raises(HTTPException) as error:
+        telegram_routes.export_telegram_openmontage_handoff(
+            UUID("99999999-9999-4999-8999-999999999999"), identity
+        )
+    assert error.value.status_code == 404
+
+    with pytest.raises(HTTPException) as error:
+        telegram_routes.export_telegram_openmontage_handoff(draft_id, identity)
+    assert error.value.status_code == 422
