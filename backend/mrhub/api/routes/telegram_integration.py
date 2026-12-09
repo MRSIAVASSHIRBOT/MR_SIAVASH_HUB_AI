@@ -9,14 +9,17 @@ import hmac
 import json
 import os
 import re
+import shutil
 import sqlite3
 import stat
+import tempfile
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID, uuid4, uuid5
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from starlette.background import BackgroundTask
 
@@ -34,6 +37,8 @@ from mrhub.agents.work_order import WorkOrder
 from mrhub.api.dependencies import require_user
 from mrhub.api.routes.models import _enforce_kimi_request_limit, build_model_router
 from mrhub.api.telegram_auth import require_telegram_scope
+from mrhub.content.openmontage import build_openmontage_handoff_bundle
+from mrhub.content.repository import ContentDraftRepository
 from mrhub.config import get_settings
 from mrhub.domain.tasks import RiskClass, TaskPriority, TaskRecord, TaskStatus
 from mrhub.infrastructure.database import TaskRepository
@@ -988,6 +993,76 @@ def list_telegram_video_render_drafts(
         "drafts": [_telegram_video_render_draft_summary(item) for item in drafts],
         "count": len(drafts),
     }
+
+
+@router.get("/video/content-drafts/{draft_id}/openmontage-export")
+def export_telegram_openmontage_handoff(
+    draft_id: UUID,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("video:read"))
+    ],
+) -> FileResponse:
+    """Export one paired owner's video content draft as an OpenMontage handoff ZIP."""
+    database_path = get_settings().database_path
+    draft = ContentDraftRepository(database_path).get(identity.owner_user_id, draft_id)
+    if draft is None:
+        raise HTTPException(status_code=404, detail="Telegram content draft not found")
+    if draft.get("content_type") not in {"video_brief", "reel_script", "reel"}:
+        raise HTTPException(status_code=422, detail="OpenMontage export requires a video content draft")
+
+    temporary_directory = Path(tempfile.mkdtemp(prefix="mrhub-telegram-openmontage-"))
+    try:
+        asset_record = None
+        verified_asset_path = None
+        asset_id = draft.get("media_asset_id")
+        if asset_id is not None:
+            media_repository = MediaAssetRepository(database_path)
+            asset_record = media_repository.get(identity.owner_user_id, UUID(str(asset_id)))
+            if asset_record is None:
+                raise HTTPException(status_code=409, detail="media_asset_unavailable")
+            verified_asset_path = temporary_directory / "verified-source"
+            try:
+                media_repository.create_verified_snapshot(asset_record, verified_asset_path)
+            except (OSError, ValueError):
+                raise HTTPException(status_code=409, detail="media_asset_integrity_failed") from None
+
+        title_slug = "".join(
+            character.lower() if character.isalnum() else "-"
+            for character in str(draft.get("title", "video"))
+        ).strip("-")
+        title_slug = "-".join(part for part in title_slug.split("-") if part)[:48] or "video"
+        archive_path = temporary_directory / f"{title_slug}-openmontage-handoff.zip"
+        try:
+            build_openmontage_handoff_bundle(
+                draft,
+                archive_path,
+                asset_record=asset_record,
+                verified_asset_path=verified_asset_path,
+            )
+        except ValueError:
+            raise HTTPException(status_code=422, detail="openmontage_handoff_invalid") from None
+        if archive_path.stat().st_size > MAX_OUTPUT_BYTES:
+            raise HTTPException(status_code=413, detail="openmontage_handoff_too_large")
+
+        AuditLogger(_tasks_repository()).record(
+            event_type="telegram.content_draft_openmontage_exported",
+            outcome="success",
+            subject_type="content_draft",
+            subject_id=str(draft_id),
+            actor_type="telegram_client",
+            actor_id=identity.client_id,
+            metadata={"reason_code": "openmontage_handoff_exported"},
+        )
+        return FileResponse(
+            archive_path,
+            media_type="application/zip",
+            filename=archive_path.name,
+            headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store"},
+            background=BackgroundTask(shutil.rmtree, temporary_directory, ignore_errors=True),
+        )
+    except Exception:
+        shutil.rmtree(temporary_directory, ignore_errors=True)
+        raise
 
 
 @router.get("/video/render-preflight")
