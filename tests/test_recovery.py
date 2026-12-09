@@ -15,8 +15,6 @@ from mrhub.jobs.recovery import (
 )
 
 
-
-
 class _ClockAdvancingConnection:
     def __init__(self, connection, clock, after):
         self._connection = connection
