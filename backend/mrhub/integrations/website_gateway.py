@@ -411,7 +411,7 @@ def _signed_headers(
     timestamp = str(_now_seconds())
     nonce = _b64url(secrets.token_bytes(24))
     digest = hashlib.sha256(body).hexdigest()
-    message = "\n".join((timestamp, nonce, method, path, digest)).encode("utf-8")
+    message = f"{timestamp}\n{nonce}\n{method}\n{path}\n{digest}".encode("utf-8")
     signature = _b64url(private_key.sign(message))
     return {
         "Accept": "application/json",
@@ -492,10 +492,10 @@ async def pair_website_gateway_connection(
     public_key = _b64url(private_key.public_key().public_bytes(
         encoding=serialization.Encoding.Raw, format=serialization.PublicFormat.Raw
     ))
-    signed_message = "\n".join((
-        challenge_id, settings.website_gateway_environment, site_origin,
-        connector_id, PUBLIC_SCOPE,
-    )).encode("utf-8")
+    signed_message = (
+        f"{challenge_id}\n{settings.website_gateway_environment}\n{site_origin}\n"
+        f"{connector_id}\n{PUBLIC_SCOPE}"
+    ).encode("utf-8")
     proof = _b64url(private_key.sign(signed_message))
     payload = {
         "challenge_id": challenge_id,
@@ -681,18 +681,18 @@ class WebsiteGatewayConnector:
                 follow_redirects=False,
                 trust_env=False,
             ) as client, client.stream("GET", "/api/tags") as response:
-                    if response.status_code != 200:
+                if response.status_code != 200:
+                    return False
+                declared = response.headers.get("content-length")
+                if declared and declared.isdecimal() and int(declared) > 16_384:
+                    return False
+                chunks: list[bytes] = []
+                total = 0
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > 16_384:
                         return False
-                    declared = response.headers.get("content-length")
-                    if declared and declared.isdecimal() and int(declared) > 16_384:
-                        return False
-                    chunks: list[bytes] = []
-                    total = 0
-                    async for chunk in response.aiter_bytes():
-                        total += len(chunk)
-                        if total > 16_384:
-                            return False
-                        chunks.append(chunk)
+                    chunks.append(chunk)
             payload = json.loads(b"".join(chunks).decode("utf-8", errors="strict"))
             models = payload.get("models") if isinstance(payload, dict) else None
             wanted = self.settings.local_inference_model
