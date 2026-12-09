@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
@@ -12,6 +13,33 @@ from mrhub.jobs.recovery import (
     WorkflowRecoveryError,
     WorkflowRecoveryRepository,
 )
+
+
+
+
+class _ClockAdvancingConnection:
+    def __init__(self, connection, clock, after):
+        self._connection = connection
+        self._clock = clock
+        self._after = after
+
+    def execute(self, sql, parameters=()):
+        cursor = self._connection.execute(sql, parameters)
+        if sql.strip().upper() == "BEGIN IMMEDIATE":
+            self._clock["now"] = self._after
+        return cursor
+
+    def __getattr__(self, name):
+        return getattr(self._connection, name)
+
+
+def _advance_recovery_clock_after_write_lock(repository, monkeypatch, clock, after):
+    original_connect = repository._connect
+    monkeypatch.setattr(
+        repository,
+        "_connect",
+        lambda: _ClockAdvancingConnection(original_connect(), clock, after),
+    )
 
 
 def make_repository(tmp_path):
@@ -586,3 +614,65 @@ def test_resume_decision_returns_stable_id_for_next_eligible_step(tmp_path):
     assert decision.decision == "resume"
     assert decision.next_step_id == "step-original-second"
     assert decision.next_step == 3
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ["start_run", "start_step", "complete_step", "fail_step", "mark_interrupted", "finish_run"],
+)
+def test_workflow_mutation_rejects_lease_expiring_while_waiting_for_write_lock(
+    tmp_path, monkeypatch, mutation
+):
+    database_path = tmp_path / f"workflow-lock-expiry-{mutation}.sqlite3"
+    tasks = TaskRepository(database_path)
+    tasks.initialize()
+    before = datetime.now(UTC)
+    after = before + timedelta(seconds=10)
+    clock = {"now": before}
+    recovery = WorkflowRecoveryRepository(database_path, clock=lambda: clock["now"])
+    task = TaskRecord(task_type="agent.workflow", description="lock-time lease expiry")
+    workflow_id = recovery.create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "safe_tool", "name": "text.echo"}],
+        task=task,
+    )
+    JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
+    lease = LeaseManager(database_path).acquire(str(task.task_id), "lock-expiry-worker")
+    assert lease is not None
+
+    attempt = None
+    if mutation != "start_run":
+        recovery.start_run(workflow_id, lease=lease)
+    if mutation in {"complete_step", "fail_step", "mark_interrupted", "finish_run"}:
+        attempt = recovery.start_step(workflow_id, 1, lease=lease)
+
+    with tasks._connection() as connection:
+        connection.execute(
+            "UPDATE worker_executions SET lease_expires_at = ? WHERE task_id = ?",
+            ((before + timedelta(seconds=5)).isoformat(), str(task.task_id)),
+        )
+
+    _advance_recovery_clock_after_write_lock(recovery, monkeypatch, clock, after)
+
+    with pytest.raises(RecoveryRequired, match="lease was lost"):
+        if mutation == "start_run":
+            recovery.start_run(workflow_id, lease=lease)
+        elif mutation == "start_step":
+            recovery.start_step(workflow_id, 1, lease=lease)
+        elif mutation == "complete_step":
+            assert attempt is not None
+            recovery.complete_step(workflow_id, attempt, "b" * 64, lease=lease)
+        elif mutation == "fail_step":
+            assert attempt is not None
+            recovery.fail_step(workflow_id, attempt, "test_failure", lease=lease)
+        elif mutation == "mark_interrupted":
+            recovery.mark_interrupted(workflow_id, lease=lease)
+        else:
+            recovery.finish_run(workflow_id, "failed", lease=lease)
+
+    stored = recovery.get_run(workflow_id)
+    assert stored is not None
+    assert stored["status"] == ("queued" if mutation == "start_run" else "running")
+    assert stored["steps"][0]["status"] == (
+        "pending" if mutation in {"start_run", "start_step"} else "running"
+    )
