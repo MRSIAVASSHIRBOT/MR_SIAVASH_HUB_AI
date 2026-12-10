@@ -425,8 +425,11 @@ async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owne
     assert response["approval"] == "cleared"
     assert response["publishing"] == "not_started"
     assert response["media_asset"]["asset_id"] == str(asset_id)
-    assert calls[0][0] == "store"
-    assert calls[1] == ("attach", owner, "telegram-client-a", draft_id, {"media_asset_id": str(asset_id)})
+    assert sum(call[0] == "store" for call in calls) == 1
+    assert sum(call[0] == "attach" for call in calls) == 1
+    assert next(call for call in calls if call[0] == "attach") == (
+        "attach", owner, "telegram-client-a", draft_id, {"media_asset_id": str(asset_id)}
+    )
     assert calls[-1] == (
         "audit",
         "telegram.content_draft_openmontage_media_imported",
