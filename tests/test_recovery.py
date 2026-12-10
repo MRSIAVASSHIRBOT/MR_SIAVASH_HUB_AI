@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import pytest
@@ -12,6 +13,46 @@ from mrhub.jobs.recovery import (
     WorkflowRecoveryError,
     WorkflowRecoveryRepository,
 )
+
+
+class _ClockAdvancingConnection:
+    def __init__(self, connection, clock, after, *, advance_on_select=False):
+        self._connection = connection
+        self._clock = clock
+        self._after = after
+        self._advance_on_select = advance_on_select
+
+    def execute(self, sql, parameters=()):
+        cursor = self._connection.execute(sql, parameters)
+        normalized = sql.strip().upper()
+        if normalized == "BEGIN IMMEDIATE" or (
+            self._advance_on_select and normalized.startswith("SELECT")
+        ):
+            self._clock["now"] = self._after
+        return cursor
+
+    def __enter__(self):
+        self._connection.__enter__()
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return self._connection.__exit__(exc_type, exc_value, traceback)
+
+    def __getattr__(self, name):
+        return getattr(self._connection, name)
+
+
+def _advance_recovery_clock_after_write_lock(
+    repository, monkeypatch, clock, after, *, advance_on_select=False
+):
+    original_connect = repository._connect
+    monkeypatch.setattr(
+        repository,
+        "_connect",
+        lambda: _ClockAdvancingConnection(
+            original_connect(), clock, after, advance_on_select=advance_on_select
+        ),
+    )
 
 
 def make_repository(tmp_path):
@@ -586,3 +627,207 @@ def test_resume_decision_returns_stable_id_for_next_eligible_step(tmp_path):
     assert decision.decision == "resume"
     assert decision.next_step_id == "step-original-second"
     assert decision.next_step == 3
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ["start_run", "start_step", "complete_step", "fail_step", "mark_interrupted", "finish_run"],
+)
+def test_workflow_mutation_rejects_lease_expiring_while_waiting_for_write_lock(
+    tmp_path, monkeypatch, mutation
+):
+    database_path = tmp_path / f"workflow-lock-expiry-{mutation}.sqlite3"
+    tasks = TaskRepository(database_path)
+    tasks.initialize()
+    before = datetime.now(UTC)
+    after = before + timedelta(seconds=10)
+    clock = {"now": before}
+    recovery = WorkflowRecoveryRepository(database_path, clock=lambda: clock["now"])
+    task = TaskRecord(task_type="agent.workflow", description="lock-time lease expiry")
+    workflow_id = recovery.create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "safe_tool", "name": "text.echo"}],
+        task=task,
+    )
+    JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
+    lease = LeaseManager(database_path).acquire(str(task.task_id), "lock-expiry-worker")
+    assert lease is not None
+
+    attempt = None
+    if mutation != "start_run":
+        recovery.start_run(workflow_id, lease=lease)
+    if mutation in {"complete_step", "fail_step", "mark_interrupted", "finish_run"}:
+        attempt = recovery.start_step(workflow_id, 1, lease=lease)
+
+    with tasks._connection() as connection:
+        connection.execute(
+            "UPDATE worker_executions SET lease_expires_at = ? WHERE task_id = ?",
+            ((before + timedelta(seconds=5)).isoformat(), str(task.task_id)),
+        )
+
+    _advance_recovery_clock_after_write_lock(recovery, monkeypatch, clock, after)
+
+    with pytest.raises(RecoveryRequired, match="lease was lost"):
+        if mutation == "start_run":
+            recovery.start_run(workflow_id, lease=lease)
+        elif mutation == "start_step":
+            recovery.start_step(workflow_id, 1, lease=lease)
+        elif mutation == "complete_step":
+            assert attempt is not None
+            recovery.complete_step(workflow_id, attempt, "b" * 64, lease=lease)
+        elif mutation == "fail_step":
+            assert attempt is not None
+            recovery.fail_step(workflow_id, attempt, "test_failure", lease=lease)
+        elif mutation == "mark_interrupted":
+            recovery.mark_interrupted(workflow_id, lease=lease)
+        else:
+            recovery.finish_run(workflow_id, "failed", lease=lease)
+
+    stored = recovery.get_run(workflow_id)
+    assert stored is not None
+    assert stored["status"] == ("queued" if mutation == "start_run" else "running")
+    assert stored["steps"][0]["status"] == (
+        "pending" if mutation in {"start_run", "start_step"} else "running"
+    )
+
+
+def test_lease_heartbeat_cannot_revive_expired_ownership_after_lock_wait(
+    tmp_path, monkeypatch
+):
+    database_path = tmp_path / "lease-heartbeat-lock-expiry.sqlite3"
+    tasks = TaskRepository(database_path)
+    tasks.initialize()
+    task = TaskRecord(task_type="agent.workflow", description="heartbeat fencing")
+    WorkflowRecoveryRepository(database_path).create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+        task=task,
+    )
+    JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
+
+    before = datetime.now(UTC)
+    after = before + timedelta(seconds=10)
+    clock = {"now": before}
+    leases = LeaseManager(database_path, clock=lambda: clock["now"])
+    lease = leases.acquire(str(task.task_id), "heartbeat-worker")
+    assert lease is not None
+
+    expired_at = (before + timedelta(seconds=5)).isoformat()
+    with tasks._connection() as connection:
+        connection.execute(
+            "UPDATE worker_executions SET lease_expires_at = ? WHERE task_id = ?",
+            (expired_at, str(task.task_id)),
+        )
+
+    _advance_recovery_clock_after_write_lock(leases, monkeypatch, clock, after)
+    assert leases.heartbeat(lease) is None
+
+    with tasks._connection() as connection:
+        row = connection.execute(
+            "SELECT lease_expires_at, execution_token FROM worker_executions WHERE task_id = ?",
+            (str(task.task_id),),
+        ).fetchone()
+    assert row["lease_expires_at"] == expired_at
+    assert row["execution_token"] == lease.fencing_token
+
+
+def test_lease_acquire_uses_expiry_time_after_write_lock_wait(tmp_path, monkeypatch):
+    database_path = tmp_path / "lease-acquire-lock-expiry.sqlite3"
+    tasks = TaskRepository(database_path)
+    tasks.initialize()
+    task = TaskRecord(task_type="agent.workflow", description="lease acquisition")
+    WorkflowRecoveryRepository(database_path).create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+        task=task,
+    )
+    JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
+
+    before = datetime.now(UTC)
+    after = before + timedelta(seconds=10)
+    clock = {"now": before}
+    expired_at = (before + timedelta(seconds=5)).isoformat()
+    with tasks._connection() as connection:
+        connection.execute(
+            """
+            UPDATE worker_executions
+            SET lease_owner = 'old-worker', lease_expires_at = ?, execution_token = 1
+            WHERE task_id = ?
+            """,
+            (expired_at, str(task.task_id)),
+        )
+
+    leases = LeaseManager(database_path, clock=lambda: clock["now"])
+    _advance_recovery_clock_after_write_lock(leases, monkeypatch, clock, after)
+    successor = leases.acquire(str(task.task_id), "successor-worker")
+
+    assert successor is not None
+    assert successor.fencing_token == 2
+    assert successor.expires_at == (after + timedelta(seconds=60)).isoformat()
+
+
+def test_job_transition_rejects_lease_expiring_during_write_lock_wait(
+    tmp_path, monkeypatch
+):
+    database_path = tmp_path / "job-transition-lock-expiry.sqlite3"
+    before = datetime.now(UTC)
+    after = before + timedelta(seconds=10)
+    clock = {"now": before}
+    tasks = TaskRepository(database_path, clock=lambda: clock["now"])
+    tasks.initialize()
+    task = TaskRecord(task_type="agent.workflow", description="job lease fencing")
+    WorkflowRecoveryRepository(database_path).create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+        task=task,
+    )
+    JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
+    leases = LeaseManager(database_path, clock=lambda: clock["now"])
+    lease = leases.acquire(str(task.task_id), "job-transition-worker")
+    assert lease is not None
+
+    expired_at = (before + timedelta(seconds=5)).isoformat()
+    with tasks._connection() as connection:
+        connection.execute(
+            "UPDATE worker_executions SET lease_expires_at = ? WHERE task_id = ?",
+            (expired_at, str(task.task_id)),
+        )
+
+    _advance_recovery_clock_after_write_lock(tasks, monkeypatch, clock, after)
+    with pytest.raises(RuntimeError, match="lease changed concurrently"):
+        JobEngine(tasks).transition(task.task_id, TaskStatus.SUCCEEDED, lease=lease)
+
+    stored = tasks.get(task.task_id)
+    assert stored is not None
+    assert stored.status is TaskStatus.RUNNING
+
+
+def test_lease_is_current_uses_time_after_database_read(tmp_path, monkeypatch):
+    database_path = tmp_path / "lease-current-read-expiry.sqlite3"
+    tasks = TaskRepository(database_path)
+    tasks.initialize()
+    task = TaskRecord(task_type="agent.workflow", description="current lease read")
+    WorkflowRecoveryRepository(database_path).create_run(
+        "a" * 64,
+        [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+        task=task,
+    )
+    JobEngine(tasks).transition(task.task_id, TaskStatus.RUNNING)
+
+    before = datetime.now(UTC)
+    after = before + timedelta(seconds=10)
+    clock = {"now": before}
+    leases = LeaseManager(database_path, clock=lambda: clock["now"])
+    lease = leases.acquire(str(task.task_id), "current-read-worker")
+    assert lease is not None
+    expired_at = (before + timedelta(seconds=5)).isoformat()
+    with tasks._connection() as connection:
+        connection.execute(
+            "UPDATE worker_executions SET lease_expires_at = ? WHERE task_id = ?",
+            (expired_at, str(task.task_id)),
+        )
+
+    _advance_recovery_clock_after_write_lock(
+        leases, monkeypatch, clock, after, advance_on_select=True
+    )
+    assert leases.is_current(lease) is False
