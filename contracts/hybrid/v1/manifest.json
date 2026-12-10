@@ -28,7 +28,8 @@
       "video:analyze",
       "video:cancel",
       "video:read",
-      "video:render"
+      "video:render",
+      "video:write"
     ],
     "default_scopes": [
       "status:read"
@@ -271,6 +272,13 @@
         "purpose": "Return a bounded, non-secret, versioned tool catalog; does not expose schemas or invoke tools."
       },
       {
+        "method": "POST",
+        "path": "/integrations/telegram/video/content-drafts/{draft_id}/media",
+        "auth_mode": "paired_bearer",
+        "required_scope": "video:write",
+        "purpose": "Import one bounded MP4 into the paired owner's existing media library and attach it to an eligible Telegram video draft; size and container signature are checked, draft revisions are updated and prior approval is cleared."
+      },
+      {
         "method": "GET",
         "path": "/integrations/telegram/video/content-drafts/{draft_id}/openmontage-export",
         "auth_mode": "paired_bearer",
@@ -414,7 +422,7 @@
         "maximum": 20
       },
       "video_generation_cursor_max_length": 512,
-      "client_scope_update_max_scopes": 14,
+      "client_scope_update_max_scopes": 16,
       "video_render_list_limit": {
         "minimum": 1,
         "maximum": 20
@@ -430,7 +438,8 @@
       "video_scene_max_changes": {
         "minimum": 1,
         "maximum": 24
-      }
+      },
+      "openmontage_import_max_bytes": 20000000
     },
     "error_response": "FastAPI HTTPException detail envelope; consumers must avoid exposing private exception details."
   },
