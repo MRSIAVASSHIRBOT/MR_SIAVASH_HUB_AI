@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from logging import getLogger
+
 import asyncio
 import base64
 import binascii
@@ -24,6 +26,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, R
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from starlette.background import BackgroundTask
+
+LOGGER = getLogger(__name__)
 
 from mrhub.agents.awi_planner import ExecutionPlan, PlanningError, generate_execution_plan
 from mrhub.agents.context import AgentContextAssembler
@@ -1234,8 +1238,11 @@ async def import_telegram_openmontage_media(
                 idempotency_repository.transition(
                     idempotency_scope, idempotency_key, "running", "unknown_outcome"
                 )
-            except Exception:
-                pass
+            except (IdempotencyError, RuntimeError, sqlite3.Error) as transition_error:
+                LOGGER.warning(
+                    "OpenMontage import idempotency transition failed: %s",
+                    transition_error,
+                )
             raise
 
         try:
@@ -1257,8 +1264,11 @@ async def import_telegram_openmontage_media(
                 idempotency_repository.transition(
                     idempotency_scope, idempotency_key, "running", "unknown_outcome"
                 )
-            except Exception:
-                pass
+            except (IdempotencyError, RuntimeError, sqlite3.Error) as transition_error:
+                LOGGER.warning(
+                    "OpenMontage import idempotency transition failed: %s",
+                    transition_error,
+                )
             raise HTTPException(
                 status_code=503,
                 detail={
