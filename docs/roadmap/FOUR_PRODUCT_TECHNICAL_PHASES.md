@@ -1,7 +1,7 @@
 # Four-Product Technical Phase Inventory
 
 - **Baseline date:** 2026-12-10
-- **Exact mainline heads:** HUB `7cbd108b7b02f2f8a9507c99a8605c3b97013dd6`; EL_AI `6bbe1a1d88daca2e48f0d42f4d967b7c4c27bcc7`; EL_AGENT `59db30bc49cb7f70a3c10aa133938d6aa8215902`; Website `a1bb9efb56f73830f19687a75e7f01fd86796d14`.
+- **Exact mainline heads:** HUB `7cbd108b7b02f2f8a9507c99a8605c3b97013dd6`; EL_AI `6d143f4f7f8cd459933a18238327e698e7105ad5`; EL_AGENT `59db30bc49cb7f70a3c10aa133938d6aa8215902`; Website `a1bb9efb56f73830f19687a75e7f01fd86796d14`.
 - **Status:** Active planning baseline refreshed from exact mainline heads on 2026-12-10. This is an evidence inventory, not a blanket production acceptance.
 - **Governance prerequisite:** [G0–G12](../GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md)
 - **Portfolio authority:** [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
@@ -205,7 +205,7 @@ This section supersedes stale phase snapshots above wherever they describe older
 | Product | Exact main SHA | Automated evidence observed | Current release boundary |
 |---|---|---|---|
 | HUB | `7cbd108b7b02f2f8a9507c99a8605c3b97013dd6` | CI, Backend CI, Workflow Security Audit, Defensive Python Scan, Windows Launcher Validation, Video Render Integration and OpenSSF Scorecard passed on exact main. | PR #723 (device task scope-starvation fix) and PR #724 (transaction-time lease fencing) are rebased on this exact main; exact-head checks are running. Main branch protection remains disabled. |
-| EL_AI | `6bbe1a1d88daca2e48f0d42f4d967b7c4c27bcc7` | CI, Telegram Edge Worker tests, Workflow Security Audit and OpenSSF Scorecard passed on exact main. | Production Worker v64 is active at 100% from this exact main SHA. GitHub Actions deployment preflight still lacks the Cloudflare secret/variable; direct Cloudflare version read-back confirms current code is live. Fresh v64 health/readiness and owner Telegram acceptance remain open. |
+| EL_AI | `6d143f4f7f8cd459933a18238327e698e7105ad5` | PR #289 documentation refresh passed CI, Worker tests and Workflow Security Audit; its follow-up PR #290 distinguishes current main from runtime source. | Production Worker v64 is active at 100% from runtime source `6bbe1a1d88daca2e48f0d42f4d967b7c4c27bcc7`, an ancestor of current documentation-only main. GitHub Actions deployment preflight still lacks the Cloudflare secret/variable; direct Cloudflare version read-back confirms runtime code is live. Fresh v64 health/readiness and owner Telegram acceptance remain open. |
 | EL_AGENT | `59db30bc49cb7f70a3c10aa133938d6aa8215902` | CI, Workflow Security Audit, OpenSSF Scorecard and Android Build passed on the refreshed main. | PR #55's L15 supervision and owner-confirmed Windows operations are merged. Physical Windows/Android acceptance, live HUB Staging, and pairing/revocation acceptance remain open. |
 | Website | `a1bb9efb56f73830f19687a75e7f01fd86796d14` | Gateway CI, Workflow Security Audit, OpenSSF Scorecard, Cloudflare Gateway Runtime Smoke, Preview Runtime Smoke and GitHub Pages deployment passed on exact main. Production Availability Monitor passed on the immediately preceding main commit `1d62ffc6`; its five live probes each emitted expected results. | Three admin paths redirected to Cloudflare Access; support-ticket and analytics requests without consent returned `400 / consent_required`. These checks verify denial behavior, not positive consented writes or full analytics/support lifecycle acceptance. |
 
