@@ -2,23 +2,31 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
+import shutil
 import sqlite3
 import stat
+import tempfile
+import threading
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID, uuid4, uuid5
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from starlette.background import BackgroundTask
+
+LOGGER = logging.getLogger(__name__)
 
 from mrhub.agents.awi_planner import ExecutionPlan, PlanningError, generate_execution_plan
 from mrhub.agents.context import AgentContextAssembler
@@ -35,6 +43,8 @@ from mrhub.api.dependencies import require_user
 from mrhub.api.routes.models import _enforce_kimi_request_limit, build_model_router
 from mrhub.api.telegram_auth import require_telegram_scope
 from mrhub.config import get_settings
+from mrhub.content.openmontage import build_openmontage_handoff_bundle
+from mrhub.content.repository import ContentDraftRepository
 from mrhub.domain.tasks import RiskClass, TaskPriority, TaskRecord, TaskStatus
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.integrations.telegram_pairing import (
@@ -103,23 +113,26 @@ TelegramScope = Literal[
     "memory:write",
     "context:assemble",
     "video:read",
+    "video:write",
     "video:analyze",
     "video:render",
     "video:cancel",
 ]
 DEFAULT_SCOPES = ["status:read"]
 MAX_TELEGRAM_VIDEO_BYTES = 48_000_000
+MAX_TELEGRAM_MEDIA_UPLOAD_BYTES = 20_000_000
+_TELEGRAM_MEDIA_UPLOAD_SEMAPHORE = threading.BoundedSemaphore(1)
 
 
 class PairingChallengeRequest(BaseModel):
     telegram_user_id: int = Field(gt=0)
     client_id: UUID
     label: str = Field(min_length=1, max_length=64)
-    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=15)
+    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=16)
 
 
 class ClientScopesUpdateRequest(BaseModel):
-    scopes: list[TelegramScope] = Field(min_length=1, max_length=15)
+    scopes: list[TelegramScope] = Field(min_length=1, max_length=16)
 
 
 class PairingChallengeResponse(BaseModel):
@@ -988,6 +1001,299 @@ def list_telegram_video_render_drafts(
         "drafts": [_telegram_video_render_draft_summary(item) for item in drafts],
         "count": len(drafts),
     }
+
+
+@router.get("/video/content-drafts/{draft_id}/openmontage-export")
+def export_telegram_openmontage_handoff(
+    draft_id: UUID,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("video:read"))
+    ],
+) -> FileResponse:
+    """Export one paired owner's video content draft as an OpenMontage handoff ZIP."""
+    database_path = get_settings().database_path
+    draft = ContentDraftRepository(database_path).get(identity.owner_user_id, draft_id)
+    if draft is None:
+        raise HTTPException(status_code=404, detail="Telegram content draft not found")
+    if draft.get("content_type") not in {"video_brief", "reel_script", "reel"}:
+        raise HTTPException(status_code=422, detail="OpenMontage export requires a video content draft")
+
+    temporary_directory = Path(tempfile.mkdtemp(prefix="mrhub-telegram-openmontage-"))
+    try:
+        asset_record = None
+        verified_asset_path = None
+        asset_id = draft.get("media_asset_id")
+        if asset_id is not None:
+            media_repository = MediaAssetRepository(database_path)
+            asset_record = media_repository.get(identity.owner_user_id, UUID(str(asset_id)))
+            if asset_record is None:
+                raise HTTPException(status_code=409, detail="media_asset_unavailable")
+            verified_asset_path = temporary_directory / "verified-source"
+            try:
+                media_repository.create_verified_snapshot(asset_record, verified_asset_path)
+            except (OSError, ValueError):
+                raise HTTPException(status_code=409, detail="media_asset_integrity_failed") from None
+
+        title_slug = "".join(
+            character.lower() if character.isalnum() else "-"
+            for character in str(draft.get("title", "video"))
+        ).strip("-")
+        title_slug = "-".join(part for part in title_slug.split("-") if part)[:48] or "video"
+        archive_path = temporary_directory / f"{title_slug}-openmontage-handoff.zip"
+        try:
+            build_openmontage_handoff_bundle(
+                draft,
+                archive_path,
+                asset_record=asset_record,
+                verified_asset_path=verified_asset_path,
+            )
+        except ValueError:
+            raise HTTPException(status_code=422, detail="openmontage_handoff_invalid") from None
+        if archive_path.stat().st_size > MAX_OUTPUT_BYTES:
+            raise HTTPException(status_code=413, detail="openmontage_handoff_too_large")
+
+        AuditLogger(_tasks_repository()).record(
+            event_type="telegram.content_draft_openmontage_exported",
+            outcome="success",
+            subject_type="content_draft",
+            subject_id=str(draft_id),
+            actor_type="telegram_client",
+            actor_id=identity.client_id,
+            metadata={"reason_code": "openmontage_handoff_exported"},
+        )
+        return FileResponse(
+            archive_path,
+            media_type="application/zip",
+            filename=archive_path.name,
+            headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store"},
+            background=BackgroundTask(shutil.rmtree, temporary_directory, ignore_errors=True),
+        )
+    except Exception:
+        shutil.rmtree(temporary_directory, ignore_errors=True)
+        raise
+
+
+
+@router.post("/video/content-drafts/{draft_id}/media", status_code=201)
+async def import_telegram_openmontage_media(
+    draft_id: UUID,
+    request: Request,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("video:write"))
+    ],
+    idempotency_key: Annotated[
+        str | None, Header(alias="Idempotency-Key")
+    ] = None,
+) -> dict[str, object]:
+    """Import one bounded MP4 into the paired owner's existing media library and draft."""
+    media_type = request.headers.get("content-type", "").split(";", maxsplit=1)[0].strip().lower()
+    if media_type != "video/mp4":
+        raise HTTPException(status_code=415, detail="Only MP4 media is accepted")
+
+    database_path = get_settings().database_path
+    content_repository = ContentDraftRepository(database_path)
+    draft = content_repository.get(identity.owner_user_id, draft_id)
+    if draft is None:
+        raise HTTPException(status_code=404, detail="Telegram video content draft not found")
+    if draft.get("status") == "archived":
+        raise HTTPException(status_code=409, detail="Archived content drafts cannot accept media")
+    if (
+        draft.get("platform") != "telegram"
+        or draft.get("content_type") not in {"video_brief", "reel_script"}
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="MP4 import supports Telegram video_brief and reel_script drafts only",
+        )
+
+    if not _TELEGRAM_MEDIA_UPLOAD_SEMAPHORE.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail="telegram_media_upload_busy")
+    try:
+        declared_length = request.headers.get("content-length")
+        if declared_length is not None:
+            if not declared_length.isdecimal():
+                raise HTTPException(status_code=400, detail="Invalid Content-Length")
+            if int(declared_length) > MAX_TELEGRAM_MEDIA_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Telegram MP4 import exceeds 20 MB")
+
+        data = bytearray()
+        total_bytes = 0
+        async for chunk in request.stream():
+            total_bytes += len(chunk)
+            if total_bytes > MAX_TELEGRAM_MEDIA_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Telegram MP4 import exceeds 20 MB")
+            data.extend(chunk)
+
+        if len(data) < 12 or data[4:8] != b"ftyp":
+            raise HTTPException(status_code=415, detail="MP4 container signature is invalid")
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
+            raise HTTPException(status_code=400, detail="Idempotency-Key is required")
+
+        request_digest = hashlib.sha256()
+        request_digest.update(identity.owner_user_id.encode("utf-8"))
+        request_digest.update(b"\0")
+        request_digest.update(identity.client_id.encode("utf-8"))
+        request_digest.update(b"\0")
+        request_digest.update(str(draft_id).encode("ascii"))
+        request_digest.update(b"\0")
+        request_digest.update(data)
+        digest_value = request_digest.hexdigest()
+        idempotency_scope = (
+            f"telegram.openmontage.media:{identity.owner_user_id}:{draft_id}"
+        )
+        idempotency_repository = IdempotencyRepository(database_path)
+        try:
+            reservation = idempotency_repository.reserve(
+                idempotency_scope, idempotency_key, digest_value
+            )
+        except IdempotencyConflict:
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "openmontage_import_idempotency_conflict",
+                    "message": "Idempotency key was already used for different media",
+                },
+            ) from None
+        except IdempotencyError:
+            raise HTTPException(status_code=400, detail="Invalid Idempotency-Key") from None
+
+        if not reservation.created:
+            if reservation.record.status == "completed":
+                current = content_repository.get(identity.owner_user_id, draft_id)
+                return {
+                    "draft_id": str(draft_id),
+                    "draft_version": (
+                        int(current["version"]) if current is not None else None
+                    ),
+                    "media_asset": None,
+                    "approval": (
+                        "cleared" if current is not None and current["status"] == "draft"
+                        else "current_state_not_replayed"
+                    ),
+                    "publishing": "not_started",
+                    "idempotent_replay": True,
+                }
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "openmontage_import_in_progress_or_unknown",
+                    "message": "This Telegram update already has a reserved import outcome",
+                },
+            )
+
+        idempotency_repository.transition(
+            idempotency_scope, idempotency_key, "accepted", "running"
+        )
+        media_repository = MediaAssetRepository(database_path)
+        record = None
+        updated = None
+        try:
+            record = await asyncio.to_thread(
+                media_repository.store_upload,
+                identity.owner_user_id,
+                "openmontage-output.mp4",
+                "video/mp4",
+                data,
+            )
+            updated = await asyncio.to_thread(
+                content_repository.update,
+                identity.owner_user_id,
+                identity.client_id,
+                draft_id,
+                {"media_asset_id": str(record["asset_id"])},
+            )
+            if updated is None:
+                raise ValueError("Draft disappeared before media attachment")
+        except ValueError:
+            if record is not None:
+                try:
+                    media_repository.delete(
+                        identity.owner_user_id, UUID(str(record["asset_id"]))
+                    )
+                    media_repository.cleanup_pending_files(
+                        identity.owner_user_id, limit=10
+                    )
+                except (OSError, ValueError):
+                    pass
+            idempotency_repository.transition(
+                idempotency_scope, idempotency_key, "running", "failed"
+            )
+            raise HTTPException(
+                status_code=409 if record is not None else 422,
+                detail="MP4 could not be stored or attached to the current draft",
+            ) from None
+        except Exception:
+            if record is not None and updated is None:
+                try:
+                    media_repository.delete(
+                        identity.owner_user_id, UUID(str(record["asset_id"]))
+                    )
+                    media_repository.cleanup_pending_files(
+                        identity.owner_user_id, limit=10
+                    )
+                except (OSError, ValueError):
+                    pass
+            try:
+                idempotency_repository.transition(
+                    idempotency_scope, idempotency_key, "running", "unknown_outcome"
+                )
+            except (IdempotencyError, RuntimeError, sqlite3.Error) as transition_error:
+                LOGGER.warning(
+                    "OpenMontage import idempotency transition failed: %s",
+                    transition_error,
+                )
+            raise
+
+        try:
+            AuditLogger(_tasks_repository()).record(
+                event_type="telegram.content_draft_openmontage_media_imported",
+                outcome="success",
+                subject_type="content_draft",
+                subject_id=str(draft_id),
+                actor_type="telegram_client",
+                actor_id=identity.client_id,
+                metadata={
+                    "reason_code": "openmontage_media_imported",
+                    "media_asset_id": str(record["asset_id"]),
+                    "draft_version": int(updated["version"]),
+                },
+            )
+        except (sqlite3.Error, OSError, ValueError, TypeError):
+            try:
+                idempotency_repository.transition(
+                    idempotency_scope, idempotency_key, "running", "unknown_outcome"
+                )
+            except (IdempotencyError, RuntimeError, sqlite3.Error) as transition_error:
+                LOGGER.warning(
+                    "OpenMontage import idempotency transition failed: %s",
+                    transition_error,
+                )
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "openmontage_import_audit_outcome_unknown",
+                    "message": "Media attachment may have completed; reconcile the draft before retrying",
+                },
+            ) from None
+        idempotency_repository.transition(
+            idempotency_scope, idempotency_key, "running", "completed"
+        )
+        return {
+            "draft_id": str(draft_id),
+            "draft_version": int(updated["version"]),
+            "media_asset": {
+                "asset_id": str(record["asset_id"]),
+                "media_type": "video/mp4",
+                "file_size": int(record["file_size"]),
+                "content_hash": str(record["content_hash"]),
+                "processing_status": str(record["processing_status"]),
+            },
+            "approval": "cleared",
+            "publishing": "not_started",
+            "idempotent_replay": False,
+        }
+    finally:
+        _TELEGRAM_MEDIA_UPLOAD_SEMAPHORE.release()
 
 
 @router.get("/video/render-preflight")

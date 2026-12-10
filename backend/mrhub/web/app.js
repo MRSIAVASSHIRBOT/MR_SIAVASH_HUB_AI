@@ -319,6 +319,7 @@
     { value: "memory:write", label: "تأیید صریح یک یادداشت حافظه" },
     { value: "context:assemble", label: "گردآوری شواهد حافظه و دانش خصوصی" },
     { value: "video:read", label: "مشاهدهٔ Providerها، Draftها، تاریخچه و وضعیت ویدئو" },
+    { value: "video:write", label: "واردکردن MP4 و اتصال به Draft ویدئویی تلگرام" },
     { value: "video:analyze", label: "ثبت تحلیل محلی مرز صحنه‌ها با FFmpeg" },
     { value: "video:render", label: "ثبت رندر محلی FFmpeg از Timeline آماده‌شده" },
     { value: "video:cancel", label: "لغو تولید یا رندر ویدئو" },
@@ -1028,6 +1029,40 @@
     }
     const failures = [health, ready, providers, tasks, jobs, workflows].filter((item) => item.status === "rejected").length;
     message("#workspace-message", failures ? `به‌روزرسانی انجام شد؛ ${failures} بخش در دسترس نبود.` : "وضعیت به‌روز شد.", failures ? "error" : "success");
+  }
+
+  async function downloadOpenMontageHandoff(draftId, title = "video") {
+    if (!token) throw new Error("نشست فعال برای دریافت بسته وجود ندارد.");
+    const response = await fetch(
+      "/content/drafts/" + encodeURIComponent(draftId) + "/openmontage-export",
+      {
+        headers: { Authorization: "Bearer " + token },
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error",
+      }
+    );
+    if (response.status === 401) endSession();
+    if (!response.ok) {
+      let payload = null;
+      try { payload = await response.json(); } catch { payload = null; }
+      const detail = payload && payload.detail;
+      throw new Error(typeof detail === "string" ? detail : "ساخت بستهٔ OpenMontage ناموفق بود (HTTP " + response.status + ")");
+    }
+    const blob = await response.blob();
+    if (!blob.size || blob.size > 120_000_000) {
+      throw new Error("اندازهٔ بستهٔ OpenMontage خارج از محدودهٔ مجاز است.");
+    }
+    const safeTitle = String(title).replace(/[^\p{L}\p{N}._-]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "video";
+    const objectUrl = URL.createObjectURL(blob);
+    const link = element("a", "");
+    link.href = objectUrl;
+    link.download = safeTitle + "-openmontage-handoff.zip";
+    link.hidden = true;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
   }
 
   async function downloadMediaAsset(assetId, filename = "media") {
@@ -2575,6 +2610,19 @@
         `${draft.platform} · ${draft.content_type} · ${draft.status} · نسخه ${draft.version}${draft.media_asset_id ? " · دارای رسانه" : ""}`
       );
       const actions = element("div", undefined, "button-row");
+      if (["video_brief", "reel_script", "reel"].includes(draft.content_type)) {
+        actions.append(actionButton("خروجی OpenMontage", async () => {
+          try {
+            await downloadOpenMontageHandoff(
+              draft.draft_id,
+              draft.title || "video"
+            );
+            message("#workspace-message", "بستهٔ تحویل OpenMontage آماده شد.", "success");
+          } catch (error) {
+            message("#workspace-message", error.message, "error");
+          }
+        }));
+      }
       if (draft.status === "draft") {
         actions.append(actionButton("تأیید پیش‌نویس", async () => {
           try { await api(`/content/drafts/${encodeURIComponent(draft.draft_id)}/approve`, { method: "POST" }); await loadContentDrafts(); }
