@@ -211,8 +211,8 @@ This section supersedes stale phase snapshots above wherever they describe older
 
 ### Newly verified HUB defects under correction
 
-- **PR #719 — device task claim starvation:** the old query applied `LIMIT 20` before filtering by the device's granted scopes. Twenty earlier tasks requiring an unavailable scope could permanently hide a later authorized task. The candidate scan now examines the already bounded per-device queue before selecting an authorized task; a 20-item starvation regression test is included.
-- **PR #720 — stale transaction clock in lease fencing:** recovery mutations, lease acquisition/heartbeat and JobEngine task status updates previously used a timestamp captured before SQLite's write lock. The revised code reads the injected clock after lock acquisition and validates the current lease in the same transaction. Deterministic lock-wait tests cover workflow start/step/complete/fail/interruption/finish, plan expiry, lease acquire/heartbeat and task status transitions. Both PRs remain subject to exact-head CI and review.
+- **PR #723 (rebased from #719) — device task claim starvation:** the old query applied `LIMIT 20` before filtering by the device's granted scopes. Twenty earlier tasks requiring an unavailable scope could permanently hide a later authorized task. The candidate scan now examines the already bounded per-device queue before selecting an authorized task; a 20-item starvation regression test is included. PR #723 is awaiting exact-head CI.
+- **PR #724 (rebased from #720) — stale transaction clock in lease fencing:** recovery mutations, lease acquisition/heartbeat and JobEngine task status updates previously used a timestamp captured before SQLite's write lock. The revised code reads the injected clock after lock acquisition and validates the current lease in the same transaction. Deterministic lock-wait tests cover workflow start/step/complete/fail/interruption/finish, plan expiry, lease acquire/heartbeat and task status transitions. PR #724 is awaiting exact-head CI.
 
 
 ### Rebased HUB fixes awaiting exact-head validation
