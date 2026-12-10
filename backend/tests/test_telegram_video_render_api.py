@@ -10,6 +10,7 @@ from fastapi import HTTPException
 from fastapi.responses import StreamingResponse
 
 from mrhub.api.routes import telegram_integration as telegram_routes
+from mrhub.integrations.telegram_pairing import TelegramPairingRepository
 
 
 def test_telegram_render_history_uses_bounded_owner_scoped_cursor_paging(monkeypatch):
@@ -313,3 +314,135 @@ def test_telegram_openmontage_export_rejects_non_video_and_missing_drafts(
     with pytest.raises(HTTPException) as error:
         telegram_routes.export_telegram_openmontage_handoff(draft_id, identity)
     assert error.value.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owner_media(
+    tmp_path, monkeypatch
+):
+    draft_id = UUID("abababab-abab-4bab-8bab-abababababab")
+    owner = "owner-a"
+    asset_id = UUID("cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd")
+    content = b"\x00\x00\x00\x18ftypisom-openmontage"
+    calls = []
+
+    class FakeContentRepository:
+        def __init__(self, _database_path):
+            pass
+
+        def get(self, owner_user_id, requested_draft_id):
+            assert owner_user_id == owner
+            assert requested_draft_id == draft_id
+            return {
+                "draft_id": str(draft_id),
+                "owner_user_id": owner,
+                "platform": "telegram",
+                "content_type": "video_brief",
+                "status": "approved",
+                "version": 4,
+            }
+
+        def update(self, owner_user_id, changed_by, requested_draft_id, changes):
+            calls.append(("attach", owner_user_id, changed_by, requested_draft_id, changes))
+            return {
+                "draft_id": str(draft_id),
+                "version": 5,
+                "media_asset_id": changes["media_asset_id"],
+                "status": "draft",
+            }
+
+    class FakeMediaRepository:
+        def __init__(self, _database_path):
+            self.tasks = object()
+
+        def store_upload(self, owner_user_id, filename, media_type, data):
+            calls.append(("store", owner_user_id, filename, media_type, bytes(data)))
+            return {
+                "asset_id": str(asset_id),
+                "file_size": len(data),
+                "content_hash": "f" * 64,
+                "processing_status": "stored",
+            }
+
+    class FakeAuditLogger:
+        def __init__(self, _repository):
+            pass
+
+        def record(self, **kwargs):
+            calls.append(("audit", kwargs["event_type"], kwargs["actor_id"]))
+
+    class FakeRequest:
+        headers = {"content-type": "video/mp4", "content-length": str(len(content))}
+
+        async def stream(self):
+            yield content[:8]
+            yield content[8:]
+
+    monkeypatch.setattr(telegram_routes, "ContentDraftRepository", FakeContentRepository)
+    monkeypatch.setattr(telegram_routes, "MediaAssetRepository", FakeMediaRepository)
+    monkeypatch.setattr(telegram_routes, "AuditLogger", FakeAuditLogger)
+    monkeypatch.setattr(
+        telegram_routes,
+        "get_settings",
+        lambda: SimpleNamespace(database_path=tmp_path / "hub.sqlite"),
+    )
+
+    response = await telegram_routes.import_telegram_openmontage_media(
+        draft_id,
+        FakeRequest(),
+        SimpleNamespace(owner_user_id=owner, client_id="telegram-client-a"),
+    )
+    assert response["draft_version"] == 5
+    assert response["approval"] == "cleared"
+    assert response["publishing"] == "not_started"
+    assert response["media_asset"]["asset_id"] == str(asset_id)
+    assert calls[0][0] == "store"
+    assert calls[1] == ("attach", owner, "telegram-client-a", draft_id, {"media_asset_id": str(asset_id)})
+    assert calls[2] == (
+        "audit",
+        "telegram.content_draft_openmontage_media_imported",
+        "telegram-client-a",
+    )
+
+
+@pytest.mark.asyncio
+async def test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_storage(
+    tmp_path, monkeypatch
+):
+    draft_id = UUID("dededede-dede-4ded-8ded-dededededede")
+
+    class FakeContentRepository:
+        def __init__(self, _database_path):
+            pass
+
+        def get(self, owner_user_id, requested_draft_id):
+            return {
+                "platform": "telegram",
+                "content_type": "video_brief",
+                "status": "draft",
+            }
+
+    class FakeRequest:
+        headers = {"content-type": "video/mp4"}
+
+        async def stream(self):
+            yield b"not an mp4 container"
+
+    monkeypatch.setattr(telegram_routes, "ContentDraftRepository", FakeContentRepository)
+    monkeypatch.setattr(
+        telegram_routes,
+        "get_settings",
+        lambda: SimpleNamespace(database_path=tmp_path / "hub.sqlite"),
+    )
+    with pytest.raises(HTTPException) as error:
+        await telegram_routes.import_telegram_openmontage_media(
+            draft_id,
+            FakeRequest(),
+            SimpleNamespace(owner_user_id="owner-a", client_id="client-a"),
+        )
+    assert error.value.status_code == 415
+
+
+def test_telegram_video_write_is_an_explicit_pairing_scope():
+    assert "video:write" in TelegramPairingRepository.ALLOWED_SCOPES
+    assert "video:write" not in telegram_routes.DEFAULT_SCOPES
