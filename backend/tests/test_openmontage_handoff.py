@@ -9,7 +9,7 @@ from uuid import UUID
 from client_helpers import authenticated_client
 from mrhub.config import get_settings
 from mrhub.content.repository import ContentDraftRepository
-from mrhub.media.repository import MediaAssetRepository
+from mrhub.media.repository import MAX_OUTPUT_BYTES, MediaAssetRepository
 
 
 def test_openmontage_export_packages_video_brief_and_verified_media():
@@ -138,3 +138,33 @@ def test_openmontage_export_rejects_tampered_source_media():
         f"/content/drafts/{created.json()['draft_id']}/openmontage-export"
     )
     assert response.status_code == 409
+
+
+
+def test_openmontage_export_rejects_oversized_archive(monkeypatch):
+    client = authenticated_client()
+    created = client.post(
+        "/content/drafts",
+        json={
+            "platform": "generic",
+            "content_type": "video_brief",
+            "title": "Oversized export",
+            "body": "The dashboard export must enforce the media output bound.",
+        },
+    )
+    assert created.status_code == 201
+
+    def write_oversized_archive(_draft, destination, **_kwargs):
+        with destination.open("wb") as archive:
+            archive.truncate(MAX_OUTPUT_BYTES + 1)
+        return destination
+
+    monkeypatch.setattr(
+        "mrhub.api.routes.content.build_openmontage_handoff_bundle",
+        write_oversized_archive,
+    )
+    response = client.get(
+        f"/content/drafts/{created.json()['draft_id']}/openmontage-export"
+    )
+    assert response.status_code == 413
+    assert response.json()["detail"] == "openmontage_handoff_too_large"
