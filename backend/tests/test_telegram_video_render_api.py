@@ -372,7 +372,11 @@ async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owne
             calls.append(("audit", kwargs["event_type"], kwargs["actor_id"]))
 
     class FakeRequest:
-        headers = {"content-type": "video/mp4", "content-length": str(len(content))}
+        def __init__(self):
+            self.headers = {
+                "content-type": "video/mp4",
+                "content-length": str(len(content)),
+            }
 
         async def stream(self):
             yield content[:8]
@@ -423,7 +427,8 @@ async def test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_
             }
 
     class FakeRequest:
-        headers = {"content-type": "video/mp4"}
+        def __init__(self):
+            self.headers = {"content-type": "video/mp4"}
 
         async def stream(self):
             yield b"not an mp4 container"
