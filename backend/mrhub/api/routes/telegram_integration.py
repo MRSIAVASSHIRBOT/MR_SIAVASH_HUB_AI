@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import binascii
 import hashlib
@@ -13,12 +14,13 @@ import shutil
 import sqlite3
 import stat
 import tempfile
+import threading
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID, uuid4, uuid5
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from starlette.background import BackgroundTask
@@ -108,23 +110,26 @@ TelegramScope = Literal[
     "memory:write",
     "context:assemble",
     "video:read",
+    "video:write",
     "video:analyze",
     "video:render",
     "video:cancel",
 ]
 DEFAULT_SCOPES = ["status:read"]
 MAX_TELEGRAM_VIDEO_BYTES = 48_000_000
+MAX_TELEGRAM_MEDIA_UPLOAD_BYTES = 20_000_000
+_TELEGRAM_MEDIA_UPLOAD_SEMAPHORE = threading.BoundedSemaphore(1)
 
 
 class PairingChallengeRequest(BaseModel):
     telegram_user_id: int = Field(gt=0)
     client_id: UUID
     label: str = Field(min_length=1, max_length=64)
-    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=15)
+    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=16)
 
 
 class ClientScopesUpdateRequest(BaseModel):
-    scopes: list[TelegramScope] = Field(min_length=1, max_length=15)
+    scopes: list[TelegramScope] = Field(min_length=1, max_length=16)
 
 
 class PairingChallengeResponse(BaseModel):
@@ -1063,6 +1068,123 @@ def export_telegram_openmontage_handoff(
     except Exception:
         shutil.rmtree(temporary_directory, ignore_errors=True)
         raise
+
+
+
+@router.post("/video/content-drafts/{draft_id}/media", status_code=201)
+async def import_telegram_openmontage_media(
+    draft_id: UUID,
+    request: Request,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("video:write"))
+    ],
+) -> dict[str, object]:
+    """Import one bounded MP4 into the paired owner's existing media library and draft."""
+    media_type = request.headers.get("content-type", "").split(";", maxsplit=1)[0].strip().lower()
+    if media_type != "video/mp4":
+        raise HTTPException(status_code=415, detail="Only MP4 media is accepted")
+
+    database_path = get_settings().database_path
+    content_repository = ContentDraftRepository(database_path)
+    draft = content_repository.get(identity.owner_user_id, draft_id)
+    if draft is None:
+        raise HTTPException(status_code=404, detail="Telegram video content draft not found")
+    if draft.get("status") == "archived":
+        raise HTTPException(status_code=409, detail="Archived content drafts cannot accept media")
+    if (
+        draft.get("platform") != "telegram"
+        or draft.get("content_type") not in {"video_brief", "reel_script"}
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="MP4 import supports Telegram video_brief and reel_script drafts only",
+        )
+
+    if not _TELEGRAM_MEDIA_UPLOAD_SEMAPHORE.acquire(blocking=False):
+        raise HTTPException(status_code=429, detail="telegram_media_upload_busy")
+    try:
+        declared_length = request.headers.get("content-length")
+        if declared_length is not None:
+            if not declared_length.isdecimal():
+                raise HTTPException(status_code=400, detail="Invalid Content-Length")
+            if int(declared_length) > MAX_TELEGRAM_MEDIA_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Telegram MP4 import exceeds 20 MB")
+
+        data = bytearray()
+        total_bytes = 0
+        async for chunk in request.stream():
+            total_bytes += len(chunk)
+            if total_bytes > MAX_TELEGRAM_MEDIA_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Telegram MP4 import exceeds 20 MB")
+            data.extend(chunk)
+
+        if len(data) < 12 or data[4:8] != b"ftyp":
+            raise HTTPException(status_code=415, detail="MP4 container signature is invalid")
+
+        media_repository = MediaAssetRepository(database_path)
+        try:
+            record = await asyncio.to_thread(
+                media_repository.store_upload,
+                identity.owner_user_id,
+                "openmontage-output.mp4",
+                "video/mp4",
+                data,
+            )
+        except ValueError:
+            raise HTTPException(status_code=422, detail="MP4 media could not be stored") from None
+
+        try:
+            updated = await asyncio.to_thread(
+                content_repository.update,
+                identity.owner_user_id,
+                identity.client_id,
+                draft_id,
+                {"media_asset_id": str(record["asset_id"])},
+            )
+        except ValueError:
+            updated = None
+
+        if updated is None:
+            # Do not leave a newly uploaded asset unattached if the draft changed
+            # or failed its canonical ownership/publishing validation.
+            try:
+                media_repository.delete(identity.owner_user_id, UUID(str(record["asset_id"])))
+                media_repository.cleanup_pending_files(identity.owner_user_id, limit=10)
+            except (OSError, ValueError):
+                pass
+            raise HTTPException(
+                status_code=409,
+                detail="MP4 could not be attached to the current draft",
+            )
+
+        AuditLogger(_tasks_repository()).record(
+            event_type="telegram.content_draft_openmontage_media_imported",
+            outcome="success",
+            subject_type="content_draft",
+            subject_id=str(draft_id),
+            actor_type="telegram_client",
+            actor_id=identity.client_id,
+            metadata={
+                "reason_code": "openmontage_media_imported",
+                "media_asset_id": str(record["asset_id"]),
+                "draft_version": int(updated["version"]),
+            },
+        )
+        return {
+            "draft_id": str(draft_id),
+            "draft_version": int(updated["version"]),
+            "media_asset": {
+                "asset_id": str(record["asset_id"]),
+                "media_type": "video/mp4",
+                "file_size": int(record["file_size"]),
+                "content_hash": str(record["content_hash"]),
+                "processing_status": str(record["processing_status"]),
+            },
+            "approval": "cleared",
+            "publishing": "not_started",
+        }
+    finally:
+        _TELEGRAM_MEDIA_UPLOAD_SEMAPHORE.release()
 
 
 @router.get("/video/render-preflight")
