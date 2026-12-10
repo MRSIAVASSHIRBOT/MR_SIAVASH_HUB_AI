@@ -1128,11 +1128,11 @@ async def import_telegram_openmontage_media(
 
         request_digest = hashlib.sha256()
         request_digest.update(identity.owner_user_id.encode("utf-8"))
-        request_digest.update(b"\\0")
+        request_digest.update(b"\0")
         request_digest.update(identity.client_id.encode("utf-8"))
-        request_digest.update(b"\\0")
+        request_digest.update(b"\0")
         request_digest.update(str(draft_id).encode("ascii"))
-        request_digest.update(b"\\0")
+        request_digest.update(b"\0")
         request_digest.update(data)
         digest_value = request_digest.hexdigest()
         idempotency_scope = (
