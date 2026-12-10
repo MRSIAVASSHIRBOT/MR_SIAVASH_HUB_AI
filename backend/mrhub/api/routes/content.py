@@ -1,16 +1,23 @@
 """Authenticated local-first content draft lifecycle; no publishing side effects."""
 from __future__ import annotations
 
+import shutil
 import sqlite3
+import tempfile
+from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_validator
+from starlette.background import BackgroundTask
 
 from mrhub.api.dependencies import require_user
 from mrhub.config import get_settings
+from mrhub.content.openmontage import build_openmontage_handoff_bundle
 from mrhub.content.repository import ContentDraftRepository, MediaAttachmentError
+from mrhub.media.repository import MAX_OUTPUT_BYTES, MediaAssetRepository
 from mrhub.security.audit import AuditLogger
 from mrhub.security.auth import AuthenticatedUser
 
@@ -171,6 +178,72 @@ def get_draft(
     if record is None:
         raise HTTPException(status_code=404, detail="Content draft not found")
     return record
+
+
+@router.get("/{draft_id}/openmontage-export")
+def export_openmontage_handoff(
+    draft_id: UUID,
+    user: Annotated[AuthenticatedUser, Depends(require_user)],
+) -> FileResponse:
+    """Export a video draft as a portable, owner-scoped OpenMontage agent handoff."""
+    repository = _repository()
+    draft = repository.get(user.user_id, draft_id)
+    if draft is None:
+        raise HTTPException(status_code=404, detail="Content draft not found")
+    if draft.get("content_type") not in {"video_brief", "reel_script", "reel"}:
+        raise HTTPException(status_code=422, detail="OpenMontage export requires a video draft")
+
+    temporary_directory = Path(tempfile.mkdtemp(prefix="mrhub-openmontage-"))
+    try:
+        asset_record = None
+        verified_asset_path = None
+        asset_id = draft.get("media_asset_id")
+        if asset_id is not None:
+            media_repository = MediaAssetRepository(get_settings().database_path)
+            asset_record = media_repository.get(user.user_id, UUID(str(asset_id)))
+            if asset_record is None:
+                raise HTTPException(status_code=409, detail="media_asset_unavailable")
+            verified_asset_path = temporary_directory / "verified-source"
+            try:
+                media_repository.create_verified_snapshot(asset_record, verified_asset_path)
+            except (OSError, ValueError):
+                raise HTTPException(status_code=409, detail="media_asset_integrity_failed") from None
+
+        title_slug = "".join(
+            character.lower() if character.isalnum() else "-"
+            for character in str(draft.get("title", "video"))
+        ).strip("-")
+        title_slug = "-".join(part for part in title_slug.split("-") if part)[:48] or "video"
+        archive_path = temporary_directory / f"{title_slug}-openmontage-handoff.zip"
+        try:
+            build_openmontage_handoff_bundle(
+                draft,
+                archive_path,
+                asset_record=asset_record,
+                verified_asset_path=verified_asset_path,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail="openmontage_handoff_invalid") from exc
+        if archive_path.stat().st_size > MAX_OUTPUT_BYTES:
+            raise HTTPException(status_code=413, detail="openmontage_handoff_too_large")
+
+        _audit(
+            repository,
+            user,
+            "content.draft_openmontage_exported",
+            str(draft_id),
+            "openmontage_handoff_exported",
+        )
+        return FileResponse(
+            archive_path,
+            media_type="application/zip",
+            filename=archive_path.name,
+            headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"},
+            background=BackgroundTask(shutil.rmtree, temporary_directory, ignore_errors=True),
+        )
+    except Exception:
+        shutil.rmtree(temporary_directory, ignore_errors=True)
+        raise
 
 
 @router.patch("/{draft_id}")
