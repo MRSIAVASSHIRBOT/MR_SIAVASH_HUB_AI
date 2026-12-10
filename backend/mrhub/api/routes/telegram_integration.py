@@ -1258,7 +1258,7 @@ async def import_telegram_openmontage_media(
                     "draft_version": int(updated["version"]),
                 },
             )
-        except Exception:
+        except (sqlite3.Error, OSError, ValueError, TypeError):
             try:
                 idempotency_repository.transition(
                     idempotency_scope, idempotency_key, "running", "unknown_outcome"
