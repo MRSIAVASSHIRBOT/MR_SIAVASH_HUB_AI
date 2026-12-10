@@ -8,6 +8,7 @@ agent-first production environment.
 from __future__ import annotations
 
 import json
+import shutil
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -131,13 +132,27 @@ content. OpenMontage is a separate AGPL-3.0 project; this handoff contains no
 OpenMontage source code.
 """
     destination.parent.mkdir(parents=True, exist_ok=True)
+
+    def write_entry(archive: zipfile.ZipFile, name: str, content: str) -> None:
+        info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+        info.create_system = 3
+        info.external_attr = 0o600 << 16
+        info.compress_type = zipfile.ZIP_DEFLATED
+        archive.writestr(info, content.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
-        archive.writestr("brief.md", brief_markdown)
-        archive.writestr(
+        write_entry(archive, "brief.md", brief_markdown)
+        write_entry(
+            archive,
             "openmontage-handoff.json",
             json.dumps(handoff, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
         )
-        archive.writestr("README.md", readme)
+        write_entry(archive, "README.md", readme)
         if archive_asset_name is not None and verified_asset_path is not None:
-            archive.write(verified_asset_path, archive_asset_name, compress_type=zipfile.ZIP_STORED)
+            info = zipfile.ZipInfo(archive_asset_name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o600 << 16
+            info.compress_type = zipfile.ZIP_STORED
+            with verified_asset_path.open("rb") as source, archive.open(info, "w", force_zip64=True) as target:
+                shutil.copyfileobj(source, target, length=1024 * 1024)
     return destination
