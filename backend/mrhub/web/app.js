@@ -319,6 +319,7 @@
     { value: "memory:write", label: "تأیید صریح یک یادداشت حافظه" },
     { value: "context:assemble", label: "گردآوری شواهد حافظه و دانش خصوصی" },
     { value: "video:read", label: "مشاهدهٔ Providerها، Draftها، تاریخچه و وضعیت ویدئو" },
+    { value: "video:write", label: "واردکردن MP4 و اتصال به Draft ویدئویی تلگرام" },
     { value: "video:analyze", label: "ثبت تحلیل محلی مرز صحنه‌ها با FFmpeg" },
     { value: "video:render", label: "ثبت رندر محلی FFmpeg از Timeline آماده‌شده" },
     { value: "video:cancel", label: "لغو تولید یا رندر ویدئو" },
