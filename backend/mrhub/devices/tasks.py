@@ -343,11 +343,14 @@ class DeviceTaskRepository:
             if active is not None:
                 return None
 
+            # The pending queue is bounded at creation. Fetch it before scope
+            # filtering: a SQL LIMIT here could hide an authorized task behind
+            # earlier queued tasks for scopes this device cannot currently use.
             candidates = connection.execute(
                 """SELECT * FROM personal_device_tasks
                    WHERE owner_user_id=? AND device_id=? AND status='queued'
                      AND scheduled_at<=? AND expires_at>?
-                   ORDER BY scheduled_at ASC,created_at ASC,task_id ASC LIMIT 20""",
+                   ORDER BY scheduled_at ASC,created_at ASC,task_id ASC""",
                 (owner_user_id, device_id, now_text, now_text),
             ).fetchall()
             selected = next(
