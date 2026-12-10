@@ -316,8 +316,7 @@ def test_telegram_openmontage_export_rejects_non_video_and_missing_drafts(
     assert error.value.status_code == 422
 
 
-@pytest.mark.asyncio
-async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owner_media(
+async def _test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owner_media(
     tmp_path, monkeypatch
 ):
     draft_id = UUID("abababab-abab-4bab-8bab-abababababab")
@@ -452,8 +451,7 @@ async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owne
     assert sum(call[0] == "attach" for call in calls) == 1
 
 
-@pytest.mark.asyncio
-async def test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_storage(
+async def _test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_storage(
     tmp_path, monkeypatch
 ):
     draft_id = UUID("dededede-dede-4ded-8ded-dededededede")
@@ -494,3 +492,11 @@ async def test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_
 def test_telegram_video_write_is_an_explicit_pairing_scope():
     assert "video:write" in TelegramPairingRepository.ALLOWED_SCOPES
     assert "video:write" not in telegram_routes.DEFAULT_SCOPES
+
+
+def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owner_media(tmp_path, monkeypatch):
+    asyncio.run(_test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owner_media(tmp_path, monkeypatch))
+
+
+def test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_storage(tmp_path, monkeypatch):
+    asyncio.run(_test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_storage(tmp_path, monkeypatch))
