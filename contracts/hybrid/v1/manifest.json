@@ -276,7 +276,7 @@
         "path": "/integrations/telegram/video/content-drafts/{draft_id}/media",
         "auth_mode": "paired_bearer",
         "required_scope": "video:write",
-        "purpose": "Import one bounded MP4 into the paired owner's existing media library and attach it to an eligible Telegram video draft; size and container signature are checked, draft revisions are updated and prior approval is cleared."
+        "purpose": "Import one bounded MP4 into the paired owner's existing media library and attach it to an eligible Telegram video draft; size and container signature are checked, draft revisions are updated and prior approval is cleared. Requires Idempotency-Key derived from the original Telegram update; exact retries replay the completed result without another asset or draft revision."
       },
       {
         "method": "GET",
@@ -439,7 +439,8 @@
         "minimum": 1,
         "maximum": 24
       },
-      "openmontage_import_max_bytes": 20000000
+      "openmontage_import_max_bytes": 20000000,
+      "openmontage_import_idempotency_header": "Idempotency-Key"
     },
     "error_response": "FastAPI HTTPException detail envelope; consumers must avoid exposing private exception details."
   },
