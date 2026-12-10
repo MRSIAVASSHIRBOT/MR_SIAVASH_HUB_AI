@@ -17,7 +17,7 @@ from mrhub.api.dependencies import require_user
 from mrhub.config import get_settings
 from mrhub.content.openmontage import build_openmontage_handoff_bundle
 from mrhub.content.repository import ContentDraftRepository, MediaAttachmentError
-from mrhub.media.repository import MediaAssetRepository
+from mrhub.media.repository import MAX_OUTPUT_BYTES, MediaAssetRepository
 from mrhub.security.audit import AuditLogger
 from mrhub.security.auth import AuthenticatedUser
 
@@ -224,6 +224,8 @@ def export_openmontage_handoff(
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail="openmontage_handoff_invalid") from exc
+        if archive_path.stat().st_size > MAX_OUTPUT_BYTES:
+            raise HTTPException(status_code=413, detail="openmontage_handoff_too_large")
 
         _audit(
             repository,
