@@ -194,7 +194,7 @@ This table records narrow implementation slices; it does not promote the owning 
 | D2 | EL_AGENT PR #33, merge `de8007bd3a32e636a589d8afb7806725ac55d414`; `src/el_agent/security.py`, `tests/test_security.py` | Exact PR-head Linux/Windows × Python 3.11/3.12 passed; post-merge main checks passed on that source snapshot | Android Keystore and physical Windows/Android credential lifecycle acceptance |
 | E10 | EL_AI PR #148, merge `bb7239c46556f6fa68841e48740507f31ba58e6c`; `src/el_ai/telegram/api.py`, `tests/test_telegram_api.py` | Python 3.11/3.12, Workflow Security Audit and post-merge Scorecard/security checks passed | Real test-bot E2E, update intake, delivery state reconciliation, duplicate/retry/rate-limit/media/unknown-outcome acceptance |
 | H10 | HUB PR #640 evaluator tests (merge `47a8e4fee206ef72e928fa3ce381a52ee4324921`) and PR #641 owner-scoped read-only API (merge `4f684b8a8494ffe263db6769b312f884cd6df311`) | Both exact PR-head validation suites passed before merge; post-merge HUB main matrix queued at this refresh | Trusted production verifiers, first-class persisted WorkOrder revision/digest, E8 consumer contract and live evidence-source acceptance |
-| G0–G12 | HUB PR #639 — open, not yet merged | Python 3.11/3.12 and final CI checks still running at latest read | Review ADR-0051, resolve one-commit main divergence, complete exact-head CI and merge; owner/legal/admin gates remain |
+| G0–G12 | HUB PR #639 merged as `3fbe372922c9e3885917bcaf3b1157889ed862b2` | Historical PR merge recorded on 2026-11-26; current governance baseline is maintained on main | Owner/legal/admin gates and ongoing governance maintenance remain; merge status is complete |
 
 
 
