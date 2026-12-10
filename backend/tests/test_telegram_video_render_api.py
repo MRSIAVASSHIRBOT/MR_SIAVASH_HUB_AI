@@ -494,9 +494,21 @@ def test_telegram_video_write_is_an_explicit_pairing_scope():
     assert "video:write" not in telegram_routes.DEFAULT_SCOPES
 
 
-def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owner_media(tmp_path, monkeypatch):
-    asyncio.run(_test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owner_media(tmp_path, monkeypatch))
+def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owner_media(
+    tmp_path, monkeypatch
+):
+    asyncio.run(
+        _test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owner_media(
+            tmp_path, monkeypatch
+        )
+    )
 
 
-def test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_storage(tmp_path, monkeypatch):
-    asyncio.run(_test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_storage(tmp_path, monkeypatch))
+def test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_storage(
+    tmp_path, monkeypatch
+):
+    asyncio.run(
+        _test_telegram_openmontage_mp4_import_rejects_invalid_signature_before_storage(
+            tmp_path, monkeypatch
+        )
+    )
