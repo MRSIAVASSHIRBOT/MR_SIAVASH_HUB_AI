@@ -77,6 +77,8 @@ class AuditLogger:
         "evidence_count",
         "criterion_count",
         "report_digest",
+        "media_asset_id",
+        "draft_version",
     })
 
     def __init__(self, repository: TaskRepository) -> None:
