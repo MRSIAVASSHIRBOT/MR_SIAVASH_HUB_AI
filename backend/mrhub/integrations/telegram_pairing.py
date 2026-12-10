@@ -40,6 +40,7 @@ class TelegramPairingRepository:
         "memory:write",
         "context:assemble",
         "video:read",
+        "video:write",
         "video:analyze",
         "video:render",
         "video:cancel",
