@@ -311,8 +311,9 @@ class AgentWorkflowRunner:
     def _record_execution_start(
         self, lease: WorkerLease, *, increment_attempt: bool = True
     ) -> None:
-        now = datetime.now(UTC).isoformat()
         with self.repository._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            now = datetime.now(UTC).isoformat()
             cursor = connection.execute(
                 """
                 UPDATE worker_executions

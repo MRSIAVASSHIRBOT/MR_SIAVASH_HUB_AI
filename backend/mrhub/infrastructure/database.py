@@ -2,8 +2,9 @@
 
 import json
 import sqlite3
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
 
@@ -13,8 +14,20 @@ from mrhub.domain.tasks import RiskClass, TaskPriority, TaskRecord, TaskStatus
 class TaskRepository:
     """Small repository abstraction; each operation owns its connection."""
 
-    def __init__(self, database_path: Path) -> None:
+    def __init__(
+        self,
+        database_path: Path,
+        *,
+        clock: Callable[[], datetime] | None = None,
+    ) -> None:
         self.database_path = database_path
+        self._clock = clock or (lambda: datetime.now(UTC))
+
+    def _now(self) -> datetime:
+        value = self._clock()
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("Repository clock must return a timezone-aware datetime")
+        return value.astimezone(UTC)
 
     def _connect(self) -> sqlite3.Connection:
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
@@ -568,29 +581,49 @@ class TaskRepository:
         lease_now: str | None = None,
     ) -> TaskRecord:
         """Compare-and-set status update, optionally fenced by durable worker ownership."""
+        lease_fenced = (
+            lease_owner is not None or fencing_token is not None or lease_now is not None
+        )
+        if lease_fenced and (
+            lease_owner is None or fencing_token is None or lease_now is None
+        ):
+            raise ValueError("All lease fencing fields are required together")
+
         query = """
             UPDATE tasks
             SET status = ?, updated_at = ?
             WHERE task_id = ? AND status = ?
         """
-        parameters: tuple[object, ...] = (
-            updated.status.value,
-            updated.updated_at.isoformat(),
-            str(task_id),
-            expected.value,
-        )
-        if lease_owner is not None or fencing_token is not None or lease_now is not None:
-            if lease_owner is None or fencing_token is None or lease_now is None:
-                raise ValueError("All lease fencing fields are required together")
-            query += """
-                AND EXISTS (
-                    SELECT 1 FROM worker_executions AS e
-                    WHERE e.task_id = tasks.task_id AND e.lease_owner = ?
-                      AND e.execution_token = ? AND e.lease_expires_at > ?
-                )
-            """
-            parameters += (lease_owner, fencing_token, lease_now)
         with self._connection() as connection:
+            if lease_fenced:
+                # Acquire the write lock before reading time or validating lease expiry.
+                connection.execute("BEGIN IMMEDIATE")
+                now = self._now()
+                updated = updated.model_copy(update={"updated_at": now})
+                lease_now = now.isoformat()
+                query += """
+                    AND EXISTS (
+                        SELECT 1 FROM worker_executions AS e
+                        WHERE e.task_id = tasks.task_id AND e.lease_owner = ?
+                          AND e.execution_token = ? AND e.lease_expires_at > ?
+                    )
+                """
+                parameters: tuple[object, ...] = (
+                    updated.status.value,
+                    updated.updated_at.isoformat(),
+                    str(task_id),
+                    expected.value,
+                    lease_owner,
+                    fencing_token,
+                    lease_now,
+                )
+            else:
+                parameters = (
+                    updated.status.value,
+                    updated.updated_at.isoformat(),
+                    str(task_id),
+                    expected.value,
+                )
             cursor = connection.execute(query, parameters)
             if cursor.rowcount != 1:
                 raise RuntimeError("Task state or lease changed concurrently; reload before retrying")
