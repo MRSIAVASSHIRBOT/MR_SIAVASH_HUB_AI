@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from logging import getLogger
-
 import asyncio
 import base64
 import binascii
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import shutil
@@ -27,7 +26,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 from starlette.background import BackgroundTask
 
-LOGGER = getLogger(__name__)
+LOGGER = logging.getLogger(__name__)
 
 from mrhub.agents.awi_planner import ExecutionPlan, PlanningError, generate_execution_plan
 from mrhub.agents.context import AgentContextAssembler
