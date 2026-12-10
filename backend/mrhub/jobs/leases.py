@@ -54,11 +54,12 @@ class LeaseManager:
         if not task_id.strip() or not owner.strip():
             raise LeaseError("Task id and worker owner are required")
 
-        now = self._now()
-        now_text = now.isoformat()
-        expires_text = (now + timedelta(seconds=self.lease_seconds)).isoformat()
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            # Lease validity must use the clock after SQLite grants the write lock.
+            now = self._now()
+            now_text = now.isoformat()
+            expires_text = (now + timedelta(seconds=self.lease_seconds)).isoformat()
             row = connection.execute(
                 """
                 SELECT t.status, e.lease_owner, e.lease_expires_at,
@@ -107,11 +108,11 @@ class LeaseManager:
 
     def heartbeat(self, lease: WorkerLease) -> WorkerLease | None:
         """Renew only the current, unexpired owner/token pair."""
-        now = self._now()
-        now_text = now.isoformat()
-        expires_text = (now + timedelta(seconds=self.lease_seconds)).isoformat()
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now = self._now()
+            now_text = now.isoformat()
+            expires_text = (now + timedelta(seconds=self.lease_seconds)).isoformat()
             cursor = connection.execute(
                 """
                 UPDATE worker_executions
@@ -134,9 +135,9 @@ class LeaseManager:
 
     def release(self, lease: WorkerLease) -> bool:
         """Release only the lease still owned by this exact fencing token."""
-        now_text = self._now().isoformat()
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
+            now_text = self._now().isoformat()
             cursor = connection.execute(
                 """
                 UPDATE worker_executions
@@ -148,15 +149,21 @@ class LeaseManager:
             return cursor.rowcount == 1
 
     def is_current(self, lease: WorkerLease) -> bool:
-        """Check whether the exact owner/token still holds an unexpired lease."""
-        now_text = self._now().isoformat()
+        """Check the exact owner/token against expiry after the database read."""
         with self._connect() as connection:
             row = connection.execute(
                 """
-                SELECT 1 FROM worker_executions
-                WHERE task_id = ? AND lease_owner = ? AND execution_token = ?
-                  AND lease_expires_at > ?
+                SELECT lease_owner, execution_token, lease_expires_at
+                FROM worker_executions
+                WHERE task_id = ?
                 """,
-                (lease.task_id, lease.owner, lease.fencing_token, now_text),
+                (lease.task_id,),
             ).fetchone()
-        return row is not None
+        now_text = self._now().isoformat()
+        return bool(
+            row is not None
+            and row["lease_owner"] == lease.owner
+            and row["execution_token"] == lease.fencing_token
+            and row["lease_expires_at"] is not None
+            and row["lease_expires_at"] > now_text
+        )
