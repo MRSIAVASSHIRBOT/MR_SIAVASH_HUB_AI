@@ -8,6 +8,7 @@ from uuid import UUID
 
 from client_helpers import authenticated_client
 from mrhub.config import get_settings
+from mrhub.content.openmontage import build_openmontage_handoff_bundle
 from mrhub.content.repository import ContentDraftRepository
 from mrhub.media.repository import MAX_OUTPUT_BYTES, MediaAssetRepository
 
@@ -168,3 +169,20 @@ def test_openmontage_export_rejects_oversized_archive(monkeypatch):
     )
     assert response.status_code == 413
     assert response.json()["detail"] == "openmontage_handoff_too_large"
+
+
+
+def test_openmontage_handoff_archive_is_reproducible(tmp_path):
+    draft = {
+        "content_type": "video_brief",
+        "title": "Deterministic archive",
+        "body": "The same immutable draft must produce identical archive bytes.",
+        "platform": "generic",
+        "hashtags": ["#test"],
+        "version": 1,
+        "content_hash": "a" * 64,
+        "status": "draft",
+    }
+    first = build_openmontage_handoff_bundle(draft, tmp_path / "first.zip")
+    second = build_openmontage_handoff_bundle(draft, tmp_path / "second.zip")
+    assert first.read_bytes() == second.read_bytes()
