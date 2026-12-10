@@ -29,6 +29,24 @@ class MutableClock:
         return self.current
 
 
+
+
+class ClockAdvancingConnection:
+    def __init__(self, connection, clock, after):
+        self._connection = connection
+        self._clock = clock
+        self._after = after
+
+    def execute(self, sql, parameters=()):
+        cursor = self._connection.execute(sql, parameters)
+        if sql.strip().upper() == "BEGIN IMMEDIATE":
+            self._clock.current = self._after
+        return cursor
+
+    def __getattr__(self, name):
+        return getattr(self._connection, name)
+
+
 def create_owner(repository: TaskRepository, owner_user_id: str = "owner-plan-1"):
     repository.initialize()
     with repository._connection() as connection:
@@ -411,3 +429,48 @@ def test_consumed_plan_is_one_time_atomic_and_ciphertext_expires_without_losing_
             owner_user_id=owner,
             key=KEY,
         )
+
+
+def test_workflow_creation_rejects_plan_expiring_during_write_lock_wait(
+    tmp_path, monkeypatch
+):
+    database = TaskRepository(tmp_path / "plan-lock-expiry.sqlite3")
+    owner = create_owner(database)
+    clock = MutableClock()
+    plans = AgentWorkOrderPlanRepository(database.database_path, clock=clock)
+    recovery = WorkflowRecoveryRepository(database.database_path, clock=clock)
+    plan_id = str(uuid4())
+    _payload, envelope = encrypted_plan(plan_id, owner)
+    plans.create(
+        plan_id=plan_id,
+        owner_user_id=owner,
+        plan_digest="a" * 64,
+        envelope=envelope,
+        ttl_seconds=60,
+    )
+
+    after = clock.current + timedelta(seconds=61)
+    original_connect = recovery._connect
+    monkeypatch.setattr(
+        recovery,
+        "_connect",
+        lambda: ClockAdvancingConnection(original_connect(), clock, after),
+    )
+
+    with pytest.raises(WorkflowRecoveryError, match="unavailable, expired"):
+        recovery.create_run(
+            "b" * 64,
+            [{"step_number": 1, "kind": "tool", "name": "text.echo"}],
+            task=TaskRecord(task_type="agent.workflow", description="expired plan"),
+            owner_user_id=owner,
+            work_order_plan_id=plan_id,
+        )
+
+    with database._connection() as connection:
+        assert connection.execute("SELECT COUNT(*) FROM workflow_runs").fetchone()[0] == 0
+        row = connection.execute(
+            "SELECT status, workflow_id FROM agent_work_order_plans WHERE plan_id = ?",
+            (plan_id,),
+        ).fetchone()
+    assert row["status"] == "active"
+    assert row["workflow_id"] is None
