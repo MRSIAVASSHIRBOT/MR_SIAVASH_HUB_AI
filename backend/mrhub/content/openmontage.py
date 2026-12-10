@@ -138,7 +138,12 @@ OpenMontage source code.
         info.create_system = 3
         info.external_attr = 0o600 << 16
         info.compress_type = zipfile.ZIP_DEFLATED
-        archive.writestr(info, content.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
+        archive.writestr(
+            info,
+            content.encode("utf-8"),
+            compress_type=zipfile.ZIP_DEFLATED,
+            compresslevel=6,
+        )
 
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         write_entry(archive, "brief.md", brief_markdown)
@@ -153,6 +158,9 @@ OpenMontage source code.
             info.create_system = 3
             info.external_attr = 0o600 << 16
             info.compress_type = zipfile.ZIP_STORED
-            with verified_asset_path.open("rb") as source, archive.open(info, "w", force_zip64=True) as target:
+            with (
+                verified_asset_path.open("rb") as source,
+                archive.open(info, "w", force_zip64=True) as target,
+            ):
                 shutil.copyfileobj(source, target, length=1024 * 1024)
     return destination
