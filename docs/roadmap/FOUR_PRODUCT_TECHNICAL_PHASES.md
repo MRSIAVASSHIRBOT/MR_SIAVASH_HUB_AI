@@ -1,7 +1,8 @@
 # Four-Product Technical Phase Inventory
 
-- **Baseline date:** 2026-11-27
-- **Status:** Active planning baseline; phase acceptance is evidence-driven and must be refreshed from exact mainline heads.
+- **Baseline date:** 2026-12-10
+- **Exact mainline heads:** HUB `7cbd108b7b02f2f8a9507c99a8605c3b97013dd6`; EL_AI `6bbe1a1d88daca2e48f0d42f4d967b7c4c27bcc7`; EL_AGENT `59db30bc49cb7f70a3c10aa133938d6aa8215902`; Website `a1bb9efb56f73830f19687a75e7f01fd86796d14`.
+- **Status:** Active planning baseline refreshed from exact mainline heads on 2026-12-10. This is an evidence inventory, not a blanket production acceptance.
 - **Governance prerequisite:** [G0–G12](../GOVERNANCE_PRODUCT_STRATEGY_G0_G12.md)
 - **Portfolio authority:** [ADR-0051](../architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md)
 - **Requirement catalogue:** [G2 requirements](../requirements/ECOSYSTEM_REQUIREMENTS.md)
@@ -49,7 +50,7 @@ At this baseline no phase is globally declared DONE by this inventory. The repos
 | H7 | Worker execution, step dispatch, context and resource budgets | H1, H11, H12, H16 | Evidence exists | Bounded execution, isolation, cancellation and trusted results |
 | H8 | Retry, idempotency, checkpoints, recovery and unknown-outcome handling | H7, H11, H16 | Evidence exists | Fault-injection and crash/restart tests; no unsafe replay |
 | H9 | Private memory, knowledge, retrieval, provenance and selective sharing | H11, H16, X3 | Evidence exists | Owner isolation, export/delete, provenance and retrieval-quality acceptance |
-| H10 | Evidence evaluator, completion, correction, replanning and lessons | H7, H8, H9, H12 | Partial — evaluator contract tests and owner-scoped read-only API merged (HUB PRs #640/#641) | Merge/API acceptance, canonical WorkOrder digest/revision persistence, production verifier adapters, E8 consumer integration and negative evidence matrix |
+| H10 | Evidence evaluator, completion, correction, replanning and lessons | H7, H8, H9, H12 | Partial — evaluator contract tests and owner-scoped read-only API merged (HUB PRs #640/#641); exact-main audit continues | Canonical WorkOrder digest/revision persistence, trusted production verifier adapters, E8 consumer integration and negative evidence matrix |
 | H11 | Identity, authentication, authorization, policy, approvals, grants and audit | H0, X1, X2 | Evidence exists | Negative auth, expiry, revocation, replay and audit tests |
 | H12 | Versioned APIs, contract validation, errors, rate limits and compatibility | H7, H8, H11, X1 | Evidence exists | OpenAPI/schema validation and consumer compatibility across supported versions |
 | H13 | Specialist agents, delegation, handoff, aggregation and conflict handling | H3, H4, H7, H8, H11, H14 | Partial | Delegation remains budgeted, bounded, attributable and measurably useful |
@@ -77,7 +78,7 @@ EL_AI owns the complete Telegram implementation boundary, including adapters/wor
 | E7 | Owner-scoped memory access and learning flows | E1, H9, X3 | Evidence exists | Memory scopes, provenance, export/delete and no public-context leakage |
 | E8 | Evidence review, user-visible correction and plan replanning | E5, E7, H10 | Partial | Terminal state is not semantic acceptance; full evidence-negative matrix |
 | E9 | Model/provider choice and routing under HUB policy | E0, H14, X6 | Partial | Provider substitution, consent, secret handling, budget and local/cloud routing tests |
-| E10 | Dedicated Telegram bot: update intake, polling/webhook adapters, command lifecycle, send/delivery state, idempotency, retry/rate-limit handling and media | E0, E1, E2, E3, E13 | Partial — Unicode validation slice merged in PR #148 (`bb7239c4`); Python 3.11/3.12 and post-merge security/supply-chain checks passed | Full Telegram adapter state-machine coverage, test-bot configuration and real E2E acceptance; duplicate/unknown/expired/rate-limit/media paths and operational runbook |
+| E10 | Dedicated Telegram bot: update intake, polling/webhook adapters, command lifecycle, send/delivery state, idempotency, retry/rate-limit handling and media | E0, E1, E2, E3, E13 | Partial — Native Worker, signed/encrypted local Bridge, Business Companion, owner Mini App, `/website` and owner-only private chat menu button are merged; Cloudflare Worker v64 is active at 100% from current EL_AI main | Live owner/test-bot acceptance, pairing/refresh/revocation, delivery unknown-outcome and rate-limit E2E, Business connected-account acceptance and v64 health/readiness re-probe |
 | E11 | Optional EL_AGENT client/command bridge for owner-authorized device capabilities | E1, E5, D11, X2, X9 | Planned / gated | Versioned typed contract, explicit grants, confirmation, cancellation, revocation and device evidence |
 | E12 | Bounded autonomous plans/chains, budgets, pause/resume and kill switch | E5, E8, H7, H8, H11 | Evidence exists — acceptance pending | All continuation points revalidate owner pause, grants, budget and deadlines |
 | E13 | EL_AI security/privacy, actor contexts, audit and prompt/context protection | E0, H11, X8 | Evidence exists | Independent threat review and negative tests for owner/public/customer contexts |
@@ -100,7 +101,7 @@ EL_AGENT owns device execution and remains useful as a standalone local product.
 | D8 | Android companion, foreground task consumer, storage picker and platform adapters | D0, D2, D3 | Evidence exists | Physical-device acceptance across supported Android versions and permission denial paths |
 | D9 | Voice pipeline: push-to-talk, local STT/TTS, optional cloud STT with consent | D5, D7, D8 | Partial | Offline behavior, explicit microphone state, no ambient upload, physical mic/audio acceptance |
 | D10 | Device-local preferences/memory, provenance, retention, export and deletion | D1, D2, D3 | Partial / planned | Local data isolation, user controls and secure export/delete tests |
-| D11 | Optional HUB pairing, device registry/heartbeat and scoped task consumer | D2, D3, X1, X2, X9 | Partial | HUB unavailable/offline independence, pairing/revoke/expiry and real staging round-trip |
+| D11 | Optional HUB pairing, device registry/heartbeat and scoped task consumer | D2, D3, X1, X2, X9 | Partial — Windows bounded Hub consumer merged in EL_AGENT PR #49; Windows runtime-supervision and owner-confirmed workspace/process slice merged in PR #55 | HUB unavailable/offline independence, pairing/revoke/expiry, lease/recovery behavior and real staging round-trip; physical Windows/Android acceptance |
 | D12 | Desktop UX and Android owner-review experience | D7, D8, D9 | Partial | Accessibility, responsive/device acceptance and clear action confirmation/results |
 | D13 | Device security, audit, observability, update integrity and incident/recovery | D2–D12, X7, X8 | Partial | Independent security review, redaction, update integrity and recovery/rollback evidence |
 | D14 | Packaging, release, compatibility and physical-device acceptance | D0–D13, H19 | Owner/environment gate | Signed/reproducible package, Windows and Android acceptance matrix, rollback and support runbook |
@@ -121,9 +122,9 @@ EL_AGENT owns device execution and remains useful as a standalone local product.
 | A9 | Content authoring, editorial workflow and publishing controls | A5, A8 | Evidence exists | Draft/review/approval and publication rollback tests |
 | A10 | Public AI/developer tools with bounded local/browser execution | A6, H6 | Evidence exists | No arbitrary remote execution; content/data limits and safe offline behavior |
 | A11 | Explicit public integrations (GitHub, Telegram links, APIs) | A6, X1, X2 | Partial | Scope, consent, credential, failure and revocation tests |
-| A12 | Consent-based analytics/support, minimization, retention and CRM | A6, A8, H11 | Partial | Remote migration/release, retention execution and privacy acceptance where applicable |
+| A12 | Consent-based analytics/support, minimization, retention and CRM | A6, A8, H11 | Partial — production monitor verifies each of three admin denials and both support/analytics consent denials independently; Website PR #363/#364 merged and main-push monitoring passed | Positive consented write-path acceptance, retention execution, privacy review and production data lifecycle evidence |
 | A13 | Security, performance, SEO, caching, accessibility and payload hardening | A0–A12 | Partial | Exact-main browser/asset/security budgets and regression review |
-| A14 | Production readiness, monitoring, backup, rollback and release | A13, H19 | Owner/environment gate | Fresh live control-plane readback, migration/backup evidence, deployment provenance and owner release decision |
+| A14 | Production readiness, monitoring, backup, rollback and release | A13, H19 | Partial / owner gate — GitHub Pages deployment, Gateway production monitor, Gateway Runtime Smoke and Preview Runtime Smoke passed on Website main `a1bb9efb56f73830f19687a75e7f01fd86796d14` | Fresh control-plane/binding read-back, backup/restore evidence, deployment provenance, incident/rollback drill and owner release decision |
 
 ## 7. Shared integration — X1 through X10
 
@@ -175,7 +176,7 @@ A code branch, PR, green CI, historical checklist or proposed architecture alone
 7. Begin the next phase only when its own dependency gates and source ownership are clear.
 
 
-## 11. Exact implementation evidence links — 2026-11-27
+## 11. Historical implementation evidence links — 2026-11-27 (superseded by the exact-main refresh below)
 
 | Phase / requirement slice | Owning repository | Exact merged source / tests | Evidence state | Not covered by this slice |
 |---|---|---|---|---|
@@ -184,7 +185,7 @@ A code branch, PR, green CI, historical checklist or proposed architecture alone
 | H10 evaluator regression contract (FR-HUB-06) | HUB | PR #640 merge `47a8e4fee206ef72e928fa3ce381a52ee4324921`; `tests/test_work_order_evidence_contract.py` | Exact PR-head validation checks passed before merge | Owner-scoped API and trusted production evidence adapters |
 | H10 owner-scoped evaluation API (FR-HUB-06) | HUB | PR #641 merged as `4f684b8a8494ffe263db6769b312f884cd6df311`; `backend/mrhub/api/routes/agent.py`, `backend/mrhub/agents/work_order_evidence.py`, `tests/test_agent_work_order_evidence_api.py` | Exact PR-head validation suite passed before merge; post-merge HUB main checks queued at this evidence refresh | Trusted production verifiers, first-class persisted WorkOrder revision/digest, E8 consumer integration and post-merge main acceptance |
 
-## 11. Merged implementation slices and open acceptance — 2026-11-27
+## 11. Historical merged implementation slices and open acceptance — 2026-11-27 (superseded by the exact-main refresh below)
 
 This table records narrow implementation slices; it does not promote the owning phase to DONE.
 
@@ -195,3 +196,36 @@ This table records narrow implementation slices; it does not promote the owning 
 | H10 | HUB PR #640 evaluator tests (merge `47a8e4fee206ef72e928fa3ce381a52ee4324921`) and PR #641 owner-scoped read-only API (merge `4f684b8a8494ffe263db6769b312f884cd6df311`) | Both exact PR-head validation suites passed before merge; post-merge HUB main matrix queued at this refresh | Trusted production verifiers, first-class persisted WorkOrder revision/digest, E8 consumer contract and live evidence-source acceptance |
 | G0–G12 | HUB PR #639 — open, not yet merged | Python 3.11/3.12 and final CI checks still running at latest read | Review ADR-0051, resolve one-commit main divergence, complete exact-head CI and merge; owner/legal/admin gates remain |
 
+
+
+## 12. Exact-main refresh — 2026-12-10
+
+This section supersedes stale phase snapshots above wherever they describe older mainline state. It records only evidence independently read from the listed main SHAs and their associated workflows.
+
+| Product | Exact main SHA | Automated evidence observed | Current release boundary |
+|---|---|---|---|
+| HUB | `7cbd108b7b02f2f8a9507c99a8605c3b97013dd6` | CI, Backend CI, Workflow Security Audit, Defensive Python Scan, Windows Launcher Validation, Video Render Integration and OpenSSF Scorecard passed on exact main. | PR #723 (device task scope-starvation fix) and PR #724 (transaction-time lease fencing) are rebased on this exact main; exact-head checks are running. Main branch protection remains disabled. |
+| EL_AI | `6bbe1a1d88daca2e48f0d42f4d967b7c4c27bcc7` | CI, Telegram Edge Worker tests, Workflow Security Audit and OpenSSF Scorecard passed on exact main. | Production Worker v64 is active at 100% from this exact main SHA. GitHub Actions deployment preflight still lacks the Cloudflare secret/variable; direct Cloudflare version read-back confirms current code is live. Fresh v64 health/readiness and owner Telegram acceptance remain open. |
+| EL_AGENT | `59db30bc49cb7f70a3c10aa133938d6aa8215902` | CI, Workflow Security Audit, OpenSSF Scorecard and Android Build passed on the refreshed main. | PR #55's L15 supervision and owner-confirmed Windows operations are merged. Physical Windows/Android acceptance, live HUB Staging, and pairing/revocation acceptance remain open. |
+| Website | `a1bb9efb56f73830f19687a75e7f01fd86796d14` | Gateway CI, Workflow Security Audit, OpenSSF Scorecard, Cloudflare Gateway Runtime Smoke, Preview Runtime Smoke and GitHub Pages deployment passed on exact main. Production Availability Monitor passed on the immediately preceding main commit `1d62ffc6`; its five live probes each emitted expected results. | Three admin paths redirected to Cloudflare Access; support-ticket and analytics requests without consent returned `400 / consent_required`. These checks verify denial behavior, not positive consented writes or full analytics/support lifecycle acceptance. |
+
+### Newly verified HUB defects under correction
+
+- **PR #719 — device task claim starvation:** the old query applied `LIMIT 20` before filtering by the device's granted scopes. Twenty earlier tasks requiring an unavailable scope could permanently hide a later authorized task. The candidate scan now examines the already bounded per-device queue before selecting an authorized task; a 20-item starvation regression test is included.
+- **PR #720 — stale transaction clock in lease fencing:** recovery mutations, lease acquisition/heartbeat and JobEngine task status updates previously used a timestamp captured before SQLite's write lock. The revised code reads the injected clock after lock acquisition and validates the current lease in the same transaction. Deterministic lock-wait tests cover workflow start/step/complete/fail/interruption/finish, plan expiry, lease acquire/heartbeat and task status transitions. Both PRs remain subject to exact-head CI and review.
+
+
+### Rebased HUB fixes awaiting exact-head validation
+
+- PR [#723](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/723) carries the device task scope-starvation correction onto current main. The old PR #719 exact-head matrix passed, but PR #723's own checks must pass before merge.
+- PR [#724](https://github.com/MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI/pull/724) carries the transaction-time lease-fencing correction onto current main. The old PR #720 exact-head matrix passed, but PR #724's own checks must pass before merge.
+
+### Cross-product dependencies and owner gates
+
+- EL_AI PR #262 remains Draft because it calls direct Telegram device routes that do not exist in HUB main. The published Telegram ToolRegistry route is metadata-only; owner-web grant/invoke routes require a different authentication context. A HUB-owned, versioned Telegram authorization/approval contract is required before safe implementation.
+- EL_AI PR #277 remains Draft until HUB publishes and tests the owner-scoped OpenMontage export contract and manifest entry.
+- EL_AI Cloudflare deployment requires repository Actions secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID`. Their values were not read or changed. Configure them only through GitHub's secret-management UI.
+- EL_AGENT physical Windows/Android acceptance and live HUB Staging pairing/revocation are owner/environment gates; green CI does not substitute for these tests.
+- All four `main` branches were reported unprotected in the latest branch metadata audit. This assistant's GitHub access did not expose a branch-protection write action, so no protection settings were changed. The repository owner must configure required PR/status-check rules and verify them independently.
+
+**Decision:** no phase is promoted to globally DONE by this refresh. It improves evidence freshness and records concrete remaining acceptance gates; phase closure still requires every criterion in Section 9.
