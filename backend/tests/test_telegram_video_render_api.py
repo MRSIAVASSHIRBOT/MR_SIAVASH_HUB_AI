@@ -325,6 +325,28 @@ async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owne
     asset_id = UUID("cdcdcdcd-cdcd-4dcd-8dcd-cdcdcdcdcdcd")
     content = b"\x00\x00\x00\x18ftypisom-openmontage"
     calls = []
+    idempotency_state = {"status": None, "transitions": []}
+
+    class FakeIdempotencyRepository:
+        def __init__(self, _database_path):
+            pass
+
+        def reserve(self, scope, key, digest):
+            calls.append(("reserve", scope, key, digest))
+            if idempotency_state["status"] is None:
+                idempotency_state["status"] = "accepted"
+                return SimpleNamespace(
+                    record=SimpleNamespace(status="accepted"), created=True
+                )
+            return SimpleNamespace(
+                record=SimpleNamespace(status=idempotency_state["status"]),
+                created=False,
+            )
+
+        def transition(self, scope, key, expected, target):
+            assert idempotency_state["status"] == expected
+            idempotency_state["status"] = target
+            idempotency_state["transitions"].append((expected, target))
 
     class FakeContentRepository:
         def __init__(self, _database_path):
@@ -376,6 +398,7 @@ async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owne
             self.headers = {
                 "content-type": "video/mp4",
                 "content-length": str(len(content)),
+                "idempotency-key": "el-ai:123456:77:openmontage-import",
             }
 
         async def stream(self):
@@ -383,6 +406,7 @@ async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owne
             yield content[8:]
 
     monkeypatch.setattr(telegram_routes, "ContentDraftRepository", FakeContentRepository)
+    monkeypatch.setattr(telegram_routes, "IdempotencyRepository", FakeIdempotencyRepository)
     monkeypatch.setattr(telegram_routes, "MediaAssetRepository", FakeMediaRepository)
     monkeypatch.setattr(telegram_routes, "AuditLogger", FakeAuditLogger)
     monkeypatch.setattr(
@@ -395,6 +419,7 @@ async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owne
         draft_id,
         FakeRequest(),
         SimpleNamespace(owner_user_id=owner, client_id="telegram-client-a"),
+        idempotency_key="el-ai:123456:77:openmontage-import",
     )
     assert response["draft_version"] == 5
     assert response["approval"] == "cleared"
@@ -402,11 +427,26 @@ async def test_telegram_openmontage_mp4_import_stores_and_attaches_existing_owne
     assert response["media_asset"]["asset_id"] == str(asset_id)
     assert calls[0][0] == "store"
     assert calls[1] == ("attach", owner, "telegram-client-a", draft_id, {"media_asset_id": str(asset_id)})
-    assert calls[2] == (
+    assert calls[-1] == (
         "audit",
         "telegram.content_draft_openmontage_media_imported",
         "telegram-client-a",
     )
+    assert idempotency_state["status"] == "completed"
+    assert idempotency_state["transitions"] == [
+        ("accepted", "running"),
+        ("running", "completed"),
+    ]
+
+    replay = await telegram_routes.import_telegram_openmontage_media(
+        draft_id,
+        FakeRequest(),
+        SimpleNamespace(owner_user_id=owner, client_id="telegram-client-a"),
+        idempotency_key="el-ai:123456:77:openmontage-import",
+    )
+    assert replay["idempotent_replay"] is True
+    assert sum(call[0] == "store" for call in calls) == 1
+    assert sum(call[0] == "attach" for call in calls) == 1
 
 
 @pytest.mark.asyncio
