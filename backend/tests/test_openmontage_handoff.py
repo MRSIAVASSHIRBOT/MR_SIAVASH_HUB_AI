@@ -168,7 +168,8 @@ def test_openmontage_export_rejects_oversized_archive(monkeypatch):
         f"/content/drafts/{created.json()['draft_id']}/openmontage-export"
     )
     assert response.status_code == 413
-    assert response.json()["detail"] == "openmontage_handoff_too_large"
+    assert response.json()["detail"] == "The request payload exceeds the supported limit."
+    assert response.json()["error"]["code"] == "payload_too_large"
 
 
 
