@@ -6,7 +6,7 @@ Use one Work Order per bounded outcome. Copy this file into the relevant reposit
 
 - **Work Order ID:** `WO-<PRODUCT>-<NNN>`
 - **Title:**
-- **Governance / technical phase:** `Gx`, `Hx`, `Ex`, `Dx`, `Ax`, or `Xx`
+- **Governance / technical phase:** `Gx`, `Hx`, `Ex`, `Dx`, `Ax`, `Xx`, `MLx`, or `Fx` (use the owning product's canonical phase IDs)
 - **Owning product/repository:**
 - **Accountable role:**
 - **Implementer:**
