@@ -134,7 +134,7 @@ def test_telegram_device_routes_require_independent_client_and_owner_grants(
         headers=telegram_headers,
     )
     assert status.status_code == 200, status.text
-    assert status.json()["task"]["task_id"] == task["task_id"]
+    assert status.json()["task_id"] == task["task_id"]
 
     permissions.revoke(owner_id, "device.app_launch")
     revoked_grant = client.post(
