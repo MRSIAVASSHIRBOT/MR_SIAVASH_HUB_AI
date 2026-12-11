@@ -35,9 +35,11 @@ The current portfolio contains these four products only. The former `MR_SIAVASH_
 
 ## 3. Capability catalogue
 
-The rows below define stable portfolio-level capability IDs. Technical phase status, current source evidence and acceptance gates remain authoritative in [FOUR_PRODUCT_TECHNICAL_PHASES.md](../roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md). The “priority posture” is a planning recommendation, not an owner-approved delivery commitment.
+The rows below define stable portfolio-level capability IDs. Technical phase status, current source evidence and acceptance gates remain authoritative in [FOUR_PRODUCT_TECHNICAL_PHASES.md](../roadmap/FOUR_PRODUCT_TECHNICAL_PHASES.md). The “priority posture” is a planning recommendation, not an owner-approved delivery commitment. The default accountable roles are listed per product below; each active Work Order must still record one accountable assignee and capability-specific approval.
 
 ### 3.1 HUB — central intelligence and orchestration
+
+**Default accountable owner:** HUB Product Maintainer (`@MRSIAVASSHIRBOT`). Each capability-specific Work Order must still identify one accountable assignee, exact scope, dependencies and acceptance evidence.
 
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
@@ -52,6 +54,8 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 
 ### 3.2 EL_AI — personal assistant and Telegram
 
+**Default accountable owner:** EL_AI Product Maintainer (`@MRSIAVASSHIRBOT`). Telegram transport and user-facing delivery remain inside EL_AI under ADR-0051.
+
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
 | CAP-ELAI-01 | Identity, pairing, actor and conversation context | E1, E2, E13 | FR-ELAI-01/03/07; UC-03 | Owner, public and optional customer contexts remain distinct | P0/P1 — trust foundation |
@@ -64,6 +68,8 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 
 ### 3.3 EL_AGENT — independent local/device execution
 
+**Default accountable owner:** EL_AGENT Product Maintainer (`@MRSIAVASSHIRBOT`). Device-local policy and acceptance remain product-owned; HUB integration is optional.
+
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
 | CAP-AGENT-01 | Local runtime, identity and deterministic action policy | D0–D4 | FR-AGENT-02/04/07; UC-05/06 | Local actions are typed, bounded, allowlisted, recoverable and owner-controlled | P0/P1 — trust foundation |
@@ -71,10 +77,14 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 | CAP-AGENT-03 | Windows desktop tools and control center | D7, D12 | FR-AGENT-02/07; UC-05/06 | Approved Windows actions expose clear confirmation and observed outcomes | P1 — platform path |
 | CAP-AGENT-04 | Android companion and platform adapters | D8, D12 | FR-AGENT-01/02/07; UC-05/06 | Android capabilities respect OS permissions, foreground limits and physical-device behavior | P1 — platform path |
 | CAP-AGENT-05 | Voice and device-local memory | D9, D10 | FR-AGENT-05; NFR-PRIV-01; UC-06 | Local voice and memory are explicit, bounded and private by default | P2 — capability expansion |
-| CAP-AGENT-06 | Optional HUB pairing and typed task relay | D11; X1, X2, X9 | FR-AGENT-06; UC-07 | HUB integration is revocable and optional; local policy remains authoritative | P2 — integration |
+| CAP-AGENT-06 | Optional HUB pairing and typed task relay | D11; X1, X2, X9 | FR-AGENT-06; UC-07 | HUB integration is revocable and optional; task consumption requires explicit device scopes and an action allowlist; local policy remains authoritative. As of 2026-12-04, the Windows consumer work is stacked as PR #41 → #43 → #45 → #47. PRs #41, #43 and #45 have 3/3 observed exact-head Python/Android/workflow-security checks on their recorded heads. PR #47 predecessor head `1a06e87e78da3ec3a3eec72e123d5b5695b824f8` had 3/3; its current head `1387cc7311dc25b96628ce25c8d7cec2023352d8` adds a symlinked-parent traversal regression test, but exact-head workflows have not yet appeared. All remain Draft pending physical Windows/Android and isolated HUB Staging acceptance. PR #46 is a separate read-only telemetry proposal with passing checks on its recorded head; its base snapshot predates current main and must be reconciled before merge. No physical-device outcome is inferred from CI | P2 — integration |
 | CAP-AGENT-07 | Device security, release and physical acceptance | D13, D14 | NFR-SEC-01/02; NFR-REC-01; UC-05/12 | Packages, updates, rollback and physical-device support are verifiable | P1 — release foundation |
 
 ### 3.4 MR_SIAVASH_AI — public digital platform
+
+**Default accountable owner:** Website Product Maintainer (`@MRSIAVASSHIRBOT`). Public/private separation remains a non-negotiable product boundary.
+
+**Current evidence checkpoint:** A11 dashboard readiness merged via PR #333; A12 admin control center audit via #334; A14 AI/developer tools audit via #336; A2 semantic design-token foundation via #337; read-only Cloudflare control-plane readback via #338. These source/audit milestones do not constitute live admin acceptance, private AI Workspace delivery, or unrestricted tool-execution approval. The Website audit files use a separate `Expanded phase` namespace; after A4 their numeric IDs differ from canonical technical-phase meanings. Use the [crosswalk](../roadmap/WEBSITE_EXPANDED_AUDIT_TO_TECHNICAL_PHASE_CROSSWALK_2026-11-29.md), preserve historical filenames, and complete owner validation under WO-GOV-014. PR #338 observed Preview query-string redaction disabled, no active Worker source SHA and an unqueried D1 migration ledger; see R-17/WO-GOV-015.
 
 | Capability ID | Capability family | Technical phases | Requirement / use case references | Outcome | Priority posture |
 |---|---|---|---|---|---|
@@ -87,6 +97,8 @@ The rows below define stable portfolio-level capability IDs. Technical phase sta
 | CAP-WEB-07 | Public release and operational readiness | A14 | NFR-REC-01; UC-12 | Release provenance, live health, migration, backup and rollback are verified | P1 — release gate |
 
 ### 3.5 Shared contracts and cross-product platform
+
+**Default coordinating accountable owner:** HUB Architecture / Integration Coordinator (`@MRSIAVASSHIRBOT`). Each provider and consumer maintainer remains responsible for its own implementation and conformance evidence; coordination does not transfer product ownership.
 
 | Capability ID | Capability family | Technical phases | Requirement references | Outcome |
 |---|---|---|---|---|
@@ -161,6 +173,19 @@ At each portfolio checkpoint:
 - Record portfolio decisions in the G11 milestone register and link to the owning Work Order/ADR.
 
 A newly proposed capability enters active delivery only after it has an owner, capability ID, product boundary, requirement/use-case links, technical phase, Work Order, acceptance criteria and G9 risk review.
+
+## 6.1 Current portfolio evidence checkpoint — 2026-12-04
+
+This timestamped snapshot supplements the 2026-11-29 catalogue baseline. It is not a phase-completion declaration.
+
+| Product | Exact observed main SHA | Relevant current PR evidence | Acceptance still outstanding |
+|---|---|---|---|
+| HUB | `29af8f31024f82043e96328983fc116b03f4ef18` | PR #686 H18 plan/binding head `db8987984a0c4f1c873af6cb6a40eef2a206442d`: 6/6 exact-head workflows passed; PR #705 context assembly head `08aa303374ef120374e2274dcf1ebbce169b0751`: 12/12 exact-head workflow runs passed. #704 is an exact duplicate of #705 and #703 uses the superseded parallel `context:read` route; both were closed with explanatory comments, with branches preserved. | #686 and #705 remain Draft. Persisted-plan cross-project consumer acceptance, explicit owner scope grant/revocation, HUB runtime/Staging evidence and final independent review remain separate gates. |
+| EL_AGENT | `b734c46610eb7c73c3f51aea4d484c3031402a90` | Main CI, workflow-security and Scorecard all passed. Windows stack #41 → #43 → #45 → #47 has 3/3 exact-head checks per PR; separate read-only telemetry PR #46 has 3/3. | All device PRs remain Draft. Physical Windows/Android, isolated HUB Staging, process-death/restart and revocation/expiry acceptance are not established by hosted CI. PR #46 base needs reconciliation with current main. |
+| EL_AI | `55bbb6e138538b9544a8010b81757178e5e790a4` | Main CI, Worker tests, workflow-security and Scorecard passed. PR #223 rich UX head `20562dc954779b0259a99c043cd6411fe9775187`: 3/3; PR #222 context retrieval head `8e972ea45ccfe8d114d233eb8d3aa9b7b55dddec`: 2/2. PR #225 `4f7a7f8a2b844922957aab327ebffcabf18e79d1` has a passing Workflow Security Audit; full CI evidence remains absent. PR #185 owner-confirmed Windows workspace/process controls has current head `336dce61e7c544b4d40a99c239ddf60fc9032369`, with exact-head CI and Workflow Security Audit both successful; the update restricts all Windows commands to the owner's private Telegram chat and adds a regression test. It remains Draft and stacked on EL_AGENT prerequisites; physical Windows and HUB Staging acceptance remain open. | #223/#222/#225 remain Draft. #165 H18 consumer is non-mergeable against its older base; #174 remains non-mergeable. Telegram token/webhook/live delivery and HUB↔EL_AI round-trip remain unverified. PR #197 check success does not by itself prove a production Worker deployment. |
+| MR_SIAVASH_AI | `380aeeb3e61e65e172d178bf254669c95a805ab0` | Seven exact-main push workflows passed, including Gateway CI, Preview release/runtime smoke, Gateway runtime smoke, Pages quality/deploy, workflow-security and Scorecard. PR #354 zizmor action pin upgrade has 3/3 exact-head checks; PR #346 documentation refresh has 3/3. | #354 requests owner review and has no submitted review; do not treat it as approved. #346 remains non-mergeable. Production Worker source provenance, remote D1 migration ledger, backup/restore and manual browser/device acceptance remain independent gates. |
+
+Exact-head workflow success proves only the checks actually run for that commit. It does not prove a Telegram delivery, physical-device outcome, live production release, production data mutation, or completion of any G/E/D/A phase.
 
 ## 7. G10 acceptance
 
