@@ -411,7 +411,7 @@ def _signed_headers(
     timestamp = str(_now_seconds())
     nonce = _b64url(secrets.token_bytes(24))
     digest = hashlib.sha256(body).hexdigest()
-    message = f"{timestamp}\n{nonce}\n{method}\n{path}\n{digest}".encode("utf-8")
+    message = f"{timestamp}\n{nonce}\n{method}\n{path}\n{digest}".encode()
     signature = _b64url(private_key.sign(message))
     return {
         "Accept": "application/json",
@@ -495,7 +495,7 @@ async def pair_website_gateway_connection(
     signed_message = (
         f"{challenge_id}\n{settings.website_gateway_environment}\n{site_origin}\n"
         f"{connector_id}\n{PUBLIC_SCOPE}"
-    ).encode("utf-8")
+    ).encode()
     proof = _b64url(private_key.sign(signed_message))
     payload = {
         "challenge_id": challenge_id,
