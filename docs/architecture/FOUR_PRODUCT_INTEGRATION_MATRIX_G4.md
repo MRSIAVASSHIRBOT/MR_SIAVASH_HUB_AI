@@ -38,7 +38,7 @@
 | Integration | Provider implementation | Consumer implementation | Status | Remaining acceptance |
 |---|---|---|---|---|
 | HUB ↔ EL_AI Telegram client | HUB `backend/mrhub/integrations/telegram_pairing.py` and Telegram API routes under `backend/mrhub/api/routes/telegram_integration.py`; owner-scoped credentials and task/memory/tool/video operations | EL_AI `src/el_ai/integrations/hub.py`, request context, identity/access and Telegram routes | **IMPLEMENTED IN SOURCE** | Exact contract-version compatibility on both sides, live test-bot pair/revoke, update/delivery round-trip, failure injection and operator disable/rollback remain separate gates |
-| HUB ↔ EL_AGENT Windows companion | HUB `backend/mrhub/api/routes/devices.py`, `backend/mrhub/devices/contracts.py`, `backend/mrhub/devices/pairing.py`, `backend/mrhub/devices/tasks.py` | Windows `src/el_agent/hub.py` pairs, refreshes and sends bounded heartbeat metadata; its accepted credential scope is exactly `device.heartbeat` | **PARTIAL — HEARTBEAT ONLY** | No Windows consumer calls `/devices/tasks/claim` or `/devices/tasks/{task_id}/complete`; task-relay consumer, Windows staging round-trip and physical Windows acceptance are not implemented/accepted |
+| HUB ↔ EL_AGENT Windows companion | HUB `backend/mrhub/api/routes/devices.py`, `backend/mrhub/devices/contracts.py`, `backend/mrhub/devices/pairing.py`, `backend/mrhub/devices/tasks.py` | Windows `src/el_agent/hub.py` pairs/refreshes/heartbeats; `src/el_agent/remote_tasks.py` implements bounded claim/execute/complete for `app.launch` and explicitly owner-confirmed `screen.capture`; the supervised API runtime starts the task consumer. Pairing defaults to `device.heartbeat` only; executable scopes require a separate owner grant. | **TASK CONSUMER IMPLEMENTED IN SOURCE; STAGING/DEVICE ACCEPTANCE PENDING** | Exact-head CI and contract tests do not replace live HUB Staging pairing, scope-grant/revocation/expiry checks, task outcome reconciliation, or physical Windows acceptance. Telegram does not receive HUB owner credentials and must not invoke the owner ToolRegistry with a bot credential. |
 | HUB ↔ EL_AGENT Android companion | Same HUB device registry, scope, task queue, lease and outcome API | Android `android/src/main/java/ir/mrsiavash/elagent/HubClient.kt` implements pair/refresh/heartbeat, manual `claimTask()` and `completeTask()`; `MainActivity.kt` provides foreground **Check Hub tasks** and a separate approve/reject dialog | **LIMITED CONSUMER IMPLEMENTED; PREVIEW** | Only `app.launch` for `chatgpt` and `browser` aliases is supported; manual foreground claim and explicit owner approval are required. `screen.capture`, background task execution and unrestricted interaction are not supported. Live Hub Staging, revocation/expiry and physical-device acceptance remain open |
 | MR_SIAVASH_AI ↔ HUB private relay | HUB does not expose a Website-specific private-session relay as a production contract | Website `cloudflare/gateway/src/index.js` is a public Gateway; no private-HUB client/credential path is part of the active public route contract | **NOT IMPLEMENTED** | `docs/integrations/website-hub-relay-v1.md` is explicitly proposed/not implemented. Any future private relay requires a separate owner-approved ADR/Work Order, authenticated server-to-server boundary, narrow public-safe response schema, consent/privacy review and Preview E2E tests. No Hub bearer credential may reach browser code or the public Gateway |
 | EL_AI ↔ EL_AGENT direct control | No direct peer control contract is accepted | No direct EL_AI-to-device control client is accepted | **NOT AN AUTHORITY PATH** | Telegram commands must go through Hub-owned identity, policy and task APIs; never let a Telegram actor call a device directly |
@@ -59,13 +59,7 @@ The task repository in `backend/mrhub/devices/tasks.py` enforces owner/device bi
 
 ### EL_AGENT Windows
 
-The Python client in `src/el_agent/hub.py` currently:
-- requests and stores only `device.heartbeat` scope;
-- performs owner-initiated pairing and refresh;
-- sends bounded heartbeat metadata;
-- does not claim or complete Hub-issued device tasks.
-
-The Windows local scheduler in `src/el_agent/service.py` is a separate device-local task system. It is not evidence of a Windows Hub task consumer.
+The Windows Hub client in `src/el_agent/hub.py` performs owner-initiated pairing, refresh and bounded heartbeat. The supervised consumer in `src/el_agent/remote_tasks.py` claims and completes only the bounded `app.launch` and explicitly owner-confirmed `screen.capture` actions through the Hub task API. Pairing still requests only `device.heartbeat` by default; executable scopes require a separate owner grant. The local scheduler in `src/el_agent/service.py` remains a separate device-local task system.
 
 ### EL_AGENT Android
 
@@ -99,7 +93,7 @@ G4 remains **IN_PROGRESS**. Closure requires all of the following evidence, not 
 1. A canonical four-product context/data-flow diagram and a versioned provider/consumer matrix with one accountable owner per interface.
 2. Resolution of the hybrid contract human-doc vs machine-manifest version/status mismatch without breaking existing consumers.
 3. A current exact-version contract check for HUB↔EL_AI on both provider and consumer sides, plus a live Telegram test-bot pairing/delivery/revocation exercise.
-4. HUB↔EL_AGENT Windows status remains explicitly heartbeat-only until a separate, scoped Windows task consumer is implemented and tested; local Windows operation must remain independent.
+4. Windows Hub task consumption is implemented in source for the bounded actions listed above; pairing remains heartbeat-only by default and executable scopes require a separate owner grant. Live Staging grant/revocation/expiry and physical Windows acceptance remain pending; local Windows operation must remain independent.
 5. Android app.launch consumer passes a controlled Hub Staging round-trip, credential revocation/expiry and no-replay tests on a physical supported device. Screen capture stays disabled unless a separate Android consent/foreground-service design is approved and accepted.
 6. Website private-HUB relay remains NOT IMPLEMENTED until a separate approved design, threat review, consent/privacy boundary and Preview E2E test are delivered. Public Gateway must never inherit private Hub credentials or device authority.
 7. No cross-product direct database access; every consumer observes the provider's versioned API and handles expiry, revocation, timeout and unknown outcomes explicitly.

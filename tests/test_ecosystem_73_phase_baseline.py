@@ -196,7 +196,8 @@ def test_g4_four_product_integration_matrix_preserves_provider_consumer_boundari
         assert product in matrix
 
     assert "HUB ↔ EL_AGENT Windows companion" in matrix
-    assert "PARTIAL — HEARTBEAT ONLY" in matrix
+    assert "TASK CONSUMER IMPLEMENTED IN SOURCE; STAGING/DEVICE ACCEPTANCE PENDING" in matrix
+    assert "Pairing defaults to `device.heartbeat` only" in matrix
     assert "HUB ↔ EL_AGENT Android companion" in matrix
     assert "LIMITED CONSUMER IMPLEMENTED; PREVIEW" in matrix
     assert "HubClient.claimTask()" in matrix

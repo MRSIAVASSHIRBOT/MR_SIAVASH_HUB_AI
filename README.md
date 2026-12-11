@@ -211,7 +211,7 @@ The Hub-owned device-task API on `main` provides a narrow task contract for pair
 - Queue size is bounded per device. Queued work can be cancelled; claimed work cannot be represented as safely cancelled. Device revocation cancels queued tasks and fences claimed tasks as unknown outcome.
 - Arbitrary shell commands, caller-provided executable paths, URLs, unrestricted file access, keystroke capture, and model-authored executable payloads are not supported.
 
-The base Hub device-task API and owner-authorized Agent tool registry are now on `main` (PR #465). Windows and Android consumers are tracked separately in EL_AGENT PRs #23 and #25. Both require a live Staging round-trip, grant revocation/expiry checks, and physical-device acceptance before release. No production Worker deployment is claimed.
+The base Hub device-task API and owner-authorized Agent tool registry are on `main`. EL_AGENT's Windows companion includes the supervised task consumer and bounded claim/complete flow; pairing remains heartbeat-only by default, while `app.launch` and `screen.capture` require separate owner grants. Source-level tests and CI do not establish live acceptance: HUB Staging pairing, scope grant/revocation/expiry checks, task outcome reconciliation, and physical Windows/Android acceptance remain open. No production device-control deployment is claimed.
 
 ## Model-driven device tools — owner-authorized, time-limited
 
