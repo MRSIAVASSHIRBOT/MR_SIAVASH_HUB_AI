@@ -1828,6 +1828,50 @@ MIGRATIONS = (
             "CREATE INDEX idx_telegram_task_plan_bindings_plan ON telegram_task_plan_bindings(owner_user_id, telegram_client_id, hub_plan_id, el_ai_plan_id, created_at)",
         ),
     ),
+
+    Migration.build(
+        63,
+        "website_gateway_public_query_connector",
+        (
+            """CREATE TABLE website_gateway_connectors (
+                connector_id TEXT PRIMARY KEY CHECK (length(connector_id) = 36),
+                environment TEXT NOT NULL CHECK (environment IN ('preview', 'production')),
+                site_origin TEXT NOT NULL CHECK (length(site_origin) BETWEEN 9 AND 255),
+                public_key TEXT NOT NULL CHECK (
+                    length(public_key) = 43 AND public_key NOT GLOB '*[^A-Za-z0-9_-]*'
+                ),
+                encrypted_private_key BLOB CHECK (
+                    encrypted_private_key IS NULL OR length(encrypted_private_key) BETWEEN 1 AND 8192
+                ),
+                status TEXT NOT NULL CHECK (status IN ('prepared', 'active', 'revoked')),
+                cursor TEXT CHECK (cursor IS NULL OR length(cursor) <= 1024),
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                last_heartbeat_at TEXT,
+                revoked_at TEXT
+            )""",
+            """CREATE UNIQUE INDEX idx_website_gateway_one_active
+            ON website_gateway_connectors(environment, site_origin)
+            WHERE status = 'active'""",
+            "CREATE INDEX idx_website_gateway_connectors_status ON website_gateway_connectors(status, updated_at)",
+            """CREATE TABLE website_gateway_pending_completions (
+                request_id TEXT PRIMARY KEY CHECK (length(request_id) = 36),
+                connector_id TEXT NOT NULL REFERENCES website_gateway_connectors(connector_id) ON DELETE CASCADE,
+                encrypted_payload BLOB NOT NULL CHECK (length(encrypted_payload) BETWEEN 1 AND 16384),
+                created_at TEXT NOT NULL
+            )""",
+            "CREATE INDEX idx_website_gateway_pending_connector ON website_gateway_pending_completions(connector_id, created_at)",
+            """CREATE TABLE website_gateway_completed_requests (
+                request_id TEXT PRIMARY KEY CHECK (length(request_id) = 36),
+                connector_id TEXT NOT NULL REFERENCES website_gateway_connectors(connector_id) ON DELETE CASCADE,
+                completion_digest TEXT NOT NULL CHECK (
+                    length(completion_digest) = 64 AND completion_digest NOT GLOB '*[^a-f0-9]*'
+                ),
+                completed_at TEXT NOT NULL
+            )""",
+            "CREATE INDEX idx_website_gateway_completed_connector ON website_gateway_completed_requests(connector_id, completed_at)",
+        ),
+    ),
 )
 
 

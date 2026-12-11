@@ -211,7 +211,7 @@ The Hub-owned device-task API on `main` provides a narrow task contract for pair
 - Queue size is bounded per device. Queued work can be cancelled; claimed work cannot be represented as safely cancelled. Device revocation cancels queued tasks and fences claimed tasks as unknown outcome.
 - Arbitrary shell commands, caller-provided executable paths, URLs, unrestricted file access, keystroke capture, and model-authored executable payloads are not supported.
 
-The base Hub device-task API and owner-authorized Agent tool registry are on `main`. EL_AGENT's Windows companion now includes the supervised task consumer and bounded claim/complete flow on its current `main` (merged PR #55); pairing still defaults to `device.heartbeat`, and `app.launch` / `screen.capture` require separate owner grants. Source-level tests and CI do not establish live acceptance: HUB Staging pairing, scope grant/revocation/expiry checks, task outcome reconciliation, and physical Windows/Android acceptance remain open. No production device-control deployment is claimed.
+The base Hub device-task API and owner-authorized Agent tool registry are on `main`. EL_AGENT's Windows companion includes the supervised task consumer and bounded claim/complete flow; pairing remains heartbeat-only by default, while `app.launch` and `screen.capture` require separate owner grants. Source-level tests and CI do not establish live acceptance: HUB Staging pairing, scope grant/revocation/expiry checks, task outcome reconciliation, and physical Windows/Android acceptance remain open. No production device-control deployment is claimed.
 
 ## Model-driven device tools — owner-authorized, time-limited
 
@@ -234,3 +234,8 @@ A single-instance Render deployment blueprint is available in `render.yaml`. It 
 ## Infrastructure Program (INF0-INF16)
 
 The INF0-INF16 program defines the infrastructure strategy, local/cloud/hybrid compute, deployment, data, networking, resilience, observability, capacity and evolution gates. See [the execution program](docs/infrastructure/INFRASTRUCTURE_PROGRAM_INF0_INF16.md) and its [machine-readable acceptance matrix](docs/infrastructure/INFRASTRUCTURE_ACCEPTANCE_MATRIX.json).
+
+
+## Website Gateway integration
+
+See [the public-query connector runbook](docs/integrations/website-gateway-public-query-connector.md). This integration is disabled by default, outbound-only, and limited to explicit-consent public questions. It never exposes HUB or reads private memory, files, tasks, conversations, approvals, or tools.
