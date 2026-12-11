@@ -45,7 +45,6 @@ from mrhub.api.telegram_auth import require_telegram_scope
 from mrhub.config import get_settings
 from mrhub.content.openmontage import build_openmontage_handoff_bundle
 from mrhub.content.repository import ContentDraftRepository
-from mrhub.domain.tasks import RiskClass, TaskPriority, TaskRecord, TaskStatus
 from mrhub.devices.pairing import DevicePairingRepository
 from mrhub.devices.tasks import (
     DeviceTaskConflict,
@@ -54,6 +53,7 @@ from mrhub.devices.tasks import (
     DeviceTaskPermissionError,
     DeviceTaskRepository,
 )
+from mrhub.domain.tasks import RiskClass, TaskPriority, TaskRecord, TaskStatus
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.integrations.telegram_pairing import (
     TelegramClientIdentity,
