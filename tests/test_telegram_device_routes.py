@@ -117,7 +117,7 @@ def test_telegram_device_routes_require_independent_client_and_owner_grants(
     task = created.json()["task"]
     assert task["action"] == "app.launch"
     assert task["required_scope"] == "app.launch"
-    assert task["parameters"] == {"app": "notepad"}
+    assert task["app"] == "notepad"
     assert created.json()["idempotent_replay"] is False
 
     replay = client.post(
