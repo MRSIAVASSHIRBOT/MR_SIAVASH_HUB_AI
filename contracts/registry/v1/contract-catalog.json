@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "registry_id": "mr-siavash.shared-contracts.catalog",
+  "registry_version": "1.0.0",
+  "status": "proposed",
+  "authority": "MR_SIAVASH_HUB_AI",
+  "revision_policy": {
+    "source_revisions": "immutable_git_commit_sha",
+    "breaking_change": "new_major_contract_version_and_consumer_migration",
+    "backward_compatible_addition": "minor_version_when_semver_is_used",
+    "unknown_versions": "reject",
+    "runtime_main_branch_fetch": "prohibited"
+  },
+  "contracts": [
+    {
+      "contract_id": "mr-siavash-hybrid-integration",
+      "version": "1.1.0",
+      "format": "json-manifest",
+      "lifecycle": "proposed",
+      "owner_project": "MR_SIAVASH_HUB_AI",
+      "provider_projects": [
+        "MR_SIAVASH_HUB_AI",
+        "MR_SIAVASH_EL_AI",
+        "MR_SIAVASH_AI"
+      ],
+      "consumers": [
+        "MR_SIAVASH_EL_AI",
+        "MR_SIAVASH_AI"
+      ],
+      "canonical_source": {
+        "repository": "MRSIAVASSHIRBOT/MR_SIAVASH_HUB_AI",
+        "path": "contracts/hybrid/v1/manifest.json",
+        "revision": "479d5e26f4287638ddee349e2fff95c4bf0ad033",
+        "blob_sha": "6ae3d763a080e8c0f14328eef127b3c30082a292"
+      },
+      "compatibility": "Manifest compatibility_policy is authoritative. Version 1.1.0 remains proposed until the version/lifecycle discrepancy with the explanatory document is resolved.",
+      "notes": "Do not treat this proposed manifest as an approved release contract."
+    },
+    {
+      "contract_id": "telegram-business-event",
+      "version": "v1",
+      "format": "json-schema-2020-12",
+      "lifecycle": "implemented",
+      "owner_project": "MR_SIAVASH_EL_AI",
+      "provider_projects": [
+        "MR_SIAVASH_EL_AI"
+      ],
+      "consumers": [
+        "MR_SIAVASH_EL_AI"
+      ],
+      "canonical_source": {
+        "repository": "MRSIAVASSHIRBOT/MR_SIAVASH_EL_AI",
+        "path": "contracts/telegram-business/v1/update.schema.json",
+        "revision": "be5eb388cfca7da5ef0ada0b3177cd51e7fac406",
+        "blob_sha": "3507690a270ecc92172066d7ccbba9770cbbc01d"
+      },
+      "compatibility": "Breaking event-envelope changes require a new major contract directory; unsupported events remain explicitly ignored.",
+      "notes": "Companion manifest reports parser and local registry implementation; production activation is not authorized. The source $id uses a mutable main URL as an identifier only; consumers MUST retrieve and validate the exact commit-pinned canonical_source revision/blob and MUST NOT dereference $id or fetch main at runtime."
+    },
+    {
+      "contract_id": "mr-siavash-ai-public-gateway-api",
+      "version": "0.1.0",
+      "format": "openapi-3.1",
+      "lifecycle": "proposed",
+      "owner_project": "MR_SIAVASH_AI",
+      "provider_projects": [
+        "MR_SIAVASH_AI"
+      ],
+      "consumers": [
+        "MR_SIAVASH_AI"
+      ],
+      "canonical_source": {
+        "repository": "MRSIAVASSHIRBOT/MR_SIAVASH_AI",
+        "path": "docs/backend/openapi.yaml",
+        "revision": "bcd5549c40b29f968ec73b657e8326cca28f2ae3",
+        "blob_sha": "66d4a9769367625263139434e60897881b8016f5"
+      },
+      "compatibility": "OpenAPI info.version is 0.1.0; document describes a partial route contract and includes a placeholder server URL.",
+      "notes": "Do not use placeholder server URL for runtime discovery or claim this is a complete deployed-route inventory."
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "gap_id": "el-agent-device-contract-source",
+      "product": "MR_SIAVASH_EL_AGENT",
+      "status": "not_registered",
+      "evidence_path": "docs/INDEPENDENT_HYBRID_ARCHITECTURE.md",
+      "reason": "No dedicated machine-readable device integration contract/schema path was found in the inspected main tree. A provider-owned source and consumer conformance tests must be identified before registration.",
+      "owner": "MR_SIAVASH_EL_AGENT"
+    }
+  ]
+}
