@@ -893,9 +893,13 @@ def list_telegram_devices(
 ) -> dict[str, object]:
     """List only the paired owner's device metadata, never device credentials."""
     _require_telegram_device_owner_permission(identity, "device.registry.read")
-    devices = DevicePairingRepository(get_settings().database_path).list_devices(
+    raw_devices = DevicePairingRepository(get_settings().database_path).list_devices(
         identity.owner_user_id
     )
+    devices = [
+        {**device, "runtime_state": device.get("runtime_state") or "unknown"}
+        for device in raw_devices
+    ]
     return {
         "contract_version": "telegram_device_registry.v1",
         "devices": devices,
