@@ -948,8 +948,8 @@ def submit_telegram_device_app_launch(
         raise HTTPException(status_code=422, detail="Invalid device task request") from exc
     if not created:
         response.status_code = 200
-        return {"task": task, "idempotent_replay": True}
-    return {"task": task, "idempotent_replay": False}
+        return {"contract_version": "telegram_device_task.v1", "task": task, "idempotent_replay": True}
+    return {"contract_version": "telegram_device_task.v1", "task": task, "idempotent_replay": False}
 
 
 @router.get("/devices/{device_id}/tasks/{task_id}")
@@ -969,7 +969,7 @@ def get_telegram_device_task(
     )
     if task is None:
         raise HTTPException(status_code=404, detail="Device task not found")
-    return {"task": task}
+    return {**task, "contract_version": "telegram_device_task.v1"}
 
 
 @router.get("/status")
