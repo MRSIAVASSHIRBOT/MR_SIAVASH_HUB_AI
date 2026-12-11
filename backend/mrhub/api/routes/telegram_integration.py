@@ -45,6 +45,14 @@ from mrhub.api.telegram_auth import require_telegram_scope
 from mrhub.config import get_settings
 from mrhub.content.openmontage import build_openmontage_handoff_bundle
 from mrhub.content.repository import ContentDraftRepository
+from mrhub.devices.pairing import DevicePairingRepository
+from mrhub.devices.tasks import (
+    DeviceTaskConflict,
+    DeviceTaskError,
+    DeviceTaskNotFound,
+    DeviceTaskPermissionError,
+    DeviceTaskRepository,
+)
 from mrhub.domain.tasks import RiskClass, TaskPriority, TaskRecord, TaskStatus
 from mrhub.infrastructure.database import TaskRepository
 from mrhub.integrations.telegram_pairing import (
@@ -117,6 +125,8 @@ TelegramScope = Literal[
     "video:analyze",
     "video:render",
     "video:cancel",
+    "devices:read",
+    "devices:run",
 ]
 DEFAULT_SCOPES = ["status:read"]
 MAX_TELEGRAM_VIDEO_BYTES = 48_000_000
@@ -128,11 +138,11 @@ class PairingChallengeRequest(BaseModel):
     telegram_user_id: int = Field(gt=0)
     client_id: UUID
     label: str = Field(min_length=1, max_length=64)
-    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=16)
+    scopes: list[TelegramScope] = Field(default_factory=lambda: list(DEFAULT_SCOPES), min_length=1, max_length=20)
 
 
 class ClientScopesUpdateRequest(BaseModel):
-    scopes: list[TelegramScope] = Field(min_length=1, max_length=16)
+    scopes: list[TelegramScope] = Field(min_length=1, max_length=20)
 
 
 class PairingChallengeResponse(BaseModel):
@@ -158,6 +168,15 @@ class TaskCreateRequest(BaseModel):
     description: str = Field(default="", max_length=500)
     priority: TaskPriority = TaskPriority.NORMAL
     deadline_at: AwareDatetime | None = None
+
+
+class TelegramDeviceAppLaunchRequest(BaseModel):
+    """Narrow Telegram-to-device request; no arbitrary commands or arguments."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    app: Literal["notepad", "calculator", "explorer", "browser", "chatgpt"]
+    idempotency_key: UUID
 
 
 class TelegramTodoCreateRequest(BaseModel):
@@ -849,6 +868,111 @@ def list_telegram_models(
         inference_started=False,
         selection_changed=False,
     )
+
+
+def _require_telegram_device_owner_permission(
+    identity: TelegramClientIdentity, permission: str
+) -> None:
+    """Check a separately owner-granted permission; Telegram scope alone is insufficient."""
+    active = TaskRepository(get_settings().database_path).get_active_tool_permissions(
+        identity.owner_user_id, datetime.now(UTC).isoformat()
+    )
+    if permission not in active:
+        raise HTTPException(
+            status_code=403,
+            detail="Owner has not granted the required device permission",
+        )
+
+
+@router.get("/devices")
+def list_telegram_devices(
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("devices:read"))
+    ],
+) -> dict[str, object]:
+    """List only the paired owner's device metadata, never device credentials."""
+    _require_telegram_device_owner_permission(identity, "device.registry.read")
+    raw_devices = DevicePairingRepository(get_settings().database_path).list_devices(
+        identity.owner_user_id
+    )
+    devices = [
+        {**device, "runtime_state": device.get("runtime_state") or "unknown"}
+        for device in raw_devices
+    ]
+    return {
+        "contract_version": "telegram_device_registry.v1",
+        "devices": devices,
+        "count": len(devices),
+    }
+
+
+@router.post("/devices/{device_id}/app-launch", status_code=201)
+def submit_telegram_device_app_launch(
+    device_id: UUID,
+    payload: TelegramDeviceAppLaunchRequest,
+    response: Response,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("devices:run"))
+    ],
+) -> dict[str, object]:
+    """Queue one fixed app alias under independent bot, owner and device scopes."""
+    decision = PolicyEngine().evaluate(
+        ActionRequest(
+            action="device.app.launch",
+            risk_class=RiskClass.LOW,
+            user_approved=True,
+        )
+    )
+    if decision.decision is not PolicyDecision.ALLOW:
+        raise HTTPException(status_code=403, detail="Device action is not permitted by policy")
+    try:
+        task, created = DeviceTaskRepository(get_settings().database_path).create(
+            owner_user_id=identity.owner_user_id,
+            device_id=str(device_id),
+            action="app.launch",
+            app=payload.app,
+            required_scope="app.launch",
+            idempotency_key=str(payload.idempotency_key),
+            owner_confirmed=True,
+            scheduled_at=None,
+            expires_in_seconds=300,
+            timeout_seconds=30,
+            required_owner_permissions=frozenset(
+                {"device.registry.read", "device.app_launch"}
+            ),
+        )
+    except DeviceTaskNotFound as exc:
+        raise HTTPException(status_code=404, detail="Active owner device not found") from exc
+    except DeviceTaskPermissionError as exc:
+        raise HTTPException(status_code=403, detail="Owner grant or device scope is missing") from exc
+    except DeviceTaskConflict as exc:
+        raise HTTPException(status_code=409, detail="Device task idempotency conflict") from exc
+    except DeviceTaskError as exc:
+        raise HTTPException(status_code=422, detail="Invalid device task request") from exc
+    if not created:
+        response.status_code = 200
+        return {"contract_version": "telegram_device_task.v1", "task": task, "idempotent_replay": True}
+    return {"contract_version": "telegram_device_task.v1", "task": task, "idempotent_replay": False}
+
+
+@router.get("/devices/{device_id}/tasks/{task_id}")
+def get_telegram_device_task(
+    device_id: UUID,
+    task_id: UUID,
+    identity: Annotated[
+        TelegramClientIdentity, Depends(require_telegram_scope("devices:read"))
+    ],
+) -> dict[str, object]:
+    """Read task metadata only for the paired owner's specified device."""
+    _require_telegram_device_owner_permission(identity, "device.registry.read")
+    task = DeviceTaskRepository(get_settings().database_path).get_for_owner(
+        owner_user_id=identity.owner_user_id,
+        device_id=str(device_id),
+        task_id=str(task_id),
+    )
+    if task is None:
+        raise HTTPException(status_code=404, detail="Device task not found")
+    return {**task, "contract_version": "telegram_device_task.v1"}
 
 
 @router.get("/status")
