@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "registry_id": "mr-siavash.shared-infrastructure.phase-ownership",
+  "registry_version": "1.0.0",
+  "status": "proposed",
+  "authority": "MR_SIAVASH_HUB_AI",
+  "portfolio_authority": "docs/architecture/decisions/ADR-0051-four-product-ecosystem-scope-and-telegram-ownership.md",
+  "products": [
+    "MR_SIAVASH_HUB_AI",
+    "MR_SIAVASH_EL_AI",
+    "MR_SIAVASH_EL_AGENT",
+    "MR_SIAVASH_AI"
+  ],
+  "phases": [
+    {
+      "phase_id": "X0",
+      "title": "Architecture Ownership & Boundaries",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [],
+      "status": "in_progress"
+    },
+    {
+      "phase_id": "X1",
+      "title": "Shared Contracts & Schema Registry",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "phase_id": "X2",
+      "title": "Identity Directory",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X3",
+      "title": "Organization & Tenant Management",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X4",
+      "title": "API & Service Registry",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X5",
+      "title": "Event & Messaging Infrastructure",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X4"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X6",
+      "title": "Shared Configuration",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X8"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X7",
+      "title": "Artifact & Data Registry",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X4",
+        "X8"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X8",
+      "title": "Data Governance",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X9",
+      "title": "Shared Memory Services",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2",
+        "X8"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X10",
+      "title": "Shared Knowledge Services",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X7",
+        "X8",
+        "X9"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X11",
+      "title": "Shared Model Registry",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X6",
+        "X8"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X12",
+      "title": "Shared Capability Registry",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2",
+        "X6",
+        "X11"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X13",
+      "title": "Shared Agent Registry",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2",
+        "X11",
+        "X12"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X14",
+      "title": "Shared Scheduler & Notification",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X5",
+        "X6"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X15",
+      "title": "Shared Observability Infrastructure",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X5"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X16",
+      "title": "Cost & Resource Accounting",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X6",
+        "X7",
+        "X14",
+        "X15"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X17",
+      "title": "Localization Infrastructure",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X6",
+        "X8"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X18",
+      "title": "Developer Portal & SDK",
+      "accountable_owner": "MR_SIAVASH_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X4",
+        "X17",
+        "X19"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X19",
+      "title": "Release & Compatibility Management",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X4",
+        "X6",
+        "X15"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X20",
+      "title": "Cross-project Workflow",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2",
+        "X4",
+        "X5",
+        "X7",
+        "X8",
+        "X12",
+        "X13",
+        "X14",
+        "X15"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X21",
+      "title": "Service Discovery & Federation",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2",
+        "X4",
+        "X19"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X22",
+      "title": "Public & Private API Platform",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2",
+        "X3",
+        "X4",
+        "X8",
+        "X18",
+        "X19",
+        "X21"
+      ],
+      "status": "planned"
+    },
+    {
+      "phase_id": "X23",
+      "title": "Ecosystem Integration Verification",
+      "accountable_owner": "MR_SIAVASH_HUB_AI",
+      "dependencies": [
+        "X0",
+        "X1",
+        "X2",
+        "X3",
+        "X4",
+        "X5",
+        "X6",
+        "X7",
+        "X8",
+        "X9",
+        "X10",
+        "X11",
+        "X12",
+        "X13",
+        "X14",
+        "X15",
+        "X16",
+        "X17",
+        "X18",
+        "X19",
+        "X20",
+        "X21",
+        "X22"
+      ],
+      "status": "planned"
+    }
+  ],
+  "rules": {
+    "accountable_owner_count": 1,
+    "dependencies_must_be_acyclic": true,
+    "participation_does_not_transfer_ownership": true,
+    "phase_completion_requires_evidence": true
+  }
+}
